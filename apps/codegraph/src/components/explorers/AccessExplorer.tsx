@@ -6,7 +6,7 @@ import type { ExplorerConfig } from '@/content/schema';
 import { formatCount } from '@/graph/scale';
 import { CHECK_POINTS, blockedAt, exposedRepos, isBlocked, readableRepos, type CheckAt, type Path, type ServerReadsAs } from '@/graph/access';
 import { Card } from '@bench/ui/Card';
-import { ICON_PATHS, Icon } from '@/components/ui/Icon';
+import { Icon, iconPath } from '@bench/ui/Icon';
 import { Ident } from '@/components/Ident';
 import { Caption, Readout, Segmented, SliderField, Switch } from './controls';
 import { FigureAlt } from './FigureAlt';
@@ -113,7 +113,7 @@ export function AccessExplorer({ config, locale }: { config: Extract<ExplorerCon
                     <text x={r.x} y={r.y + fs * 0.35} textAnchor="middle" fontSize={fs} fontWeight={600} fill="var(--ink)" style={{ direction: i18n.language === 'he' ? 'rtl' : 'ltr', unicodeBidi: 'isolate' }}>{b.name}</text>
                     {b.checks && (
                       <g transform={`translate(${r.x - r.w / 2 + 6} ${r.y - r.h / 2 + 6}) scale(0.8)`} stroke="var(--accent)" fill="none" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                        <path d={ICON_PATHS.shield} />
+                        <path d={iconPath('shield')} />
                       </g>
                     )}
                   </g>

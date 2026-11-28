@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
-import { Icon } from './ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 import { Button } from '@bench/ui/Button';
 import { feedbackReducer, initialFeedbackState, type FeedbackType } from '@bench/components/feedbackMachine';
 

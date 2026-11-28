@@ -7,7 +7,7 @@ import { agentSteps, classifyHit, relevantHits, searchText, TERM_QUESTION } from
 import { truth } from '@/graph/answers';
 import { nodeLabel } from '@/graph/graph';
 import { Card } from '@bench/ui/Card';
-import { Icon } from '@/components/ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 import { Ident } from '@/components/Ident';
 import { Caption, Readout, Segmented, SliderField, Switch } from './controls';
 

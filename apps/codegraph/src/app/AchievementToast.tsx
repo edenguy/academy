@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { useProgress, type AchievementId } from '@/progress/store';
-import { Icon } from '@/components/ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 
 /**
  * Watches the achievements map and celebrates each newly unlocked one once — same

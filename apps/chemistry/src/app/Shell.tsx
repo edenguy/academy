@@ -2,7 +2,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef } from 'react';
 import { clsx } from 'clsx';
-import { Icon } from '@/components/ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 import { Logo } from '@/components/Logo';
 import { FeedbackWidget } from '@/components/FeedbackWidget';
 import { AchievementToast } from './AchievementToast';

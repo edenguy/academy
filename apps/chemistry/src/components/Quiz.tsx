@@ -4,7 +4,7 @@ import { clsx } from 'clsx';
 import { pick, type Locale } from '@bench/content/localize';
 import type { Question } from '@/content/schema';
 import { Button } from '@bench/ui/Button';
-import { Icon } from './ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 import { Rich } from '@bench/ui/Rich';
 import { Card } from '@bench/ui/Card';
 import { LessonSignature, type SignatureDraw } from '@bench/components/LessonSignature';

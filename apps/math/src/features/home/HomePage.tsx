@@ -7,7 +7,7 @@ import { pick } from '@bench/content/localize';
 import { useLocale } from '@/app/providers';
 import { useProgress, type AchievementId } from '@/progress/store';
 import { useCourseProgress, useNextLesson, useQuizAccuracy, useTopicProgress } from '@/progress/selectors';
-import { Icon } from '@/components/ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 import { Card } from '@bench/ui/Card';
 import { LinkButton } from '@bench/ui/Button';
 import { ProgressRing } from '@bench/ui/ProgressRing';

@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProgress } from '@/progress/store';
 import { Logo } from '@/components/Logo';
-import { Icon } from '@/components/ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 
 /**
  * Holds the first paint until persisted progress has loaded from IndexedDB, so a returning

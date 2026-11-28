@@ -8,7 +8,7 @@ import { searchCost, relevantHits, searchText, TERM_QUESTION, type QuestionId } 
 import { answer, truth, type GraphKind, type Verdict } from '@/graph/answers';
 import { nodeLabel } from '@/graph/graph';
 import { Card } from '@bench/ui/Card';
-import { Icon, type IconName } from '@/components/ui/Icon';
+import { Icon, type IconName } from '@bench/ui/Icon';
 import { Ident } from '@/components/Ident';
 import { Caption, Segmented, Switch } from './controls';
 import { OrgNote } from './OrgNote';

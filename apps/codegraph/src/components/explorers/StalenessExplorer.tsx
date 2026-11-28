@@ -10,7 +10,7 @@ import { VIEWBOX_TOY } from '@/graph/toyLayout';
 import { Card } from '@bench/ui/Card';
 import { Ident } from '@/components/Ident';
 import { Button } from '@bench/ui/Button';
-import { Icon } from '@/components/ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 import { Caption, Readout, SliderField, Switch } from './controls';
 import { FigureAlt } from './FigureAlt';
 import { ToyGraphSvg, type DrawEdge, type NodeMark } from './ToyGraphSvg';

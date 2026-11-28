@@ -5,7 +5,7 @@ import { CURVES, averageRateOfChange } from '@/math/derivative';
 import { pick, type Locale } from '@bench/content/localize';
 import type { SecantExplorerConfig } from '@/content/schema';
 import { Card } from '@bench/ui/Card';
-import { Icon } from './ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 
 const VB_W = 640;
 const VB_H = 320;

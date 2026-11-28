@@ -11,7 +11,7 @@ import {
 } from '@/graph/topology';
 import { Button } from '@bench/ui/Button';
 import { Card } from '@bench/ui/Card';
-import { ICON_PATHS, Icon, type IconName } from '@/components/ui/Icon';
+import { Icon, iconPath, type IconName } from '@bench/ui/Icon';
 import { Ident } from '@/components/Ident';
 import { Caption, Readout, Segmented, SliderField } from './controls';
 import { FigureAlt } from './FigureAlt';
@@ -146,7 +146,7 @@ export function TopologyExplorer({ config, locale }: { config: Extract<ExplorerC
           strokeDasharray={!used || out ? '6 4' : undefined}
         />
         <g transform={`translate(${x1 + 6} ${y1 + 6}) scale(0.83)`} stroke="var(--ink-2)" fill="none" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-          <path d={ICON_PATHS[KIND_ICON[n.kind]!]} />
+          <path d={iconPath(KIND_ICON[n.kind]!)} />
         </g>
         {n.kind === 'machine' ? machineRows(b, size) : (
           <text textAnchor="middle" fontSize={strong} fontWeight={600} fill="var(--ink)" style={{ direction: he ? 'rtl' : 'ltr', unicodeBidi: 'isolate' }}>

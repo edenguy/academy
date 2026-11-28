@@ -9,7 +9,7 @@ import { cationPositions, electronsMoving, latticeHolds } from '@/chemistry/meta
 import { hydrogenBondBetween, waterMolecule } from '@/chemistry/water';
 import { probeResult, type MaterialId, type ProbeAnswer, type ProbeId } from '@/chemistry/materials';
 import { Card } from '@bench/ui/Card';
-import { Icon } from './ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 
 const VB_W = 640;
 const VB_H = 280;

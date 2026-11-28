@@ -7,7 +7,7 @@ import { pick } from '@bench/content/localize';
 import { useLocale } from '@/app/providers';
 import { useProgress } from '@/progress/store';
 import { Card } from '@bench/ui/Card';
-import { Icon } from '@/components/ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 import { LinkButton } from '@bench/ui/Button';
 import { Rich } from '@bench/ui/Rich';
 import { LessonExplorer } from '@/components/LessonExplorer';
