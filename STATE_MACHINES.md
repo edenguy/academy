@@ -21,30 +21,30 @@ Math's where the scaffold is duplicated (Physics and Chemistry are within a line
 
 ## Catalog
 
-| # | Where | Verdict |
-|---|---|---|
-| 1 | `Quiz.tsx` (Math, Physics, Chemistry) | FIX |
-| 2 | `FeedbackWidget.tsx` (Math, Physics, Chemistry) | FIX |
-| 3 | `AssessmentPage.tsx` and `QuizPage.tsx` (Nitrox) | FIX |
-| 4 | `AchievementToast.tsx` (Math, Physics, Chemistry, Nitrox) | FIX |
-| 5 | `QuestionCard.tsx` (Nitrox) | FIX |
-| 6 | Hydration: `hydrated` + `storageError` + gate `slow` (all four apps) | DEFER |
-| 7 | `HeroSignature.tsx` sweep vs drag (Math, Physics, Chemistry) | DEFER |
-| 8 | `useAmbient.ts` + `AmbientPad` (Math, Physics, Chemistry) | DEFER |
-| 9 | `useSpeech.ts` (Nitrox) | DEFER |
-| 10 | Hub `heroHandle()` drag / advert pass | DEFER |
-| 11 | Hub `feedbackWidget()` (DOM twin of #2) | DEFER |
-| 12 | Paper engine: hold flags `holdDown` / `holdUntil` / `holdSince` | DEFER |
-| 13 | Drag flags in explorers (ref + state pairs) | LEAVE |
-| 14 | Paper engine scheduler: `userMotion`, `slow`, `lowBattery`, `idle`, `armed`, `level` | LEAVE |
-| 15 | `PaperToggle` on/calm/off | LEAVE (already explicit) |
-| 16 | Nitrox `SettingsPage` (`install`, `resetDone`, `importMsg`) | LEAVE |
-| 17 | Nitrox `ModCalculator` `shown` + unlock effect; `PredictBlock` | LEAVE |
-| 18 | Nitrox `ErrorBoundary`, `FirstRunNotice`, `useScrollResume` `ticking` | LEAVE |
-| 19 | Hub `openExisting()` `done` latch, `tabs()`, `prefs()`, `reveal()` | LEAVE |
-| 20 | `FeedbackWidget` FAB `hidden` (IntersectionObserver) | LEAVE |
-| 21 | Progress stores' `persist` merge (`mergePersisted`) | LEAVE |
-| 22 | Codegraph copies of #1, #2, #4, #7, #8 and its explorers | DEFER (not read) |
+| # | Where | Verdict | Status |
+|---|---|---|---|
+| 1 | `Quiz.tsx` (Math, Physics, Chemistry) | FIX | done: `quizMachine.ts` x3 |
+| 2 | `FeedbackWidget.tsx` (Math, Physics, Chemistry) | FIX | done: `feedbackMachine.ts` x3 |
+| 3 | `AssessmentPage.tsx` and `QuizPage.tsx` (Nitrox) | FIX | done: `assessment/runMachine.ts` |
+| 4 | `AchievementToast.tsx` (Math, Physics, Chemistry, Nitrox) | FIX | done: `toastMachine.ts` x4 |
+| 5 | `QuestionCard.tsx` (Nitrox) | FIX | done: `questionCardMachine.ts` |
+| 6 | Hydration: `hydrated` + `storageError` + gate `slow` (all four apps) | DEFER | not changed |
+| 7 | `HeroSignature.tsx` sweep vs drag (Math, Physics, Chemistry) | DEFER | not changed |
+| 8 | `useAmbient.ts` + `AmbientPad` (Math, Physics, Chemistry) | DEFER | not changed |
+| 9 | `useSpeech.ts` (Nitrox) | DEFER | not changed |
+| 10 | Hub `heroHandle()` drag / advert pass | DEFER | not changed |
+| 11 | Hub `feedbackWidget()` (DOM twin of #2) | DEFER | not changed |
+| 12 | Paper engine: hold flags `holdDown` / `holdUntil` / `holdSince` | DEFER | not changed |
+| 13 | Drag flags in explorers (ref + state pairs) | LEAVE | not changed |
+| 14 | Paper engine scheduler: `userMotion`, `slow`, `lowBattery`, `idle`, `armed`, `level` | LEAVE | not changed |
+| 15 | `PaperToggle` on/calm/off | LEAVE (already explicit) | not changed |
+| 16 | Nitrox `SettingsPage` (`install`, `resetDone`, `importMsg`) | LEAVE | not changed |
+| 17 | Nitrox `ModCalculator` `shown` + unlock effect; `PredictBlock` | LEAVE | not changed |
+| 18 | Nitrox `ErrorBoundary`, `FirstRunNotice`, `useScrollResume` `ticking` | LEAVE | not changed |
+| 19 | Hub `openExisting()` `done` latch, `tabs()`, `prefs()`, `reveal()` | LEAVE | not changed |
+| 20 | `FeedbackWidget` FAB `hidden` (IntersectionObserver) | LEAVE | not changed |
+| 21 | Progress stores' `persist` merge (`mergePersisted`) | LEAVE | not changed |
+| 22 | Codegraph copies of #1, #2, #4, #7, #8 and its explorers | DEFER (not read) | not changed |
 
 ## Detail
 
@@ -65,9 +65,13 @@ Math's where the scaffold is duplicated (Physics and Chemistry are within a line
   - `isCorrect` is left stale by `setChecked(false)` in three places; every read of it is guarded
     by `checked`, so it is latent, but each new read has to remember the guard.
   - Five `setState` calls in a fixed order emulate each transition (`reset()`, `check()`).
-- **Fix:** `quizMachine.ts` with `kind: answering | wrong | right | finished`. The quirk above is
-  **preserved** (editing the input in `right` goes back to `answering`) and documented; it is the
-  owner's call whether to close it.
+  - Related, found while verifying in the browser and **not** touched: `LessonPage.tsx:92`
+    renders `<Quiz>` without `key={lesson.id}` (the CLAUDE.md gotcha says to keep it). Switching
+    lesson in the same session (the "next lesson" link) keeps the old quiz state: answer question 1
+    of Math lesson 1, press Next, follow the link to lesson 2, and it opens on "question 2 of 3".
+    A carried `index` beyond a shorter lesson's question list would read `questions[index]!` of
+    nothing. Same on `main` before and after this change, in Math, Physics and Chemistry; the fix
+    is one prop in each of the three `LessonPage`s.
 
 ### 2. FeedbackWidget — FIX (rank 2)
 
@@ -76,16 +80,19 @@ Math's where the scaffold is duplicated (Physics and Chemistry are within a line
   emulates a transition (`setOpen(false); reset()` 1.8 s after success).
 - **Phases:** closed, editing (idle/err), sending, sent (+ the open/closed panel as a second axis).
 - **Surprising combinations:**
-  - Close the panel while `sending`: the request still resolves, `status` becomes `ok`, and 1.8 s
-    later the timer closes **and wipes** the form, even if the learner has meanwhile reopened it and
-    started a new message.
+  - Close the panel while `sending`: the request still resolves and `status` becomes `ok`. If the
+    learner reopens the panel and types before the success timer fires, the timer wipes that new
+    text. (Kept: it is the same as "success clears the form" and needs a product decision.)
   - Press Send again while `ok` is showing (the button is enabled): a second request goes out and
-    the first success's timer then resets the form mid-send.
+    the first success's timer then closes the dialog and resets the form mid-send. This one is a
+    plain stale-timer bug.
   - `onSubmit` has no guard of its own; double-submit protection is only the disabled button.
 - **Fix:** `feedbackMachine.ts`: `panel` closed/open x `send` idle/sending/sent/failed, with events
   `open, close, edit, submit, succeeded, failed, autoClose`. `succeeded`/`failed` are legal only
-  while sending, `autoClose` only while sent. This makes the two stale-timer cases impossible; they
-  are the only deliberate behavior difference of this whole pass (see the commit message).
+  while sending, `autoClose` only while sent and only for the current submission, which removes
+  the second case. That is the only deliberate behavior difference of this whole pass (see the
+  commit message). Verified in the browser: on `main` the dialog is gone 1.2 s into the second
+  request, on the new build it stays open with the second message.
   Close-while-sending and reopen-shows-last-status are preserved.
 
 ### 3. Nitrox assessment and practice runners — FIX (rank 3)
@@ -124,7 +131,7 @@ Math's where the scaffold is duplicated (Physics and Chemistry are within a line
 - **Surprising:** `showSteps` can be true while `result` is null in the type (cleared by
   `reset()` only); three draft fields where one is live.
 - **Fix:** `features/learn/questionCardMachine.ts`: `drafting{draft}` / `graded{draft, result,
-  showSteps}`. Only if time allows; otherwise stays listed here as FIX-not-done.
+  showSteps}`.
 
 ### 6. Hydration pair — DEFER
 
@@ -235,3 +242,24 @@ explorer state to look at: `TopologyExplorer.tsx` (`track`, `step`, `selected`),
 
 22 catalog rows. Entries by verdict: **FIX 5** (#1-#5), **DEFER 7** (#6-#12), **LEAVE 9**
 (#13-#21), plus **#22 deferred unread** (codegraph).
+
+## Verification record (this pass)
+
+Unit tests: 156 new vitest cases (Quiz 16 x 3, Feedback 13 x 3, Toast 10 x 4, Nitrox run 20,
+Nitrox question card 9); every legal transition and several illegal events per machine.
+`npm run check` is clean in Math (261 tests), Physics (81), Chemistry (72) and Nitrox (145).
+
+Browser (Playwright, Chromium, reduced motion): the same scripted session was run against the
+`main` build and the new build, at 390 and 1440 px, Hebrew and English, light and dark, and the
+DOM of the quiz section / dialog / run page was compared after every step (53 to 62 steps per
+run, 24 subject runs and 8 Nitrox runs). Identical in every step, no console errors, no
+horizontal overflow, except the one deliberate stale-timer difference in the feedback dialog.
+Covered: right and wrong answers, try again, the edit-after-right quirk, finishing, retake,
+IndexedDB progress (lessons, attempts, achievements) after finishing and after a reload, the
+toast on first lesson completion and no re-announcement after a reload, feedback open / edit /
+attach / fail / reopen / close mid-request / success / auto-close / backdrop close, the Nitrox
+assessment (9 questions, retake), a 10-question practice quiz, the empty practice list, the
+embedded knowledge-check "try again", and the lab-visit toast.
+Not covered: a real phone, a real network call to Web3Forms (the request was intercepted),
+the Physics/Chemistry feedback keys (placeholders), real Hebrew screen-reader use.
+
