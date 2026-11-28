@@ -12,6 +12,7 @@ and the published site are kept fully separate: every app lives under `apps/`, a
 
 ```
 academy/                              (this repo)
+├── packages/bench/src/                 shared source for the four Bench-skin apps (no package.json; `@bench` alias)
 ├── apps/                              SOURCE — never served
 │   ├── nitrox/                         source for Nitrox Academy (enriched-air diving theory)
 │   ├── math/                           source for Math Academy
@@ -29,9 +30,12 @@ academy/                              (this repo)
         └── codegraph/                    built output of apps/codegraph, at /academy/subjects/codegraph/ (unlisted)
 ```
 
-A subject never touches another subject's code; what's shared (a UI primitive, the
-Riemann-sum-style visualization pattern, the review-export scripts) gets pulled into a common
-package only once it's actually duplicated across two subjects, not before.
+A subject never touches another subject's code. What Math, Physics, Chemistry and Code Graph
+share (UI primitives, `Quiz`, the feedback widget, the achievement toast, locale helpers, the
+progress store factory, the base CSS) lives in `packages/bench/src` and is reached through the
+`@bench` alias. Each app keeps its own install, lockfile, build and content, but a change in
+`packages/bench` changes all four, so rebuild and commit all four `docs/subjects/<s>/` and run
+`apps/math/scripts/bench-parity.mjs` (see `SHARED_BENCH_LLD.md`).
 
 ## GitHub Pages
 
@@ -54,7 +58,10 @@ reachable at any URL.
    visit-after-hydration pair (`visitLesson` only after `hydrated`, and `mergePersisted`
    that keeps in-memory progress — see `CLAUDE.md`, "Progress system"). Dropping it hides
    the subject from Your courses.
-2. Update its `vite.config.ts`: `base: '/academy/subjects/<subject>/'`,
+2. The `@bench` alias paths are relative and keep working in the copy; keep its `dedupe` list
+   unchanged and don't copy shared files into the app. Set `storageKey`/`themeKey` in
+   `src/progress/store.ts`, the locale key in `src/i18n/index.ts`, and the Web3Forms key in
+   `src/app/Shell.tsx`. Update its `vite.config.ts`: `base: '/academy/subjects/<subject>/'`,
    `outDir: '../../docs/subjects/<subject>'`.
 3. Give it its own logo/icon (subject-specific is correct — only the hub page's mark must
    stay neutral) and add it to the hub in three places: a tile in the subjects grid on `docs/index.html`, a node

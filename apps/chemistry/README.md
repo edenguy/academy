@@ -34,7 +34,7 @@ itself — charges, the dipole sum, whether a hydrogen bond is in range, the mat
 table — lives in `src/chemistry/` and is unit-tested. Components do not contain those rules.
 
 Inline lesson text supports `**bold**`, `_italic_`, `{{NaCl}}` (a formula, left-to-right),
-and `[[180]]` (a number, same treatment). See `src/components/ui/Rich.tsx`.
+and `[[180]]` (a number, same treatment). See `packages/bench/src/ui/Rich.tsx`.
 
 ## Content review workflow
 
@@ -65,4 +65,4 @@ left-to-right inside Hebrew.
 
 Pilot: 6 lessons, one topic. Progress is on this browser only. The feedback widget stays
 inert until `REPLACE_WITH_WEB3FORMS_KEY_FOR_academy-chemistry` in
-`src/components/FeedbackWidget.tsx` is a real Web3Forms key. No per-subject share card.
+`src/app/Shell.tsx` is a real Web3Forms key. No per-subject share card.

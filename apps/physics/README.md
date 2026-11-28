@@ -39,7 +39,7 @@ YAML is parsed and validated against the Zod schema in `src/content/schema.ts` a
 an MCQ's `correctIndex` pointing past the end of `choices` — fails loudly instead of breaking
 silently for a learner.
 
-Inline lesson text supports a tiny markup (see `src/components/ui/Rich.tsx`):
+Inline lesson text supports a tiny markup (see `packages/bench/src/ui/Rich.tsx`):
 `**bold**`, `_italic_`, `{{v(t) = at}}` (a formula, rendered left-to-right in monospace even
 inside Hebrew text), `[[18]]` (a standalone number, same LTR treatment).
 
@@ -80,7 +80,7 @@ The round trip:
 | Content | `src/content/lessons/*.yaml` + `schema.ts` + `index.ts` | YAML, Zod-validated at load. Never imports React. |
 | Explorers | `src/components/KinematicsExplorer.tsx` | Dispatches by `explorers[].kind` to `MotionScrubber` (lesson 1, `scrubber`), `SlopeExplorer` (lesson 2, `secant`) and `AccelerationExplorer` (lesson 3, `accelArea`). Components draw; they do not contain formulas. |
 | Progress | `src/progress/store.ts`, `selectors.ts` | Zustand store persisted with `idb-keyval` at `academy-physics:v1` (`lessonsCompleted`, `attempts`, `lastVisited`, `achievements`, `settings`). On a first load with an empty store, a legacy `academy-physics:completed` list in `localStorage` is copied in once; a saved record still replaces that seed. A lesson visit is stored only after hydration, and `mergePersisted` keeps a visit already in memory. Locale and theme are mirrored to `localStorage` for the pre-paint script. No accounts, no backend. |
-| Components | `src/components/` | `Quiz`, `HeroSignature`, `LessonSignature`, `FeedbackWidget`, and `ui/` primitives (`Card`, `Button`, `Icon`, `ProgressRing`, `Rich`). |
+| Components | `src/components/` + `packages/bench/src` | The explorers and `Logo` are per app; `Quiz`, `HeroSignature`, `LessonSignature`, `FeedbackWidget` and the `ui/` primitives (`Card`, `Button`, `Icon`, `ProgressRing`, `Rich`) are shared in `packages/bench/src`. |
 | Features | `src/features/<area>/` | Pages — `home/HomePage` (dashboard), `lesson/LessonPage`. Routing is `HashRouter` in `src/app/router.tsx`. |
 | i18n | `src/i18n/locales/{en,he}.json` | UI chrome strings only — lesson text is in the YAML content, not here. |
 
@@ -105,7 +105,7 @@ Progress is IndexedDB (`academy-physics:v1`), not only the old completed-lesson 
 Achievements are `first-lesson`, `ten-correct`, and `kinematics-complete` (unlocked from the
 lesson page once every lesson is done). No accounts, no backend, no PWA or offline support.
 
-The feedback widget (`src/components/FeedbackWidget.tsx`) is inert until a real Web3Forms
+The feedback widget (`src/app/Shell.tsx`) is inert until a real Web3Forms
 access key replaces `REPLACE_WITH_WEB3FORMS_KEY_FOR_academy-physics`. Share-card images are
 not generated yet (`public/social/` is empty; `scripts/render-og-cards.mjs` is present).
 See the repo root `README.md` for how subjects fit together.

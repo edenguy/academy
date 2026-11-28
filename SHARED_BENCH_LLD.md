@@ -891,13 +891,14 @@ the note "SKIN BASE identical, keep in sync" is replaced by a pointer to `base.c
    `components/{LessonSignature,LessonPosition,Quiz,FeedbackWidget}.tsx`,
    `components/{quizMachine,feedbackMachine}.ts`, `app/{AchievementToast.tsx,toastMachine.ts}`,
    `audio/*`, `content/{localize,position}.ts`. Math, physics and chemistry have no
-   `components/HeroSignature.tsx`. Math, chemistry and codegraph have no `progress/sanitize.ts`.
+   `components/HeroSignature.tsx` (shared in Stage 8; no stage listed it, see section 11). Math, chemistry and codegraph have no `progress/sanitize.ts`.
 6. `grep -c "SKIN BASE" apps/*/src/styles.css` is 0 for all four. Each `styles.css` imports
    `base.css` once.
 7. `grep -rn "from '@/" packages/bench/src` shows only the two JSON imports in
    `i18n/requiredKeys.test.ts`.
 8. `git diff main --stat -- apps/nitrox docs/subjects/nitrox docs/hub docs/index.html
-   apps/math/src/paper apps/*/index.html` is empty.
+   apps/math/src/paper apps/*/index.html` is empty, except one line: `apps/math/src/paper/Paper.tsx`
+   imports `Icon` from `@bench/ui/Icon` (its old path was deleted in Stage 3).
 9. Hover gate: a script walks every built `docs/subjects/{math,physics,chemistry,codegraph}/
    assets/*.css`, and every rule whose selector contains `:hover` has `@media (hover: hover)`
    as an ancestor. Zero un-gated rules. (Tailwind v4 already gates its `hover:` utilities.)
@@ -951,3 +952,20 @@ the note "SKIN BASE identical, keep in sync" is replaced by a pointer to `base.c
    chemistry. Math (Paper layer), physics and codegraph are proven stage by stage.
 10. **Paper layer.** When Physics and Chemistry get it, Math's Paper CSS block and
     `src/paper/Paper.tsx` are the next things to share. Not part of this spec.
+
+---
+
+## 11. Deviations from this spec, as built
+
+1. **`HeroSignature` shared in Stage 8.** The stage list never moved it, though 5.2 item 6 and
+   checklist 5 say the three-app file is shared. It was byte-identical in math, physics and
+   chemistry, so it moved to `packages/bench/src/components/HeroSignature.tsx` (parity 160/160).
+2. **`createProgressStore` config.** `lessons` is not a config field; the app passes
+   `evaluateAchievements: (input) => evaluateAchievements(input, LESSONS)`. The store is generic
+   over the achievement id type.
+3. **`computeNextLesson`** takes the course-ordered lesson list as a fourth argument; each app's
+   `selectors.ts` keeps its old signatures and builds it from `TOPIC_ORDER` and `lessonsByTopic`.
+4. **Physics** uses the shared `idbStorage` (the object was identical), nothing else from `progress/`.
+5. **Sanitize tests** merged into `packages/bench/src/progress/sanitize.test.ts`, with a literal id
+   list; it runs in each app's vitest, so each app's test count still includes it.
+6. **`Paper.tsx`** one import line changed in Stage 3 (checklist 8 note).

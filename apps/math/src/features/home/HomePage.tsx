@@ -11,7 +11,7 @@ import { Icon } from '@bench/ui/Icon';
 import { Card } from '@bench/ui/Card';
 import { LinkButton } from '@bench/ui/Button';
 import { ProgressRing } from '@bench/ui/ProgressRing';
-import { HeroSignature } from '@/components/HeroSignature';
+import { HeroSignature } from '@bench/components/HeroSignature';
 import { LessonSignature } from '@bench/components/LessonSignature';
 import { HERO_CURVE } from '@/math/heroCurve';
 import { lessonSignature } from '@/math/lessonSignature';

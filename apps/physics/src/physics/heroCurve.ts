@@ -1,5 +1,5 @@
 import { SCENARIOS } from './kinematics';
-import type { HeroCurveConfig } from '@/components/HeroSignature';
+import type { HeroCurveConfig } from '@bench/components/HeroSignature';
 
 /**
  * The hub-page hero's signature for Physics Academy — the real `easeInOut` scenario's
