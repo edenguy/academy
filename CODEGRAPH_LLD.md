@@ -41,7 +41,7 @@ screen that shows them says so.
 - Anything about a specific company, its repos, tools, teams, or its MCP servers. No
   "ask your platform team" boxes and no "do I publish my own repos" framing (removed at
   Guy's request).
-- Token counts or cost savings. One experiment's numbers are not a fact. The course
+- Token counts or cost savings. Not taught: no figure of that kind is cited. The course
   counts hits, files, lines, queries, builds and commits, all computed.
 - A tutorial for any product (no install steps for an indexer, no MCP server setup).
 - Hub changes, Paper layer, PWA, spaced review, share cards, a third language.
@@ -217,19 +217,21 @@ URL below is the one that was fetched. Where only the website would do, the row 
 |---|---|---|---|
 | F1 | tree-sitter is a parser generator and incremental parsing library that builds a concrete syntax tree for a source file, and aims to be robust enough to give useful results even when the file has syntax errors. | VERIFIED | `https://github.com/tree-sitter/tree-sitter` (README) |
 | F2 | A navigation approach built on a parser alone finds definitions and references by **name**: GitHub describes its tree-sitter-based code navigation as one that "searches all definitions and references across a repository to find entities with a given name", and it needs no configuration in the repository. | VERIFIED | `https://raw.githubusercontent.com/github/docs/main/content/repositories/working-with-files/using-files/navigating-code-on-github.md` |
-| F3 | SCIP is a language-agnostic protocol for indexing source code, defined as a Protobuf schema; an index holds documents, each with occurrences that tie a source range to a symbol and a role (definition, import, read, write and others). | VERIFIED | `https://github.com/sourcegraph/scip`, `https://raw.githubusercontent.com/sourcegraph/scip/main/scip.proto` |
+| F3 | SCIP is a language-agnostic protocol for indexing source code, defined as a Protobuf schema; an index holds documents, each with occurrences that tie a source range to a symbol and a role (definition, import, read, write and others). | VERIFIED | `https://github.com/scip-code/scip`, `https://raw.githubusercontent.com/scip-code/scip/main/scip.proto` (the repository moved from `sourcegraph/scip`; both gave the same HEAD on 2026-11-28) |
 | F4 | A SCIP symbol carries a package (manager, name, version), and an index can refer to symbols defined in another package's index. This is what lets references resolve across repos. For Java, cross-repo navigation needs extra dependency metadata from the build; without it indexing may succeed but cross-repo references may not resolve. | VERIFIED | `scip.proto` (messages `Symbol`, `Package`, field `external_symbols`); `https://raw.githubusercontent.com/sourcegraph/scip-java/main/docs/getting-started.md` |
 | F5 | Compiler-based indexers need the project set up the way its compiler needs it. scip-java "is implemented as a Java compiler plugin that runs as part of your regular compilation in the build tool". scip-typescript is run in a project with `tsconfig.json` after installing dependencies. scip-clang is given a JSON compilation database. | VERIFIED | scip-java doc above; `https://raw.githubusercontent.com/sourcegraph/scip-typescript/main/README.md`; `https://raw.githubusercontent.com/sourcegraph/scip-clang/main/README.md` |
-| F5a | Course wording that follows from F5: "a compiler-based index needs a project the compiler can process; if the build is broken, expect no index, or an incomplete one, for that commit". | VERIFIED for Java (plugin runs during compilation). **Soft for other languages**: the TypeScript README does not say what happens with type errors. The lesson text therefore says "usually" and names no language. | as F5 |
-| F6 | SCIP indexers exist per language, and the list is finite (Java/Scala/Kotlin, TypeScript/JavaScript, Rust, C/C++, Ruby, Python, C#/Visual Basic, Dart, PHP at the time of writing). Course wording: "there is one indexer per language, and not every language has one". The list itself is not printed in the lesson. | VERIFIED | `https://github.com/sourcegraph/scip` |
-| F7 | SCIP was designed by Sourcegraph partly to fix pain points with LSIF, and Sourcegraph has since removed LSIF support. SCIP is meant as a transmission format, not a storage format for querying. | VERIFIED | `https://raw.githubusercontent.com/sourcegraph/scip/main/docs/DESIGN.md` |
+| F5a | Course wording that follows from F5 (revised 2026-11-28 after review): a compiler-based index needs the project set up the way the language's tools need it (dependencies installed, build in place). "For some compiled languages, such as Java, the indexer runs inside the build, so a broken build means no index. Other indexers may tolerate errors and give a partial index." The explorer switch is "The project cannot be set up (missing dependencies)" and its verdict is "No index, or a partial one". | VERIFIED for Java (plugin runs during compilation). **Soft for other languages**: the TypeScript README does not say what happens with type errors, and CodeQL's overview says "for interpreted languages, the extractor runs directly on the source code". So the course says "may" and names Java only. The toy's `orders-service` is Python, which is why the old "broken build means no index" wording was wrong for it. | as F5; `https://raw.githubusercontent.com/github/codeql/main/docs/codeql/codeql-overview/about-codeql.rst` |
+| F5b | Precision of a compiler index: it resolves names the way the language itself does, so a call points at one definition wherever the language can know it statically. It is not "exact" for dynamic dispatch, reflection or untyped code (the toy's own `order.total_price` is not a symbol to any index). | GENERIC-PATTERN (our wording of what F3 and F5 imply). The course no longer says "every name" or "exact" without that qualifier. | n/a |
+| F6 | SCIP indexers exist per language, and the list is finite (Java/Scala/Kotlin, TypeScript/JavaScript, Rust, C/C++, Ruby, Python, C#/Visual Basic, Dart, PHP at the time of writing). Course wording: "there is one indexer per language, and not every language has one". The list itself is not printed in the lesson. | VERIFIED | `https://github.com/scip-code/scip` |
+| F7 | SCIP was designed by Sourcegraph partly to fix pain points with LSIF, and Sourcegraph has since removed LSIF support. SCIP is meant as a transmission format, not a storage format for querying. | VERIFIED | `https://raw.githubusercontent.com/scip-code/scip/main/docs/DESIGN.md` ("LSIF support has since been fully deprecated and removed", said of Sourcegraph). "Designed by Sourcegraph" stays true. A move to independent governance is reported by secondary sources only (Sourcegraph's own post could not be read), so the course does not state it. |
 | F7a | "SCIP is the successor to LSIF" in those words. | DROPPED as a quote (the announcement post at `sourcegraph.com/blog/announcing-scip` could not be fetched). The course says F7 instead. | n/a |
 | F8 | LSIF (Language Server Index Format) comes from the Language Server Protocol world: its goal is "to support rich code navigation in development tools or a Web UI without needing a local copy of the source code", and it reuses LSP data types. | VERIFIED | `https://raw.githubusercontent.com/microsoft/language-server-protocol/gh-pages/_overviews/lsif/overview.md` |
 | F9 | Kythe is an open-source project from Google whose stated goal is "a standard, language-agnostic interchange mechanism" for tools that work on source code; it grew out of building a large semantic cross-reference index for Google's internal codebase. | VERIFIED | `https://raw.githubusercontent.com/kythe/kythe/master/kythe/docs/kythe-overview.txt` |
-| F10 | Google's published account of its Code Search: a central index "means doing this work once, upfront"; the search index is "incrementally updated with every submitted change"; Kythe extraction and post-processing are each "roughly as expensive as a full build", and in the Chromium example the Kythe index "is computed only once per day"; an out-of-date index confuses the developers who just wrote or reviewed the change. | VERIFIED (a 2020 book; the course says "as Google described it in 2020" and makes no claim about today) | *Software Engineering at Google*, ch. 17 "Code Search": `https://raw.githubusercontent.com/abseil/abseil.github.io/master/resources/swe-book/html/ch17.html` (published at `https://abseil.io/resources/swe-book/html/ch17.html`) |
+| F10 | Google's published account of its Code Search: a central index "means doing this work once, upfront"; the search index is "incrementally updated with every submitted change"; Kythe extraction and post-processing are each "roughly as expensive as a full build", and in the Chromium example the Kythe index "is computed only once per day"; an out-of-date index confuses the developers who just wrote or reviewed the change. | VERIFIED (a 2020 book by Google engineers; the course says "in a 2020 book, Google engineers described" and makes no claim about today) | *Software Engineering at Google*, ch. 17 "Code Search": `https://raw.githubusercontent.com/abseil/abseil.github.io/master/resources/swe-book/html/ch17.html` (published at `https://abseil.io/resources/swe-book/html/ch17.html`) |
 | F11 | Glean is an open-source system from Meta "for working with facts about source code", with a storage model for code information at scale and its own query language, Angle. It has its own indexers for some languages and also accepts SCIP or LSIF for others. | VERIFIED | `https://raw.githubusercontent.com/facebookincubator/Glean/main/README.md`, `.../glean/website/docs/introduction.md` |
 | F11a | "Glean indexes incrementally." | VERIFIED only that the repository documents an incrementality implementation (`.../docs/implementation/incrementality.md`). How Meta runs it internally: **unknown**, not stated. The engineering post could not be fetched. The lesson does not mention incrementality. | as listed |
-| F12 | CodeQL builds a database per codebase: it "extracts a single relational representation of each source file"; for compiled languages "extraction works by monitoring the normal build process"; multi-language codebases get one database per language. | VERIFIED | `https://raw.githubusercontent.com/github/codeql/main/docs/codeql/codeql-overview/about-codeql.rst` |
+| F12 | CodeQL builds a database per codebase: it "extracts a single relational representation of each source file"; for compiled languages "extraction works by monitoring the normal build process"; multi-language codebases get one database per language; "for interpreted languages, the extractor runs directly on the source code". GitHub's current documentation also describes extracting some compiled languages without a build (`build-mode: none`): reported by the reviewer from search results, **not read directly** (`docs.github.com` is unreachable), so the course says "usually by watching the build; some languages can also be extracted without one". | VERIFIED (build wording: medium confidence for the second half) | `https://raw.githubusercontent.com/github/codeql/main/docs/codeql/codeql-overview/about-codeql.rst` |
+| F12a | **Licensing of CodeQL.** The queries and libraries in `github/codeql` are MIT-licensed by GitHub; "the CodeQL CLI (including the CodeQL engine) is hosted in a different repository and is licensed separately", and "to analyze closed-source code, you will need a separate commercial license". The course therefore never calls CodeQL an open-source project: it says "CodeQL's queries and libraries are open source, but its engine is licensed separately by GitHub", and the landscape gives it its own status, `licensed`. | VERIFIED (fetched 2026-11-28) | `https://raw.githubusercontent.com/github/codeql/main/README.md` |
 | F13 | Stack graphs (name resolution without build tools) as the basis of GitHub's precise navigation. | DROPPED. The public repository says it is no longer supported, and the GitHub doc fetched does not describe precise navigation. | `https://raw.githubusercontent.com/github/stack-graphs/main/README.md` |
 
 ### 2.2 Contracts and organization metadata
@@ -248,19 +250,27 @@ URL below is the one that was fetched. Where only the website would do, the row 
 ### 2.3 The serving layer (MCP)
 
 The MCP specification changes between revisions. This course cites revision
-**2025-06-18**. The authorization section's scope and requirements paragraphs read the
-same in revision 2025-11-25 (also fetched); revision 2025-06-18 itself changed
-authorization compared with 2025-03-26 (servers classified as OAuth resource servers,
-RFC 8707 resource indicators required of clients). The lesson says "the specification
-is revised from time to time; check the revision you use" and prints no revision-specific
-detail beyond the rows below.
+**2026-07-28**, the revision the specification repository's `docs.json` marks "latest"
+(2025-06-18 and 2025-11-25 were the revisions used when this spec was first written).
+Re-read on 2026-11-28 against 2026-07-28: the architecture page ("can be local processes
+or remote services"), the transports pages (stdio: "the client launches the MCP server as
+a subprocess"; Streamable HTTP: "the server operates as an independent process that can
+handle multiple client connections"), and the authorization page (authorization is
+**OPTIONAL**; HTTP-based transports SHOULD conform; stdio SHOULD NOT follow it and
+retrieves credentials from the environment; the server acts as an OAuth 2.1 resource
+server that validates access tokens; OAuth 2.1 is cited as an **IETF draft**,
+`draft-ietf-oauth-v2-1-13`). The paths moved: `basic/transports/` and
+`basic/authorization/` are now folders. The authorization section is about **authorization**
+(how a client obtains an access token and presents it), not about proving who a person is, and
+the lesson says so. The lesson says "the specification is revised from time to time; check the
+revision you use" and prints no revision-specific detail beyond the rows below.
 
 | # | Claim | Label | Source fetched |
 |---|---|---|---|
-| F21 | MCP follows a client-host-server architecture built on JSON-RPC. A host (the AI application) creates clients; each client has a 1:1 relationship with one server. Servers expose resources, tools and prompts, and "can be local processes or remote services". | VERIFIED | `https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/specification/2025-06-18/architecture/index.mdx` |
-| F22 | Tools are identified by a name and described by a schema; the model can discover and invoke them. | VERIFIED | `.../2025-06-18/server/tools.mdx` |
-| F23 | Two standard transports: stdio, where "the client launches the MCP server as a subprocess", and Streamable HTTP, where "the server operates as an independent process that can handle multiple client connections". | VERIFIED | `.../2025-06-18/basic/transports.mdx` |
-| F24 | Authorization is optional in MCP. The specification "defines the authorization flow for HTTP-based transports", based on OAuth 2.1; stdio implementations should not follow it and instead take credentials from the environment. | VERIFIED | `.../2025-06-18/basic/authorization.mdx` (and `.../2025-11-25/...`), `.../2025-06-18/changelog.mdx` |
+| F21 | MCP follows a client-host-server architecture built on JSON-RPC. A host (the AI application) creates clients; each client has a 1:1 relationship with one server. Servers expose resources, tools and prompts, and "can be local processes or remote services". | VERIFIED | `https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/specification/2026-07-28/architecture/index.mdx` |
+| F22 | Tools are identified by a name and described by a schema; the model can discover and invoke them. | VERIFIED | `.../2026-07-28/server/tools.mdx` |
+| F23 | Two standard transports: stdio, where "the client launches the MCP server as a subprocess", and Streamable HTTP, where "the server operates as an independent process that can handle multiple client connections". | VERIFIED | `.../2026-07-28/basic/transports/index.mdx`, `.../2026-07-28/basic/transports/stdio.mdx`, `.../2026-07-28/basic/transports/streamable-http.mdx` |
+| F24 | Authorization is optional in MCP. The specification "defines the authorization flow for HTTP-based transports", based on OAuth 2.1, which the specification itself cites as an IETF draft (`draft-ietf-oauth-v2-1-13`); the client obtains an access token and presents it, and the server validates it as an OAuth resource server (course wording: authorization, never "proves who it is"); stdio implementations should not follow it and instead take credentials from the environment. | VERIFIED | `.../2026-07-28/basic/authorization/index.mdx` (same scope in 2025-06-18 and 2025-11-25) |
 | F25 | MCP standardizes **how** an agent discovers and calls tools. It does not define what a code graph contains, how it is stored, or which repos a given caller may read: those are decided by whoever builds the server. | VERIFIED for the positive half (F21 to F24). The negative half is our reading of the specification's scope; the lesson words it as "the specification does not cover". | as above |
 
 ### 2.4 Patterns and arithmetic
@@ -275,11 +285,11 @@ detail beyond the rows below.
 | P6 | All scale numbers (`repos × developers`, builds per day, commits behind). | Arithmetic on the learner's parameters and on assumptions printed next to the result (§4.5, §4.7). Not a measurement. |
 | P7 | "A coding agent can only use what is in its context, and a large codebase does not fit." | Taught without a number. General statement; no source needed beyond the definition of a context window, and no size is quoted. |
 
-### 2.5 Dropped claims from the source material
+### 2.5 Claims that are not taught
 
 | Claim | Why dropped |
 |---|---|
-| Any token count, any "N times fewer tokens", "1 tool call instead of many" as a general fact. | One run of one experiment. The course shows computed counts on the toy codebase instead. |
+| Any token count, any "N times fewer tokens", "1 tool call instead of many" as a general fact. | Not taught. The course shows computed counts on the toy codebase instead. |
 | "Fewer incidents." | Not verifiable. The course teaches blast radius as a question the graph can answer, with no outcome claim. |
 | "A compiler index is precise across repos" without qualification. | Replaced by F4: possible, when package metadata is published. |
 | "A syntax graph works even when code does not build." | Kept, but sourced to F1 (parsing tolerates syntax errors) and worded as "a parser does not need the build". |
@@ -2259,8 +2269,9 @@ Component `AccessExplorer`:
 
 ```ts
 export type LayerId = 'format' | 'indexer' | 'storage' | 'serving' | 'org';
-export type PieceStatus = 'spec' | 'project' | 'pattern';
+export type PieceStatus = 'spec' | 'project' | 'licensed' | 'pattern';
 // spec = an openly published specification or format; project = an open-source project;
+// licensed = open queries and libraries, engine licensed separately (CodeQL, F12a);
 // pattern = something each organization assembles itself
 export interface Piece { id: string; layer: LayerId; name: string; status: PieceStatus; source: string | null }
 export const LAYERS: LayerId[];          // in this order, drawn top to bottom
@@ -2319,7 +2330,7 @@ Component `LandscapeExplorer`:
 - Arrow keys move between bands (roving `tabindex`); this is the "handle" of the lesson.
 - Detail panel for the selected layer: its pieces as rows: name (`.sci`-free, plain
   Latin, `dir="ltr"`), a status chip (icon plus word: document icon "open spec", cube
-  icon "open-source project", puzzle icon "each organization's own"), one descriptive
+  icon "open-source project", lock icon "open queries, licensed engine" (CodeQL; shown only when a layer has one), puzzle icon "each organization's own"), one descriptive
   sentence (`explorer.landscape.piece.<id>`), and a "source" link when there is one.
 - Then two fixed paragraphs per layer: "What is standardized here"
   (`explorer.landscape.layer.<id>.standard`) and "What is not"
@@ -2856,7 +2867,8 @@ the home page and all seven lessons:
 
 **Hebrew and RTL**
 
-14. In Hebrew every identifier, path, number, commit id and formula is an LTR island:
+14. In Hebrew every identifier, path, number, commit id and formula is an LTR island, and a
+    formula is **one** island (`[[500 × 20,000 = 10,000,000]]`), not one island per number:
     no reversed `format_price`, `GET /orders/{id}`, `500 × 20,000`, `c0`.
 15. Every range input has computed `direction: ltr` and fills from the left in both
     languages; the commit timeline and the day strip run left to right in both.
@@ -2893,8 +2905,6 @@ the home page and all seven lessons:
     `docs/subjects/codegraph/`, case-insensitive; each must print nothing:
 
     ```bash
-    grep -rniE 'workshop|סדנ' <paths>
-    grep -rniE '43 ?k|137 ?k|43,?000|137,?000' <paths>
     grep -rniE 'tokens? (saved|saving|fewer)|fewer tokens|חיסכון ב(טוקנים|אסימונים)' <paths>
     grep -rniE "$ACADEMY_PRIVATE_PATTERN" <paths>
     grep -rniE 'free forever|חינם|certified|official curriculum' <paths>
@@ -2902,11 +2912,12 @@ the home page and all seven lessons:
     ```
 
     `ACADEMY_PRIVATE_PATTERN` is a regular expression that Guy supplies at verification
-    time through the environment. It holds the name of any employer, internal tool,
-    team or repo that must not appear. **It is never written into this repository**,
-    including this file, a script, a commit message or a PR description: this repo is
-    public, and a list of forbidden names is itself a disclosure. If the variable is
-    unset the check fails rather than passing silently.
+    time through the environment. It holds every word, figure, event, employer, internal tool,
+    team or repo that must not appear. **It is never written into this repository**, including this file, a script, a
+    test, a commit message or a PR description: this repo is public, and a list of forbidden
+    names or figures is itself a disclosure. If the variable is unset the check fails rather
+    than passing silently. `src/content/content.test.ts` applies the same variable when it is
+    set and skips that assertion when it is not.
 27. The only company and project names in learner-facing text are the ones in §2 and
     §4.10 (Google, Meta, Sourcegraph, GitHub via CodeQL, Kythe, Glean, Backstage and the
     format names), each attached to a claim on the §2 table. No sentence says how a
@@ -3092,3 +3103,38 @@ Where the build departs from sections 1 to 8. Everything not listed here follows
     response from any of them), so nothing was re-read there and the table in §2 is unchanged.
     `ACADEMY_PRIVATE_PATTERN` was not supplied, so checklist item 26's fourth grep was not run;
     the other five were.
+12. **Review fixes (2026-11-28, branch `guy/codegraph-review-fixes`).** An independent content
+    review of `d0f30b9` found 1 blocker and 17 major findings. Fixed: CodeQL is no longer
+    called open source (F12a; new landscape status `licensed`, label "Open queries, licensed
+    engine", with `explorer.landscape.status.licensed` / `count.licensed` in both languages);
+    "a broken build means no index" became "needs the project set up; for some compiled
+    languages such as Java the indexer runs inside the build; other indexers may give a partial
+    index" (F5a), with the switch renamed "The project cannot be set up (missing dependencies)"
+    and the verdict "No index, or a partial one"; "every name resolved" and "exact" were
+    qualified (F5b); MCP authorization is described as obtaining and presenting an access token,
+    OAuth 2.1 is called a draft, and the cited revision is 2026-07-28 (§2.3); the SCIP link is
+    `scip-code/scip`; the LSP piece now links to the LSP specification instead of the LSIF
+    overview; the contract graph's field-reader answer is worded as "the consuming repo is on
+    record; the function needs that repo's own index"; "central fails for everyone" is tied to
+    "one server with no failover"; every Hebrew formula is one LTR island and bare numbers in
+    quiz prompts are islands (`content.test.ts` now collects numbers inside a formula token);
+    Hebrew wording was disambiguated (למה, חושב, קורא), "commit" is `{{commit}}` / `{{commits}}`
+    throughout (`commits`, `GitHub` and `API` joined `LATIN_TERMS`), and "ממדל", "תכונה",
+    "גיבוי", "מסלולים" (for access paths), "נחסם", "ממשקים" (for APIs), "ההוגנת" were replaced;
+    undefined terms got one clause at first use (repo, import, commit, indexer, index, build,
+    dependencies, CI, merge, subprocess, HTTP, access token, knowledge graph); lesson 3 now says
+    the lesson 2 graph is all three joined; lesson 4 gained two paragraphs (what a tool call
+    looks like, and how this differs from embedding search) with no product claims. Item 26 of
+    §6 no longer prints any private figure or word (the pattern is read from
+    `ACADEMY_PRIVATE_PATTERN` only, in the checklist and in `content.test.ts`).
+    Not applied, with reasons: M5's "moved to its own open project" (Sourcegraph's post is
+    unreadable from the sandbox, so only the link changed); M8's "replicas" wording (sharding
+    splits developers, it is not replication, so the text says "one server with no failover" and
+    that a real central service can run as several copies); m5 (a "formal standard" chip, a
+    matter of taste), m6 (Kythe's maintenance status could not be checked: the GitHub API is
+    blocked), m8 (the toy's `handledBy` edge is hand-authored data), m21 (edge labels end in a
+    bare Hebrew prefix; fixing it needs the sentence composition in three components, not a
+    string) and the Hebrew title of lesson 7 (no replacement was proposed). OpenAPI stays
+    pinned to 3.1.0 (3.2.0 exists on `main`; whether it is released could not be checked).
+    **The text blocks in §3 and §5.4 above are the original copies and are superseded, for every
+    string touched here, by the YAML files and `locales/*.json`, which are the source of truth.**

@@ -14,7 +14,8 @@ describe('the landscape', () => {
       return [r.spec, r.project, r.pattern];
     };
     expect(c('format')).toEqual([3, 0, 0]);
-    expect(c('indexer')).toEqual([0, 4, 0]);
+    expect(c('indexer')).toEqual([0, 3, 0]);
+    expect(countByStatus('indexer').licensed).toBe(1);
     expect(c('storage')).toEqual([0, 1, 2]);
     expect(c('serving')).toEqual([2, 0, 1]);
     expect(c('org')).toEqual([6, 1, 1]);
@@ -29,6 +30,11 @@ describe('the landscape', () => {
         expect(p.source, p.id).toMatch(/^https:\/\//);
       }
     }
+  });
+
+  it('CodeQL is not labelled an open-source project: its engine is licensed separately', () => {
+    expect(PIECES.find((p) => p.id === 'codeql')?.status).toBe('licensed');
+    expect(PIECES.filter((p) => p.status === 'licensed').map((p) => p.id)).toEqual(['codeql']);
   });
 
   it('piece ids are unique', () => {

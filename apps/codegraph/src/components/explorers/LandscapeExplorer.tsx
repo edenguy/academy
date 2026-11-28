@@ -13,9 +13,10 @@ import { useNarrow } from './useNarrow';
 const STATUS: Record<PieceStatus, { icon: IconName; cls: string }> = {
   spec: { icon: 'doc', cls: 'bg-accent-soft text-ink [&_svg]:text-accent' },
   project: { icon: 'cube', cls: 'bg-series-b-soft text-ink [&_svg]:text-series-b' },
+  licensed: { icon: 'lock', cls: 'bg-surface-3 text-ink border border-line-strong [&_svg]:text-ink-2' },
   pattern: { icon: 'puzzle', cls: 'bg-surface-3 text-ink border border-line-strong' },
 };
-const STATUSES: PieceStatus[] = ['spec', 'project', 'pattern'];
+const STATUSES: PieceStatus[] = ['spec', 'project', 'licensed', 'pattern'];
 
 export function LandscapeExplorer({ config, locale }: { config: Extract<ExplorerConfig, { kind: 'landscape' }>; locale: Locale }) {
   const { t } = useTranslation();
@@ -94,7 +95,7 @@ export function LandscapeExplorer({ config, locale }: { config: Extract<Explorer
                   <div className="font-bold text-[15px] text-ink">{t(`explorer.landscape.layer.${id}.name`)}</div>
                   <div className="text-[13px] text-ink-2">{t(`explorer.landscape.layer.${id}.q`)}</div>
                   <div className="flex flex-wrap gap-1.5 mt-1.5">
-                    {STATUSES.map((s) => (
+                    {STATUSES.filter((s) => s !== 'licensed' || c[s] > 0).map((s) => (
                       <span key={s} className={clsx('inline-flex items-center gap-1 rounded-pill px-2 h-6 text-[12px] font-semibold', STATUS[s].cls)}>
                         <Icon name={STATUS[s].icon} size={12} /> {t(`explorer.landscape.count.${s}`, { n: c[s] })}
                       </span>

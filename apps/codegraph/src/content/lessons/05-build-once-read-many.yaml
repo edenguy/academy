@@ -26,14 +26,13 @@ intro:
       לשנות אותם. לכל מפתח יש סוכן, וכל סוכן צריך מדי פעם עובדה על קוד שנמצא במאגר שאין
       למפתח שלו.
   - en: >-
-      **Option one: every machine indexes everything.** That is [[500]] × [[20,000]] =
-      [[10,000,000]] index builds, repeated as the code changes, and every machine needs
+      **Option one: every machine indexes everything.** That is [[500 × 20,000 = 10,000,000]] index builds, repeated as the code changes, and every machine needs
       the source and the build setup of every repo. This is arithmetic on the numbers
-      above, not a measurement. The shape is clear enough.
+      above, not a measurement. The order of magnitude is clear enough.
     he: >-
-      **אפשרות ראשונה: כל מחשב מאנדקס הכול.** אלה [[500]] × [[20,000]] = [[10,000,000]]
+      **אפשרות ראשונה: כל מחשב מאנדקס הכול.** אלה [[500 × 20,000 = 10,000,000]]
       בניות של אינדקס, שחוזרות על עצמן כשהקוד משתנה, וכל מחשב צריך את קוד המקור ואת
-      סביבת הבנייה של כל מאגר. זה חשבון על המספרים שלמעלה, לא מדידה. הצורה ברורה מספיק.
+      סביבת הבנייה של כל מאגר. זה חשבון על המספרים שלמעלה, לא מדידה. סדר הגודל ברור מספיק.
   - en: >-
       **Option two: every machine indexes only what its developer works on.** Say [[3]]
       repos each: [[60,000]] builds. Far cheaper, and the agent now sees [[3]] of [[500]]
@@ -44,18 +43,18 @@ intro:
       כלומר [[0.6%]]. כמעט הכול נשאר חשוך.
   - en: >-
       **Option three: index each repo once, in one place, and let everyone read the
-      result.** That is [[500]] builds. One common way to do it: a change is merged, a
-      {{CI}} job runs the indexer, the result is saved as a snapshot stamped with its
+      result.** That is [[500]] builds. One common way to do it: a change is merged into the main line of the code, a
+      {{CI}} job (a job that runs automatically after each change) runs the indexer, the result is saved as a snapshot stamped with its
       commit, a **registry** records which snapshot belongs to which repo, and a server
-      hands answers to agents. This pipeline is a pattern, not a standard. Google gave
-      the same reasoning for its code search in 2020: a central index means doing the
+      hands answers to agents. This pipeline is a pattern, not a standard. Google engineers gave
+      the same reasoning for Google's code search in a 2020 book: a central index means doing the
       work once.
     he: >-
       **אפשרות שלישית: מאנדקסים כל מאגר פעם אחת, במקום אחד, וכולם קוראים את התוצאה.**
-      אלה [[500]] בניות. דרך נפוצה אחת לעשות זאת: שינוי ממוזג, משימת {{CI}} מריצה את כלי
+      אלה [[500]] בניות. דרך נפוצה אחת לעשות זאת: שינוי ממוזג לענף הראשי של הקוד, משימת {{CI}} (משימה שרצה אוטומטית אחרי כל שינוי) מריצה את כלי
       האינדוקס, התוצאה נשמרת כתמונת מצב שמוטבע בה ה-{{commit}} שלה, **מרשם** רושם איזו
       תמונת מצב שייכת לאיזה מאגר, ושרת מגיש תשובות לסוכנים. התהליך הזה הוא דפוס, לא תקן.
-      {{Google}} נתנה את אותו נימוק למנוע חיפוש הקוד שלה ב-[[2020]]: אינדקס מרכזי פירושו
+      מהנדסי {{Google}} נתנו את אותו נימוק למנוע חיפוש הקוד של {{Google}} בספר מ-[[2020]]: אינדקס מרכזי פירושו
       לעשות את העבודה פעם אחת.
   - en: >-
       The price: **the photograph ages**. In the second explorer the snapshot was taken
@@ -65,9 +64,9 @@ intro:
       kind: there is a new reader of {{total_price}} and the graph does not know.
     he: >-
       המחיר: **התצלום מתיישן**. בסימולציה השנייה תמונת המצב צולמה ב-{{commit}} אחד והקוד
-      ממשיך לזוז. גררו את ראש הענף [[3]] צעדים קדימה. מתוך [[10]] הקשתות של תמונת המצב,
+      ממשיך לזוז. גררו את ראש הענף [[3]] {{commits}} קדימה. מתוך [[10]] הקשתות של תמונת המצב,
       [[8]] עדיין נכונות, [[2]] מתארות קוד שכבר לא קיים, ו-[[3]] קשתות חדשות חסרות בה.
-      החסרות הן הסוג המסוכן: יש קורא חדש של {{total_price}}, והגרף לא יודע עליו.
+      החסרות הן הסוג המסוכן: יש פונקציה חדשה שמשתמשת ב-{{total_price}}, והגרף לא יודע עליה.
   - en: >-
       What to do about it. Publish again on every change, so the gap stays small. And
       when the snapshot may be behind: if the source is at hand, check it live; if it is
@@ -96,23 +95,23 @@ keyPoints:
   - en: Indexing everything on every machine costs repos × developers builds. Publishing costs one build per repo.
     he: לאנדקס הכול בכל מחשב עולה מאגרים × מפתחים בניות. פרסום עולה בנייה אחת לכל מאגר.
   - en: "One common pipeline: merge, index in CI, snapshot stamped with its commit, registry, server."
-    he: "תהליך נפוץ אחד: מיזוג, אינדוקס ב-CI, תמונת מצב שמוטבע בה ה-commit שלה, מרשם, שרת."
+    he: "תהליך נפוץ אחד: מיזוג, אינדוקס ב-{{CI}}, תמונת מצב שמוטבע בה ה-{{commit}} שלה, מרשם, שרת."
   - en: A snapshot ages. It can describe code that is gone, and it can miss code that is new.
     he: תמונת מצב מתיישנת. היא יכולה לתאר קוד שכבר לא קיים, והיא יכולה לפספס קוד חדש.
   - en: When the snapshot may be behind, check live if you can, and otherwise say which commit the answer is for.
-    he: כשתמונת המצב עלולה להיות מאחור, בודקים ישירות אם אפשר, ואם לא, אומרים לאיזה commit התשובה נכונה.
+    he: כשתמונת המצב עלולה להיות מאחור, בודקים ישירות אם אפשר, ואם לא, אומרים לאיזה {{commit}} התשובה נכונה.
 
 quiz:
   - type: numeric
     id: q1-everything-everywhere
     prompt:
-      en: "An organization has 200 repos and 1,000 developers. Every machine indexes every repo once. How many index builds is that?"
-      he: "בארגון יש 200 מאגרים ו-1,000 מפתחים. כל מחשב מאנדקס כל מאגר פעם אחת. כמה בניות של אינדקס אלה?"
+      en: "An organization has [[200]] repos and [[1,000]] developers. Every machine indexes every repo once. How many index builds is that?"
+      he: "בארגון יש [[200]] מאגרים ו-[[1,000]] מפתחים. כל מחשב מאנדקס כל מאגר פעם אחת. כמה בניות של אינדקס אלה?"
     correctValue: 200000
     tolerance: 0
     explanation:
-      en: "200 × 1,000 = 200,000. Every repo is built again on every machine."
-      he: "200 × 1,000 = 200,000. כל מאגר נבנה מחדש בכל מחשב."
+      en: "[[200 × 1,000 = 200,000]]. Every repo is built again on every machine."
+      he: "[[200 × 1,000 = 200,000]]. כל מאגר נבנה מחדש בכל מחשב."
   - type: numeric
     id: q2-publish-once
     prompt:
@@ -121,8 +120,8 @@ quiz:
     correctValue: 200
     tolerance: 0
     explanation:
-      en: "One per repo: 200. The number of developers no longer multiplies the work."
-      he: "אחת לכל מאגר: 200. מספר המפתחים כבר לא מכפיל את העבודה."
+      en: "One per repo: [[200]]. The number of developers no longer multiplies the work."
+      he: "אחת לכל מאגר: [[200]]. מספר המפתחים כבר לא מכפיל את העבודה."
   - type: mcq
     id: q3-missing-edge
     prompt:
@@ -143,15 +142,15 @@ quiz:
     id: q4-no-source
     prompt:
       en: "The snapshot of another team's repo may be behind, and you do not have that repo's source. What is the honest answer?"
-      he: "תמונת המצב של מאגר של צוות אחר עלולה להיות מאחור, ואין לכם את קוד המקור של המאגר הזה. מהי התשובה ההוגנת?"
+      he: "תמונת המצב של מאגר של צוות אחר עלולה להיות מאחור, ואין לכם את קוד המקור של המאגר הזה. מהי התשובה הכנה?"
     choices:
       - en: The graph's answer, stated as current
         he: התשובה של הגרף, כאילו היא עדכנית
       - en: The graph's answer, together with the commit it is true for
-        he: התשובה של הגרף, יחד עם ה-commit שהיא נכונה לו
+        he: התשובה של הגרף, יחד עם ה-{{commit}} שהיא נכונה לו
       - en: No answer at all
         he: שום תשובה
     correctIndex: 1
     explanation:
-      en: An old answer with its date is useful. An old answer presented as current is how surprises happen.
-      he: תשובה ישנה עם התאריך שלה היא שימושית. תשובה ישנה שמוצגת כעדכנית היא הדרך שבה נוצרות הפתעות.
+      en: An old answer that says which commit it is true for is useful. An old answer presented as current is how surprises happen.
+      he: תשובה ישנה שמציינת לאיזה {{commit}} היא נכונה היא שימושית. תשובה ישנה שמוצגת כעדכנית היא הדרך שבה נוצרות הפתעות.

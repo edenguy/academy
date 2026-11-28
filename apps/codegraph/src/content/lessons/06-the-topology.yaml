@@ -26,13 +26,12 @@ intro:
   - en: >-
       Two facts from the {{MCP}} specification make everything that follows possible:
       a server can be a local process or a remote service, and there are two standard
-      ways to connect. In one the client launches the server as a subprocess on the same
-      machine. In the other the server is an independent process, reached over {{HTTP}},
-      that serves many clients.
+      ways to connect. In one the client launches the server as a subprocess (a program started and controlled by another program) on the same
+      machine. In the other the server is an independent process, reached over {{HTTP}} (the protocol web pages travel over), that serves many clients.
     he: >-
       שתי עובדות מהמפרט של {{MCP}} מאפשרות את כל מה שיבוא: שרת יכול להיות תהליך מקומי או
-      שירות מרוחק, ויש שתי דרכים תקניות להתחבר. באחת הלקוח מפעיל את השרת כתת-תהליך על אותו
-      מחשב. בשנייה השרת הוא תהליך עצמאי, שפונים אליו ב-{{HTTP}}, והוא משרת לקוחות רבים.
+      שירות מרוחק, ויש שתי דרכים תקניות להתחבר. באחת הלקוח מפעיל את השרת כתת-תהליך (תוכנה שתוכנה אחרת מפעילה ושולטת בה) על אותו
+      מחשב. בשנייה השרת הוא תהליך עצמאי, שפונים אליו ב-{{HTTP}} (הפרוטוקול שדפי אינטרנט עוברים בו), והוא משרת לקוחות רבים.
   - en: >-
       **Local.** Every machine runs its own server over graphs it built from the repos it
       has. It is as fresh as it gets, down to changes you have not committed, and it
@@ -45,12 +44,12 @@ intro:
   - en: >-
       **Central.** One server over the registry of published snapshots. Its reach is
       every repo, subject to permissions. It sees only what was published, never the
-      change on your machine. And when it fails, all [[20,000]] developers lose it
-      together.
+      change on your machine. In this model it is one server with no failover, so when it fails, all [[20,000]] developers lose it
+      together. A real central service can run as several copies, which softens this.
     he: >-
       **מרכזי.** שרת אחד מעל המרשם של תמונות המצב שפורסמו. הטווח שלו הוא כל המאגרים,
-      בכפוף להרשאות. הוא רואה רק מה שפורסם, ואף פעם לא את השינוי שעל המחשב שלכם. וכשהוא
-      נופל, כל [[20,000]] המפתחים מאבדים אותו יחד.
+      בכפוף להרשאות. הוא רואה רק מה שפורסם, ואף פעם לא את השינוי שעל המחשב שלכם. ובמודל הזה הוא
+      שרת אחד בלי שרת חלופי, ולכן כשהוא נופל, כל [[20,000]] המפתחים מאבדים אותו יחד. שירות מרכזי אמיתי יכול לרוץ בכמה עותקים, וזה מרכך את זה.
   - en: >-
       **Hybrid.** Local for your own working copy, central for everyone else's code. It
       has the most reach and the freshest view of your own work. It also has the most
@@ -81,7 +80,7 @@ intro:
       המוצר אחראים על המאגרים, צוות פלטפורמה אחראי על תהליך הפרסום, על המרשם ועל השרתים,
       גורם אבטחה והרשאות אחראי על הכלל שקובע מי רשאי לקרוא מה, והמפתחים הם הצרכנים. עקבו
       בתרשים אחרי שאלה, ואחר כך אחרי פרסום. אף אחד מארבעת הסידורים אינו "הנכון", ושום תקן
-      לא בוחר ביניהם. כל אחד מחליף בין טריות, טווח, מאמץ ומה שנופל יחד.
+      לא בוחר ביניהם. כל אחד הוא פשרה אחרת בין טריות, טווח, מאמץ ומה שנופל יחד.
 
 explorers:
   - kind: topology
@@ -96,9 +95,9 @@ explorers:
 
 keyPoints:
   - en: "The boxes: developer machines with an agent and an MCP client, repos, CI, a registry of snapshots, MCP servers."
-    he: "התיבות: מחשבי מפתחים עם סוכן ולקוח MCP, מאגרי קוד, CI, מרשם של תמונות מצב, שרתי MCP."
-  - en: "Local is freshest and sees least. Central sees most and fails for everyone at once."
-    he: "מקומי הוא הטרי ביותר ורואה הכי פחות. מרכזי רואה הכי הרבה ונופל לכולם בבת אחת."
+    he: "התיבות: מחשבי מפתחים עם סוכן ולקוח {{MCP}}, מאגרי קוד, {{CI}}, מרשם של תמונות מצב, שרתי {{MCP}}."
+  - en: "Local is freshest and sees least. Central sees most; with one server and no failover it fails for everyone at once."
+    he: "מקומי הוא הטרי ביותר ורואה הכי פחות. מרכזי רואה הכי הרבה; עם שרת אחד ובלי שרת חלופי הוא נופל לכולם בבת אחת."
   - en: "Hybrid combines the two and has the most parts. Sharding shrinks the load and the failure."
     he: "משולב מחבר בין השניים ויש לו הכי הרבה חלקים. פיצול מקטין את העומס ואת התקלה."
   - en: These are patterns with trade-offs. No standard picks one.
@@ -109,7 +108,7 @@ quiz:
     id: q1-uncommitted
     prompt:
       en: "In which arrangements can the agent's graph include a change you have not committed yet?"
-      he: "באילו סידורים הגרף של הסוכן יכול לכלול שינוי שעוד לא הכנסתם ל-commit?"
+      he: "באילו סידורים הגרף של הסוכן יכול לכלול שינוי שעוד לא הכנסתם ל-{{commit}}?"
     choices:
       - en: Central only
         he: מרכזי בלבד
@@ -124,18 +123,18 @@ quiz:
   - type: numeric
     id: q2-shard-failure
     prompt:
-      en: "20,000 developers are split evenly over 4 servers, with no failover. One server fails. How many developers lose it?"
-      he: "20,000 מפתחים מחולקים שווה בשווה בין 4 שרתים, בלי גיבוי. שרת אחד נופל. כמה מפתחים מאבדים אותו?"
+      en: "[[20,000]] developers are split evenly over [[4]] servers, with no failover. One server fails. How many developers lose it?"
+      he: "[[20,000]] מפתחים מחולקים שווה בשווה בין [[4]] שרתים, בלי שרת חלופי. שרת אחד נופל. כמה מפתחים מאבדים אותו?"
     correctValue: 5000
     tolerance: 0
     explanation:
-      en: "20,000 ÷ 4 = 5,000. With one central server the same failure reaches all 20,000."
-      he: "20,000 ÷ 4 = 5,000. עם שרת מרכזי אחד, אותה תקלה מגיעה לכל ה-20,000."
+      en: "[[20,000 ÷ 4 = 5,000]]. With one central server the same failure reaches all [[20,000]]."
+      he: "[[20,000 ÷ 4 = 5,000]]. עם שרת מרכזי אחד, אותה תקלה מגיעה לכל ה-[[20,000]]."
   - type: mcq
     id: q3-local-reach
     prompt:
-      en: "Local only, with 3 of 500 repos checked out. What can the agent's graph say about the other 497?"
-      he: "מקומי בלבד, עם 3 מתוך 500 מאגרים על המחשב. מה הגרף של הסוכן יכול לומר על 497 האחרים?"
+      en: "Local only, with [[3]] of [[500]] repos checked out. What can the agent's graph say about the other [[497]]?"
+      he: "מקומי בלבד, עם [[3]] מתוך [[500]] מאגרים על המחשב. מה הגרף של הסוכן יכול לומר על [[497]] האחרים?"
     choices:
       - en: Everything, a little slower
         he: הכול, רק קצת יותר לאט
@@ -151,7 +150,7 @@ quiz:
     id: q4-stdio
     prompt:
       en: "In MCP's stdio transport the client launches the server as a subprocess on the same machine. Which arrangement does that fit?"
-      he: "בתעבורת stdio של MCP הלקוח מפעיל את השרת כתת-תהליך על אותו מחשב. לאיזה סידור זה מתאים?"
+      he: "בתעבורת {{stdio}} של {{MCP}} הלקוח מפעיל את השרת כתת-תהליך על אותו מחשב. לאיזה סידור זה מתאים?"
     choices:
       - en: Local
         he: מקומי
@@ -162,4 +161,4 @@ quiz:
     correctIndex: 0
     explanation:
       en: A subprocess lives and dies with the agent on that machine. A server shared by many machines is reached over HTTP.
-      he: תת-תהליך חי ומת יחד עם הסוכן על אותו מחשב. לשרת שמשותף למחשבים רבים פונים ב-HTTP.
+      he: תת-תהליך חי ומת יחד עם הסוכן על אותו מחשב. לשרת שמשותף למחשבים רבים פונים ב-{{HTTP}}.

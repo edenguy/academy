@@ -15,8 +15,8 @@ export const CODE_IDENTIFIERS = [
 
 /** Latin terms and acronyms. An LTR island (no chip) in Hebrew only. */
 export const LATIN_TERMS = [
-  'commit', 'CI', 'MCP', 'HTTP', 'SCIP', 'LSIF', 'LSP', 'protobuf', 'tree-sitter',
-  'Sourcegraph', 'Google', 'Meta', 'Kythe', 'Glean', 'CodeQL', 'Backstage', 'OpenAPI', 'AsyncAPI', 'GraphQL', 'ECMA-424',
+  'commit', 'commits', 'CI', 'MCP', 'HTTP', 'API', 'SCIP', 'LSIF', 'LSP', 'protobuf', 'tree-sitter',
+  'Sourcegraph', 'Google', 'GitHub', 'Meta', 'Kythe', 'Glean', 'CodeQL', 'Backstage', 'OpenAPI', 'AsyncAPI', 'GraphQL', 'ECMA-424',
 ];
 
 export type SegmentKind = 'text' | 'code' | 'latin' | 'num';

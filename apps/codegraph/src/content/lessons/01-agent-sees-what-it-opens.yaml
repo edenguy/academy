@@ -21,21 +21,21 @@ intro:
   - en: >-
       Any file it has not read does not exist for it yet. So how does it find anything?
       Mostly the way you would: a text search. Type a name, get the lines that contain
-      it, open the files, read. Above is a toy shop: [[4]] files in [[2]] repos. The question is simple: who calls {{format_price}}, the one
+      it, open the files, read. Above is a tiny example shop: [[4]] files in [[2]] repos (a **repo**, short for repository, is one project's folder of code together with its history). The question is simple: who calls {{format_price}}, the one
       in {{money.py}}?
     he: >-
       קובץ שלא קרא פשוט לא קיים מבחינתו, עד שיקרא אותו. אז איך הוא מוצא משהו? בעיקר כמו
       שאתם הייתם מוצאים: חיפוש טקסט. מקלידים שם, מקבלים את השורות שמכילות אותו, פותחים את
-      הקבצים וקוראים. למעלה יש חנות צעצוע: [[4]] קבצים ב-[[2]] מאגרי קוד. השאלה פשוטה: מי קורא ל-{{format_price}}, זו שנמצאת ב-{{money.py}}?
+      הקבצים וקוראים. למעלה יש חנות לדוגמה: [[4]] קבצים ב-[[2]] מאגרי קוד (**מאגר קוד**, באנגלית {{repo}}, הוא תיקיית הקוד של פרויקט אחד יחד עם ההיסטוריה שלה). השאלה פשוטה: מי קורא ל-{{format_price}}, זו שנמצאת ב-{{money.py}}?
   - en: >-
       Drag the slider; each step is one action of the agent. The search comes back with
-      [[6]] lines in [[4]] files: two definitions with the same name, an import, a call
+      [[6]] lines in [[4]] files: two definitions with the same name, an import (a line that pulls in code from another file), a call
       to the **other** function, a comment, and one line that is the answer. The search
       cannot tell them apart. To find out, the agent opens every file and reads [[28]]
       lines.
     he: >-
       גררו את המחוון. כל צעד הוא פעולה אחת של הסוכן. החיפוש חוזר עם [[6]] שורות ב-[[4]]
-      קבצים: שתי הגדרות עם אותו שם, שורת ייבוא, קריאה לפונקציה **האחרת**, הערה, ושורה אחת
+      קבצים: שתי הגדרות עם אותו שם, שורת ייבוא (שורה שמביאה קוד מקובץ אחר), קריאה לפונקציה **האחרת**, הערה, ושורה אחת
       שהיא התשובה. החיפוש לא יודע להבדיל ביניהן. כדי לדעת, הסוכן פותח את כל הקבצים וקורא
       [[28]] שורות.
   - en: >-
@@ -52,7 +52,7 @@ intro:
       instead of searching, opening and guessing. That map, computed in advance, is
       called a **code graph**.
     he: >-
-      הרעיון שהקורס הזה עוסק בו: לחשב את הקשרים **מראש**. מי קורא למי, מי קורא איזה שדה.
+      הרעיון שהקורס הזה עוסק בו: לחשב את הקשרים **מראש**. מי קורא למי, מי משתמש באיזה שדה.
       אז הסוכן שואל שאלה אחת ומקבל תשובה אחת, במקום לחפש, לפתוח ולנחש. למפה הזאת, שמחושבת
       מראש, קוראים **גרף קוד**.
 
@@ -76,8 +76,8 @@ quiz:
   - type: numeric
     id: q1-hit-count
     prompt:
-      en: "With both repos on the machine, how many lines does a search for {{format_price}} return in the toy shop?"
-      he: "כששני המאגרים נמצאים על המחשב, כמה שורות מחזיר חיפוש של {{format_price}} בחנות הצעצוע?"
+      en: "With both repos on the machine, how many lines does a search for {{format_price}} return in the example shop?"
+      he: "כששני המאגרים נמצאים על המחשב, כמה שורות מחזיר חיפוש של {{format_price}} בחנות הדוגמה?"
     correctValue: 6
     tolerance: 0
     explanation:

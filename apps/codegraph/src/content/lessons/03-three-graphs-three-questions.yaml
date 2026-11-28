@@ -27,28 +27,39 @@ intro:
       starts, here is a call. It does not need the project to build, and a parser such as
       {{tree-sitter}} gives useful results even when the file has syntax errors. Its weak
       spot: it knows **names**, not identities. Given two functions called
-      {{format_price}}, it cannot say which one a call means.
+      {{format_price}}, on its own it does not resolve which one a call means.
     he: >-
-      **מבנה: "למה הקוד הזה קורא?"** **גרף תחבירי** נבנה על ידי {{parser}}, מנתח תחביר.
+      **מבנה: "לאילו פונקציות הקוד הזה קורא?"** **גרף תחבירי** נבנה על ידי {{parser}}, מנתח תחביר.
       הוא קורא את הטקסט של קובץ אחד ומזהה את הצורה שלו: כאן מתחילה פונקציה, כאן יש קריאה.
       הוא לא צריך שהפרויקט ייבנה, ומנתח כמו {{tree-sitter}} נותן תוצאות שימושיות גם כשיש
       בקובץ שגיאות תחביר. נקודת התורפה שלו: הוא מכיר **שמות**, לא זהויות. כשיש שתי
-      פונקציות בשם {{format_price}}, הוא לא יודע לומר לאיזו מהן הקריאה מתכוונת.
+      פונקציות בשם {{format_price}}, הוא לא מכריע בעצמו לאיזו מהן הקריאה מתכוונת.
   - en: >-
       **Identity: "which function is it, exactly?"** A **compiler index** is built by an
-      indexer that uses the compiler, which has already resolved every name to one
-      definition. {{SCIP}} is one open format for such an index: for each place in the
-      code it records which symbol is there and whether it is a definition or a
-      reference. Its weak spot: it needs a project the compiler can process, with its
-      dependencies and build settings. If the build is broken, there is usually no index
-      for that commit. And there is one indexer per language; not every language has one.
+      **indexer**, a program that uses the compiler to produce an **index**, a file of
+      answers computed in advance. The compiler resolves names the way the language itself
+      does, so a call points at one definition wherever the language can know it
+      statically. {{SCIP}} is one open format for such an index: for each place in the
+      code it records which symbol is there and whether it is a definition or a reference.
     he: >-
-      **זהות: "איזו פונקציה זו בדיוק?"** **אינדקס מהדר** נבנה על ידי כלי שנעזר במהדר
-      ({{compiler}}), שכבר פענח כל שם להגדרה אחת. {{SCIP}} הוא פורמט פתוח אחד לאינדקס
-      כזה: לכל מקום בקוד הוא רושם איזה סמל נמצא שם, והאם זו הגדרה או הפניה. נקודת התורפה
-      שלו: הוא צריך פרויקט שהמהדר מסוגל לעבד, עם התלויות והגדרות הבנייה שלו. אם הבנייה
-      שבורה, בדרך כלל אין אינדקס ל-{{commit}} הזה. ויש כלי אינדוקס נפרד לכל שפה, ולא לכל
-      שפה יש כזה.
+      **זהות: "איזו פונקציה זו בדיוק?"** **אינדקס מהדר** נבנה על ידי **כלי אינדוקס**, תוכנה
+      שנעזרת במהדר ({{compiler}}) כדי להפיק **אינדקס**: קובץ של תשובות שחושבו מראש. המהדר
+      מפענח שמות כמו שהשפה עצמה מפענחת אותם, ולכן קריאה מצביעה על הגדרה אחת בכל מקום שבו
+      השפה יכולה לדעת זאת מראש. {{SCIP}} הוא פורמט פתוח אחד לאינדקס כזה: לכל מקום בקוד הוא
+      רושם איזה סמל נמצא שם, והאם זו הגדרה או הפניה.
+  - en: >-
+      Its weak spot: it needs the project set up the way the language's tools need it, with
+      its dependencies (the libraries it uses) installed and its build (the step that turns
+      the code into a program) in place. For some compiled languages, such as Java, the
+      indexer runs inside the build, so a broken build means no index. Other indexers may
+      tolerate errors and give a partial index. And there is one indexer per language; not
+      every language has one.
+    he: >-
+      נקודת התורפה שלו: הוא צריך שהפרויקט יהיה מוקם כפי שכלי השפה דורשים, עם התלויות שלו
+      (הספריות שהוא משתמש בהן) מותקנות והבנייה שלו (השלב שהופך את הקוד לתוכנה) מוגדרת.
+      בחלק מהשפות המהודרות, כמו {{Java}}, כלי האינדוקס רץ בתוך הבנייה, ולכן בנייה שבורה
+      פירושה שאין אינדקס. כלי אינדוקס אחרים עשויים לסבול שגיאות ולהפיק אינדקס חלקי. ויש כלי
+      אינדוקס נפרד לכל שפה, ולא לכל שפה יש כזה.
   - en: >-
       **Interface: "who depends on this API or this event?"** A **contract graph** is
       built from declared interfaces: an {{OpenAPI}} document for an {{HTTP API}}, a
@@ -65,13 +76,12 @@ intro:
       בתוך השירות. ("גרף חוזים" הוא השם שהקורס הזה נותן לרעיון, לא מונח תקני.)
   - en: >-
       Ask the three questions in the explorer above and watch four columns answer: plain search and the
-      three graphs. Then break the build and see who is still standing. Each graph is
+      three graphs. Then turn on the switch for a project that cannot be set up and see who still answers. Each graph is
       blind exactly where another one sees. You do not want "the code graph". You want
-      the right one for the question.
+      the right one for the question. The graph you dragged in lesson 2 was all three joined into one. That joining is the part nobody gives you ready-made (lesson 4).
     he: >-
-      שאלו את שלוש השאלות בסימולציה שלמעלה וראו ארבע עמודות עונות: חיפוש רגיל ושלושת הגרפים. אחר כך
-      שברו את הבנייה וראו מי נשאר עומד. כל גרף עיוור בדיוק במקום שבו גרף אחר רואה. לא
-      מחפשים את "גרף הקוד". מחפשים את הגרף הנכון לשאלה.
+      שאלו את שלוש השאלות בסימולציה שלמעלה וראו ארבע עמודות עונות: חיפוש רגיל ושלושת הגרפים. אחר כך הפעילו את המתג "אי אפשר להקים את הפרויקט" וראו מי עדיין עונה. כל גרף עיוור בדיוק במקום שבו גרף אחר רואה. לא
+      מחפשים את "גרף הקוד". מחפשים את הגרף הנכון לשאלה. הגרף שגררתם בשיעור 2 היה שלושתם מחוברים לגרף אחד. החיבור הזה הוא החלק שאף אחד לא נותן מוכן (שיעור 4).
 
 explorers:
   - kind: askGraphs
@@ -83,8 +93,8 @@ explorers:
 keyPoints:
   - en: "Structure: a syntax graph, built by a parser. It works without a build and knows names, not identities."
     he: "מבנה: גרף תחבירי, שנבנה על ידי מנתח תחביר. הוא עובד בלי בנייה ומכיר שמות, לא זהויות."
-  - en: "Identity: a compiler index. It is exact, and it needs a project the compiler can process."
-    he: "זהות: אינדקס מהדר. הוא מדויק, והוא צריך פרויקט שהמהדר מסוגל לעבד."
+  - en: "Identity: a compiler index. It is exact wherever the language itself can know the answer ahead of time, and it needs a project set up the way the language's tools need it."
+    he: "זהות: אינדקס מהדר. הוא מדויק בכל מקום שבו השפה עצמה יודעת את התשובה מראש, והוא צריך פרויקט שהוקם כפי שכלי השפה דורשים."
   - en: "Interface: a contract graph. It crosses languages and repos and sees only declared interfaces."
     he: "ממשק: גרף חוזים. הוא חוצה שפות ומאגרים ורואה רק ממשקים מוצהרים."
   - en: Each graph's blind spot is another graph's strength.
@@ -110,8 +120,8 @@ quiz:
   - type: mcq
     id: q2-broken-build
     prompt:
-      en: "The build is broken and you want a quick picture of what {{get_order}} calls. Which graph can still answer?"
-      he: "הבנייה שבורה ואתם רוצים תמונה מהירה של מה ש-{{get_order}} קוראת לו. איזה גרף עדיין יכול לענות?"
+      en: "The project cannot be set up: dependencies are missing and the build is broken. You want a quick picture of what {{get_order}} calls. Which graph can you still rely on to answer?"
+      he: "אי אפשר להקים את הפרויקט: חסרות תלויות והבנייה שבורה. אתם רוצים תמונה מהירה של מה ש-{{get_order}} קוראת לו. על איזה גרף אפשר עדיין לסמוך שיענה?"
     choices:
       - en: The syntax graph
         he: הגרף התחבירי
@@ -121,13 +131,13 @@ quiz:
         he: אף אחד מהם
     correctIndex: 0
     explanation:
-      en: A parser reads the file's text and does not need the build. The compiler index usually has nothing for a commit that does not build.
-      he: מנתח תחביר קורא את הטקסט של הקובץ ולא צריך את הבנייה. לאינדקס המהדר בדרך כלל אין מה להציע ל-commit שלא נבנה.
+      en: A parser reads the file's text and does not need the build. The compiler index may have nothing for a project that cannot be set up, or only a partial one.
+      he: מנתח תחביר קורא את הטקסט של הקובץ ולא צריך את הבנייה. לאינדקס המהדר ייתכן שלא יהיה מה להציע לפרויקט שאי אפשר להקים, או שיהיה רק אינדקס חלקי.
   - type: mcq
     id: q3-interface
     prompt:
-      en: "You plan to rename the field {{total_price}} in the API response. Which graph tells you who will break in another repo, written in another language?"
-      he: "אתם מתכננים לשנות את שם השדה {{total_price}} בתשובה של ה-API. איזה גרף אומר לכם מי יישבר במאגר אחר, שכתוב בשפה אחרת?"
+      en: "You plan to rename the field {{total_price}} in the API response. Which graph tells you which other repo, written in another language, depends on that field?"
+      he: "אתם מתכננים לשנות את שם השדה {{total_price}} בתשובה של ה-{{API}}. איזה גרף אומר לכם איזה מאגר אחר, שכתוב בשפה אחרת, תלוי בשדה הזה?"
     choices:
       - en: The syntax graph
         he: הגרף התחבירי
@@ -137,8 +147,8 @@ quiz:
         he: גרף החוזים
     correctIndex: 2
     explanation:
-      en: The field is part of a declared interface. The other two graphs see a string on one side and a property on the other, with nothing joining them.
-      he: השדה הוא חלק מממשק מוצהר. שני הגרפים האחרים רואים מחרוזת בצד אחד ותכונה בצד השני, ושום דבר לא מחבר ביניהן.
+      en: The field is part of a declared interface, and the repos that declared they use it are on record. The other two graphs see a string on one side and a property on the other, with nothing joining them. Which function reads the field is a question for that repo's own index.
+      he: השדה הוא חלק מממשק מוצהר, והמאגרים שהצהירו שהם משתמשים בו רשומים. שני הגרפים האחרים רואים מחרוזת בצד אחד ומאפיין בצד השני, ושום דבר לא מחבר ביניהם. איזו פונקציה קוראת את השדה, זו שאלה לאינדקס של המאגר הזה.
   - type: mcq
     id: q4-why-two
     prompt:

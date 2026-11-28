@@ -88,7 +88,15 @@ describe('T-3 identifiers sit inside {{ }}', () => {
 const lesson = (id: string) => LESSONS.find((l) => l.id === id)!;
 const introText = (id: string, lang: 'en' | 'he') =>
   lesson(id).intro.map((p) => (lang === 'he' ? p.he ?? '' : p.en)).join('\n');
-const numbers = (id: string, lang: 'en' | 'he') => new Set([...introText(id, lang).matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => m[1]!));
+/** The [[ ]] tokens of the intro and every number inside them (a formula is one token: `[[500 × 20,000 = 10,000,000]]`). */
+const numbers = (id: string, lang: 'en' | 'he') => {
+  const out = new Set<string>();
+  for (const m of introText(id, lang).matchAll(/\[\[([^\]]+)\]\]/g)) {
+    out.add(m[1]!);
+    for (const n of m[1]!.matchAll(/\d[\d,]*(?:\.\d+)?%?/g)) out.add(n[0]);
+  }
+  return out;
+};
 
 /** Every number in `expected` is in the lesson's [[ ]] tokens in both languages. */
 function expectNumbers(id: string, expected: (string | number)[]) {
@@ -181,8 +189,11 @@ describe('hygiene of the authored text', () => {
   it('the YAML parses and names no forbidden word', () => {
     for (const text of Object.values(files)) parse(text);
     // the words are assembled here so this file does not itself match the repo-wide text scan
-    const banned = [['work', 'shop'], ['סד', 'נ'], ['free ', 'forever'], ['חי', 'נם'], ['certi', 'fied'], ['official ', 'curriculum']].map((p) => p.join(''));
+    const banned = [['free ', 'forever'], ['חי', 'נם'], ['certi', 'fied'], ['official ', 'curriculum']].map((p) => p.join(''));
     for (const w of banned) expect(raw.toLowerCase().includes(w), w).toBe(false);
-    expect(/\b(43|137) ?k\b|\b(43|137),?000\b/i.test(raw)).toBe(false);
+    // Words and figures that must not appear are never written in this public repo: Guy supplies them
+    // as a regular expression in ACADEMY_PRIVATE_PATTERN (CODEGRAPH_LLD.md section 6, item 26).
+    const priv = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.ACADEMY_PRIVATE_PATTERN;
+    if (priv) expect(new RegExp(priv, 'i').test(raw), 'ACADEMY_PRIVATE_PATTERN').toBe(false);
   });
 });
