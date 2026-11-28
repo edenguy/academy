@@ -484,13 +484,15 @@
         "spec": "Open spec",
         "project": "Open-source project",
         "pattern": "Each organization's own",
-        "licensed": "Open queries, licensed engine"
+        "licensed": "Open queries, licensed engine",
+        "standard": "Formal standard"
       },
       "count": {
         "spec": "{{n}} open specs",
         "project": "{{n}} projects",
         "pattern": "{{n}} patterns",
-        "licensed": "{{n}} partly open"
+        "licensed": "{{n}} partly open",
+        "standard": "{{n}} formal standards"
       },
       "unknown": "A company's internal setup is known only from what it has published. Everything else is unknown.",
       "piece": {
@@ -512,7 +514,7 @@
         "asyncapi": "A description of message-driven and event-driven APIs.",
         "protobuf": "A language-neutral, platform-neutral definition of structured data.",
         "graphql": "A type system and query language. The schema describes what the service offers.",
-        "spdx": "An open standard for a software bill of materials (SBOM).",
+        "spdx": "An open standard for a software bill of materials (SBOM). Published as ISO/IEC 5962:2021.",
         "cyclonedx": "A bill-of-materials standard, published as ECMA-424.",
         "joining": "No standard joins the three. \"Contract graph\" in this course names an idea, not a format."
       },
