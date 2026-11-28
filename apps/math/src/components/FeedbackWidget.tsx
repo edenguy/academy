@@ -1,15 +1,14 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
 import { Icon } from './ui/Icon';
 import { Button } from './ui/Button';
+import { feedbackReducer, initialFeedbackState, type FeedbackType } from './feedbackMachine';
 
 // Get a free key at web3forms.com (enter edenguy+academy-math@gmail.com, they email the key
 // back instantly — no account needed) and paste it here. The key is a public identifier, safe
 // to ship client-side; it only lets someone submit *to* this inbox, not read it.
 const WEB3FORMS_ACCESS_KEY = '0105ebe0-a915-4076-a225-180d7aa580ee';
-
-type FeedbackType = 'Question' | 'Idea' | 'Feature request' | 'Bug report';
 
 const TYPES: { value: FeedbackType; labelKey: string }[] = [
   { value: 'Question', labelKey: 'feedback.typeQuestion' },
@@ -20,12 +19,11 @@ const TYPES: { value: FeedbackType; labelKey: string }[] = [
 
 export function FeedbackWidget() {
   const { t, i18n } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const [type, setType] = useState<FeedbackType>('Question');
-  const [message, setMessage] = useState('');
-  const [email, setEmail] = useState('');
-  const [file, setFile] = useState<File | null>(null);
-  const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle');
+  // Dialog and last submission as one tagged state (feedbackMachine.ts); `hidden` below is
+  // unrelated (it only follows the IntersectionObserver).
+  const [state, dispatch] = useReducer(feedbackReducer, initialFeedbackState);
+  const open = state.panel === 'open';
+  const { type, message, email, file } = state.draft;
   const [hidden, setHidden] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -50,17 +48,11 @@ export function FeedbackWidget() {
     return () => observer.disconnect();
   }, []);
 
-  function reset() {
-    setType('Question');
-    setMessage('');
-    setEmail('');
-    setFile(null);
-    setStatus('idle');
-  }
-
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setStatus('sending');
+    if (state.send.kind === 'sending') return;
+    const submission = state.submission + 1;
+    dispatch({ type: 'submit' });
     const data = new FormData();
     data.append('access_key', WEB3FORMS_ACCESS_KEY);
     data.append('subject', `${t('app.name')} feedback: ${type}`);
@@ -80,13 +72,10 @@ export function FeedbackWidget() {
       });
       const result = await res.json();
       if (!result.success) throw new Error(result.message ?? 'failed');
-      setStatus('ok');
-      setTimeout(() => {
-        setOpen(false);
-        reset();
-      }, 1800);
+      dispatch({ type: 'succeeded' });
+      setTimeout(() => dispatch({ type: 'autoClose', submission }), 1800);
     } catch {
-      setStatus('err');
+      dispatch({ type: 'failed' });
     }
   }
 
@@ -94,7 +83,7 @@ export function FeedbackWidget() {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => dispatch({ type: 'open' })}
         aria-label={t('feedback.open')}
         className={clsx(
           'ledge fixed bottom-5 end-5 z-40 bg-accent text-accent-ink rounded-pill grid place-items-center transition-[transform,opacity] duration-[220ms]',
@@ -110,7 +99,7 @@ export function FeedbackWidget() {
         <div
           className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
+            if (e.target === e.currentTarget) dispatch({ type: 'close' });
           }}
         >
           <div className="elev-2 solid no-stripe w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-t-[var(--r-xl)] sm:rounded-[var(--r-xl)] p-6 pb-safe">
@@ -118,7 +107,7 @@ export function FeedbackWidget() {
               <h2 className="text-lg font-bold text-ink">{t('feedback.title')}</h2>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => dispatch({ type: 'close' })}
                 aria-label="Close"
                 className="w-8 h-8 rounded-pill grid place-items-center text-muted hover:bg-surface-2 hover:text-ink"
               >
@@ -133,7 +122,7 @@ export function FeedbackWidget() {
                   <button
                     key={opt.value}
                     type="button"
-                    onClick={() => setType(opt.value)}
+                    onClick={() => dispatch({ type: 'edit', patch: { type: opt.value } })}
                     aria-pressed={type === opt.value}
                     className={clsx(
                       'rounded-pill px-3 h-9 text-sm font-semibold transition-colors',
@@ -154,7 +143,7 @@ export function FeedbackWidget() {
                   required
                   rows={4}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => dispatch({ type: 'edit', patch: { message: e.target.value } })}
                   className="elev-0 w-full px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:ring-4 focus:ring-accent-soft resize-y transition-shadow"
                 />
               </div>
@@ -174,7 +163,7 @@ export function FeedbackWidget() {
                     type="file"
                     accept="image/*"
                     className="hidden"
-                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                    onChange={(e) => dispatch({ type: 'edit', patch: { file: e.target.files?.[0] ?? null } })}
                   />
                 </label>
               </div>
@@ -187,17 +176,17 @@ export function FeedbackWidget() {
                   id="fb-email"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => dispatch({ type: 'edit', patch: { email: e.target.value } })}
                   className="elev-0 w-full px-3 py-2.5 text-sm text-ink outline-none focus:border-accent focus:ring-4 focus:ring-accent-soft transition-shadow"
                 />
               </div>
 
-              <Button type="submit" size="lg" className="w-full" disabled={status === 'sending'}>
-                {status === 'sending' ? t('feedback.sending') : t('feedback.send')}
+              <Button type="submit" size="lg" className="w-full" disabled={state.send.kind === 'sending'}>
+                {state.send.kind === 'sending' ? t('feedback.sending') : t('feedback.send')}
               </Button>
 
-              {status === 'ok' && <p className="text-center text-sm text-good font-medium">{t('feedback.success')}</p>}
-              {status === 'err' && <p className="text-center text-sm text-critical font-medium">{t('feedback.error')}</p>}
+              {state.send.kind === 'sent' && <p className="text-center text-sm text-good font-medium">{t('feedback.success')}</p>}
+              {state.send.kind === 'failed' && <p className="text-center text-sm text-critical font-medium">{t('feedback.error')}</p>}
             </form>
           </div>
         </div>
