@@ -85,7 +85,17 @@
     "prevLesson": "השיעור הקודם",
     "nextLesson": "השיעור הבא",
     "backToLessons": "חזרה לכל השיעורים",
-    "explorerIntro": "נסו בעצמכם"
+    "explorerIntro": "נסו בעצמכם",
+"position": {
+      "aria": "המיקום שלכם בקורס",
+      "of": "שיעור {{n}} מתוך {{total}}",
+      "last": "זה השיעור האחרון",
+      "afterOne": "עוד שיעור אחד אחרי זה",
+      "afterMany": "עוד {{count}} שיעורים אחרי זה",
+      "done": "הושלמו {{done}} מתוך {{total}}",
+      "segment": "שיעור {{n}}: {{title}}, {{state}}",
+      "state": { "done": "הושלם", "current": "אתם כאן", "todo": "עוד לא הושלם" }
+    }
   },
   "quiz": {
     "check": "בדיקת תשובה",

@@ -85,7 +85,17 @@
     "prevLesson": "Previous lesson",
     "nextLesson": "Next lesson",
     "backToLessons": "Back to all lessons",
-    "explorerIntro": "Try it yourself"
+    "explorerIntro": "Try it yourself",
+"position": {
+      "aria": "Where you are in the course",
+      "of": "Lesson {{n}} of {{total}}",
+      "last": "This is the last lesson",
+      "afterOne": "1 more after this",
+      "afterMany": "{{count}} more after this",
+      "done": "{{done}} of {{total}} done",
+      "segment": "Lesson {{n}}: {{title}}, {{state}}",
+      "state": { "done": "done", "current": "you are here", "todo": "not done yet" }
+    }
   },
   "quiz": {
     "check": "Check answer",
