@@ -12,6 +12,7 @@ import { LinkButton } from '@/components/ui/Button';
 import { Rich } from '@/components/ui/Rich';
 import { LessonExplorer } from '@/components/LessonExplorer';
 import { Quiz } from '@/components/Quiz';
+import { LessonPosition } from '@/components/LessonPosition';
 import { lessonSignature } from '@/math/lessonSignature';
 
 export function LessonPage() {
@@ -39,6 +40,8 @@ export function LessonPage() {
       <LinkButton to="/" variant="ghost" size="sm" className="plate-chip">
         <Icon name="arrow" size={16} className="rotate-180 rtl:rotate-0" /> {t('lesson.backHome')}
       </LinkButton>
+
+      <div className="plate-chip"><LessonPosition lessonId={lesson.id} /></div>
 
       <div className="plate read space-y-6">
         <header className="flex items-start gap-3">
