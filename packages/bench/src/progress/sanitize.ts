@@ -1,6 +1,4 @@
-import type { Locale } from '@bench/content/localize';
-import type { AchievementId } from './achievements';
-import { ACHIEVEMENT_IDS } from './achievements';
+import type { Locale } from '../content/localize';
 
 export type ThemePreference = 'light' | 'dark';
 
@@ -16,24 +14,23 @@ export interface ProgressSettings {
   theme: ThemePreference;
 }
 
-export interface PersistedProgress {
+export interface PersistedProgress<A extends string = string> {
   settings: ProgressSettings;
   lessonsCompleted: Record<string, number>;
   lastVisited: string | null;
   attempts: QuizAttempt[];
-  achievements: Partial<Record<AchievementId, number>>;
+  achievements: Partial<Record<A, number>>;
 }
-
-const ACHIEVEMENT_SET = new Set<string>(ACHIEVEMENT_IDS);
 
 /**
  * Defensive cleanup of whatever came out of IndexedDB, from any schema version — mirrors
  * `sanitisePersisted` in apps/nitrox/src/progress/store.ts at Math's smaller scale (no
  * assessments, predictions, lab visits or units; `lastVisited` is a bare lesson id since
- * Math has no chapter grouping). Unknown or out-of-range values fall back rather than throw,
+ * the subjects have no chapter grouping). Unknown or out-of-range values fall back rather than throw,
  * so a corrupted or future-shaped record never breaks the app on load.
  */
-export function sanitisePersisted(input: unknown): Partial<PersistedProgress> {
+export function sanitisePersisted<A extends string = string>(input: unknown, achievementIds: readonly A[]): Partial<PersistedProgress<A>> {
+  const ACHIEVEMENT_SET = new Set<string>(achievementIds);
   const p = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
   const obj = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
@@ -63,7 +60,7 @@ export function sanitisePersisted(input: unknown): Partial<PersistedProgress> {
 
   const achievements = Object.fromEntries(
     Object.entries(obj(p.achievements)).filter(([id, v]) => ACHIEVEMENT_SET.has(id) && typeof v === 'number' && Number.isFinite(v)),
-  ) as Partial<Record<AchievementId, number>>;
+  ) as Partial<Record<A, number>>;
 
   return { settings, lessonsCompleted, lastVisited, attempts, achievements };
 }
@@ -81,8 +78,8 @@ export function sanitisePersisted(input: unknown): Partial<PersistedProgress> {
  * are a union: a visit, completion, or attempt already in `current` (the lesson page
  * records those before hydration finishes) is kept, and the saved snapshot fills in the rest.
  */
-export function mergePersisted<T extends PersistedProgress>(persisted: unknown, current: T): T {
-  const sanitized = sanitisePersisted(persisted);
+export function mergePersisted<A extends string, T extends PersistedProgress<A>>(persisted: unknown, current: T, achievementIds: readonly A[]): T {
+  const sanitized = sanitisePersisted(persisted, achievementIds);
   const hasPersistedSettings = !!persisted && typeof persisted === 'object' && 'settings' in persisted;
   // Hydration can finish after the learner has already opened a lesson. The snapshot
   // from IndexedDB is then older than `current`. Keep the newer progress, or the visit
