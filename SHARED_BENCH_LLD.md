@@ -528,7 +528,8 @@ Physics's `en.json` and `he.json` with the same two texts it has today under
    components, so those elements render with square corners today. Adding the token changes
    their pixels. **Parity stages: the token is not in `base.css`; codegraph keeps it in its
    own `styles.css`** in a second `@theme inline { --radius-pill: 999px; }` block. Turning it
-   on for all is 7.10 and needs Guy.
+   on for all is 7.10 and needs Guy. **Done (7.10, Guy approved):** `base.css` defines
+   `--radius-pill: var(--r-pill)` and codegraph's own block is gone.
 5. **`button { font: inherit; color: inherit; }` and `a { color: inherit; }`.** Unlayered in
    three apps, inside `@layer base` in codegraph (so a `text-*` utility on a button wins
    there). Changing the layer changes colours. **Parity stages: these two rules are not in

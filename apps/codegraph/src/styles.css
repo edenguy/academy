@@ -4,8 +4,7 @@
 @import '../../../packages/bench/src/styles/base.css';
 @source '../../../packages/bench/src';
 
-/* not shared yet (SHARED_BENCH_LLD.md 5.2 items 4 and 5) */
-@theme inline { --radius-pill: 999px; }
+/* not shared yet (SHARED_BENCH_LLD.md 5.2 item 5) */
 /* in the base layer, so a text-* utility on a button wins (unlayered, it beat text-accent-ink and left ink on plum) */
 @layer base { button { font: inherit; color: inherit; } }
 @layer base { a { color: inherit; } }
