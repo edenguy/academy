@@ -18,7 +18,8 @@ describe('the landscape', () => {
     expect(countByStatus('indexer').licensed).toBe(1);
     expect(c('storage')).toEqual([0, 1, 2]);
     expect(c('serving')).toEqual([2, 0, 1]);
-    expect(c('org')).toEqual([6, 1, 1]);
+    expect(c('org')).toEqual([4, 1, 1]);
+    expect(countByStatus('org').standard).toBe(2);
   });
 
   it('every non-pattern piece has an https source; patterns have none except the central index', () => {
@@ -35,6 +36,10 @@ describe('the landscape', () => {
   it('CodeQL is not labelled an open-source project: its engine is licensed separately', () => {
     expect(PIECES.find((p) => p.id === 'codeql')?.status).toBe('licensed');
     expect(PIECES.filter((p) => p.status === 'licensed').map((p) => p.id)).toEqual(['codeql']);
+  });
+
+  it('SPDX and CycloneDX carry the formal-standard status, not the plain open-spec one', () => {
+    expect(PIECES.filter((p) => p.status === 'standard').map((p) => p.id)).toEqual(['spdx', 'cyclonedx']);
   });
 
   it('piece ids are unique', () => {

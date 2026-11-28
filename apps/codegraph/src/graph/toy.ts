@@ -81,7 +81,7 @@ export const TOY_FILES: ToyFile[] = [
     lines: [
       'from orders.money import format_price',
       '',
-      '# GET /orders/{id}',
+      '@app.get("/orders/{id}")',
       'def get_order(order_id):',
       '    order = load_order(order_id)',
       '    return {"id": order.id, "total_price": format_price(order.total)}',

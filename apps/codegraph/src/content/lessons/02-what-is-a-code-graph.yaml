@@ -21,8 +21,8 @@ intro:
       Each line, an **edge**, is a relation between two of them: "calls", "requests",
       "handled by", "reads", "part of".
     he: >-
-      כל קו, **קשת**, הוא קשר בין שניים מהם: "קורא ל", "פונה אל", "מטופל על ידי", "קורא
-      את", "חלק מ".
+      כל קו, **קשת**, הוא קשר בין שניים מהם: "קורא אל", "פונה אל", "מטופל על ידי", "קורא
+      את", "חלק מתוך".
   - en: >-
       The example shop from the last lesson has [[11]] nodes and [[10]] edges. Tap a node to
       see its edges. Look for {{format_price}}: it appears twice, because there are two
@@ -70,7 +70,7 @@ keyPoints:
   - en: Two functions with the same name are two different nodes.
     he: שתי פונקציות עם אותו שם הן שני צמתים שונים.
   - en: Blast radius is everything you reach by following "depends on" edges backwards from the thing you change.
-    he: רדיוס הפגיעה הוא כל מה שמגיעים אליו כשהולכים אחורה על קשתות "תלוי ב" מהדבר שמשנים.
+    he: רדיוס הפגיעה הוא כל מה שמגיעים אליו כשהולכים אחורה על קשתות של תלות מהדבר שמשנים.
   - en: A graph is a snapshot of one commit, and should say which.
     he: גרף הוא תמונת מצב של {{commit}} אחד, והוא צריך לומר איזה.
 
@@ -90,7 +90,7 @@ quiz:
     correctIndex: 1
     explanation:
       en: The two functions are nodes. "Calls" is the edge that joins them.
-      he: שתי הפונקציות הן צמתים. "קוראת ל" היא הקשת שמחברת ביניהן.
+      he: שתי הפונקציות הן צמתים. "קוראת" היא הקשת שמחברת ביניהן.
   - type: numeric
     id: q2-two-hops
     prompt:

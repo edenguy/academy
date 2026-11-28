@@ -226,7 +226,7 @@ URL below is the one that was fetched. Where only the website would do, the row 
 | F7 | SCIP was designed by Sourcegraph partly to fix pain points with LSIF, and Sourcegraph has since removed LSIF support. SCIP is meant as a transmission format, not a storage format for querying. | VERIFIED | `https://raw.githubusercontent.com/scip-code/scip/main/docs/DESIGN.md` ("LSIF support has since been fully deprecated and removed", said of Sourcegraph). "Designed by Sourcegraph" stays true. A move to independent governance is reported by secondary sources only (Sourcegraph's own post could not be read), so the course does not state it. |
 | F7a | "SCIP is the successor to LSIF" in those words. | DROPPED as a quote (the announcement post at `sourcegraph.com/blog/announcing-scip` could not be fetched). The course says F7 instead. | n/a |
 | F8 | LSIF (Language Server Index Format) comes from the Language Server Protocol world: its goal is "to support rich code navigation in development tools or a Web UI without needing a local copy of the source code", and it reuses LSP data types. | VERIFIED | `https://raw.githubusercontent.com/microsoft/language-server-protocol/gh-pages/_overviews/lsif/overview.md` |
-| F9 | Kythe is an open-source project from Google whose stated goal is "a standard, language-agnostic interchange mechanism" for tools that work on source code; it grew out of building a large semantic cross-reference index for Google's internal codebase. | VERIFIED | `https://raw.githubusercontent.com/kythe/kythe/master/kythe/docs/kythe-overview.txt` |
+| F9 | Kythe is an open-source project from Google whose stated goal is "a standard, language-agnostic interchange mechanism" for tools that work on source code; it grew out of building a large semantic cross-reference index for Google's internal codebase. | VERIFIED. Maintenance: a shallow clone on 2026-11-28 shows the latest commit on 2026-09-18 ("Fix data race on the fileSignatureChunk global variable in Riegeli writer.go"), so the repository is still being committed to; the lessons' present-tense wording stands. | `https://raw.githubusercontent.com/kythe/kythe/master/kythe/docs/kythe-overview.txt` |
 | F10 | Google's published account of its Code Search: a central index "means doing this work once, upfront"; the search index is "incrementally updated with every submitted change"; Kythe extraction and post-processing are each "roughly as expensive as a full build", and in the Chromium example the Kythe index "is computed only once per day"; an out-of-date index confuses the developers who just wrote or reviewed the change. | VERIFIED (a 2020 book by Google engineers; the course says "in a 2020 book, Google engineers described" and makes no claim about today) | *Software Engineering at Google*, ch. 17 "Code Search": `https://raw.githubusercontent.com/abseil/abseil.github.io/master/resources/swe-book/html/ch17.html` (published at `https://abseil.io/resources/swe-book/html/ch17.html`) |
 | F11 | Glean is an open-source system from Meta "for working with facts about source code", with a storage model for code information at scale and its own query language, Angle. It has its own indexers for some languages and also accepts SCIP or LSIF for others. | VERIFIED | `https://raw.githubusercontent.com/facebookincubator/Glean/main/README.md`, `.../glean/website/docs/introduction.md` |
 | F11a | "Glean indexes incrementally." | VERIFIED only that the repository documents an incrementality implementation (`.../docs/implementation/incrementality.md`). How Meta runs it internally: **unknown**, not stated. The engineering post could not be fetched. The lesson does not mention incrementality. | as listed |
@@ -238,14 +238,14 @@ URL below is the one that was fetched. Where only the website would do, the row 
 
 | # | Claim | Label | Source fetched |
 |---|---|---|---|
-| F14 | OpenAPI "defines a standard, language-agnostic interface to HTTP APIs" that lets people and programs understand a service "without access to source code". | VERIFIED | `https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/versions/3.1.0.md` |
+| F14 | OpenAPI "defines a standard, language-agnostic interface to HTTP APIs" that lets people and programs understand a service "without access to source code". Same sentence in 3.1.0 and 3.2.1; the OpenAPI Initiative's repository has tags 3.1.2, 3.2.0 and 3.2.1 (checked 2026-11-28 with `git ls-remote --tags`), so the link points at the newest, 3.2.1. | VERIFIED | `https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/versions/3.2.1.md` |
 | F15 | Protocol Buffers are a "language-neutral, platform-neutral, extensible mechanism for serializing structured data". | VERIFIED | `https://raw.githubusercontent.com/protocolbuffers/protobuf/main/README.md` |
 | F16 | AsyncAPI describes message-driven APIs in a machine-readable, protocol-agnostic format. | VERIFIED | `https://raw.githubusercontent.com/asyncapi/spec/master/spec/asyncapi.md` |
 | F17 | GraphQL "consists of a type system, query language and execution semantics"; a service's capabilities are described by its schema. | VERIFIED | `https://raw.githubusercontent.com/graphql/graphql-spec/main/README.md` |
 | F18 | "Contract graph" is this course's name for a graph built from declared interfaces (API descriptions, schemas, event definitions) and the declared consumers of each. It is not a standard term or format. How consumers get linked (generated clients, typed queries, declared dependencies) differs per organization. | GENERIC-PATTERN | n/a |
 | F19 | Backstage's software catalog models software as entities (Component, API, Resource, System, Domain, plus User and Group) with typed, directional relations, including `ownedBy`, `providesApi`, `consumesApi`, `dependsOn`. The source of truth for catalog entries is metadata YAML files kept in source control. | VERIFIED | `https://raw.githubusercontent.com/backstage/backstage/master/docs/features/software-catalog/system-model.md`, `.../well-known-relations.md`, `.../index.md` |
 | F19a | "Backstage says the catalog is better treated as a cache." | DROPPED in those words (not found in the pages fetched). The course says the verified half: the files in source control are the source of truth. | n/a |
-| F20 | SPDX is an open standard for representing software components as a Software Bill of Materials (SBOM). CycloneDX is a Bill of Materials standard published as ECMA-424. Both describe **which components and dependencies** a system contains, not who calls what. | VERIFIED (first two sentences); the last clause is our summary of their scope | `https://raw.githubusercontent.com/spdx/spdx-spec/develop/README.md`, `https://raw.githubusercontent.com/CycloneDX/specification/master/README.md` |
+| F20 | SPDX is an open standard for representing software components as a Software Bill of Materials (SBOM). CycloneDX is a Bill of Materials standard published as ECMA-424. Both describe **which components and dependencies** a system contains, not who calls what. | VERIFIED (first two sentences); the last clause is our summary of their scope. **Formal standards:** the SPDX repository's own history says the 2.2.1 specification was sent to ISO through the Publicly Available Standard process and republished as "ISO/IEC 5962:2021 - Information technology — SPDX" in 2021; the CycloneDX README says it is an Ecma International standard published as ECMA-424. The landscape therefore gives both the status `standard` (chip "Formal standard"), not the plain "Open spec" a vendor schema gets. | `https://raw.githubusercontent.com/spdx/spdx-spec/develop/submissions/OMG/annexes/omg-history.md` (and `README.md`), `https://raw.githubusercontent.com/CycloneDX/specification/master/README.md` |
 
 ### 2.3 The serving layer (MCP)
 
@@ -309,7 +309,7 @@ revision you use" and prints no revision-specific detail beyond the rows below.
 | 4 | `04-is-there-a-standard.yaml` | `is-there-a-standard` | יש לזה תקן? | Is there a standard? | `landscape` |
 | 5 | `05-build-once-read-many.yaml` | `build-once-read-many` | בונים פעם אחת, קוראים הרבה | Build once, read many times | `scale`, `staleness` |
 | 6 | `06-the-topology.yaml` | `the-topology` | הטופולוגיה: מי מדבר עם מי | The topology: who talks to whom | `topology` |
-| 7 | `07-scaling-to-an-organization.yaml` | `scaling-to-an-organization` | להגדיל את זה לארגון שלם | Scaling it to an organization | `cadence`, `access` |
+| 7 | `07-scaling-to-an-organization.yaml` | `scaling-to-an-organization` | בקנה מידה של ארגון שלם | Scaling it to an organization | `cadence`, `access` |
 
 File names carry the `NN-` prefix; the `id` field does not, as in Math (`02-riemann-sums.yaml`
 has `id: riemann-sums`).
@@ -1285,7 +1285,7 @@ order: 7
 
 title:
   en: "Scaling it to an organization"
-  he: "להגדיל את זה לארגון שלם"
+  he: "בקנה מידה של ארגון שלם"
 
 subtitle:
   en: "Chapter 7 · freshness, access, ownership"
@@ -1562,7 +1562,7 @@ def export_csv(orders):
 ```
 from orders.money import format_price
 
-# GET /orders/{id}
+@app.get("/orders/{id}")
 def get_order(order_id):
     order = load_order(order_id)
     return {"id": order.id, "total_price": format_price(order.total)}
@@ -2269,9 +2269,10 @@ Component `AccessExplorer`:
 
 ```ts
 export type LayerId = 'format' | 'indexer' | 'storage' | 'serving' | 'org';
-export type PieceStatus = 'spec' | 'project' | 'licensed' | 'pattern';
+export type PieceStatus = 'spec' | 'project' | 'licensed' | 'standard' | 'pattern';
 // spec = an openly published specification or format; project = an open-source project;
 // licensed = open queries and libraries, engine licensed separately (CodeQL, F12a);
+// standard = published by a standards body (SPDX, CycloneDX, F20);
 // pattern = something each organization assembles itself
 export interface Piece { id: string; layer: LayerId; name: string; status: PieceStatus; source: string | null }
 export const LAYERS: LayerId[];          // in this order, drawn top to bottom
@@ -2303,8 +2304,8 @@ and is rendered as an external link, `rel="noopener noreferrer"`, opening in a n
 | org | `asyncapi` | AsyncAPI | spec | F16 |
 | org | `protobuf` | Protocol Buffers | spec | F15 |
 | org | `graphql` | GraphQL | spec | F17 |
-| org | `spdx` | SPDX | spec | F20 |
-| org | `cyclonedx` | CycloneDX | spec | F20 |
+| org | `spdx` | SPDX | standard | F20 |
+| org | `cyclonedx` | CycloneDX | standard | F20 |
 | org | `joining` | Joining code, contracts and ownership into one graph | pattern | F18 |
 
 Tests: 21 pieces; `countByStatus` per layer = format 3/0/0, indexer 0/4/0, storage 0/1/2,
@@ -2330,7 +2331,7 @@ Component `LandscapeExplorer`:
 - Arrow keys move between bands (roving `tabindex`); this is the "handle" of the lesson.
 - Detail panel for the selected layer: its pieces as rows: name (`.sci`-free, plain
   Latin, `dir="ltr"`), a status chip (icon plus word: document icon "open spec", cube
-  icon "open-source project", lock icon "open queries, licensed engine" (CodeQL; shown only when a layer has one), puzzle icon "each organization's own"), one descriptive
+  icon "open-source project", shield icon "formal standard" (shown only when a layer has one), lock icon "open queries, licensed engine" (CodeQL; shown only when a layer has one), puzzle icon "each organization's own"), one descriptive
   sentence (`explorer.landscape.piece.<id>`), and a "source" link when there is one.
 - Then two fixed paragraphs per layer: "What is standardized here"
   (`explorer.landscape.layer.<id>.standard`) and "What is not"
@@ -3138,3 +3139,12 @@ Where the build departs from sections 1 to 8. Everything not listed here follows
     pinned to 3.1.0 (3.2.0 exists on `main`; whether it is released could not be checked).
     **The text blocks in §3 and §5.4 above are the original copies and are superseded, for every
     string touched here, by the YAML files and `locales/*.json`, which are the source of truth.**
+13. **Review leftovers (2026-11-28, branch `guy/codegraph-review-leftovers`).** Applied what
+    item 12 had skipped: m5 (new landscape status `standard`, chip "Formal standard", for SPDX
+    and CycloneDX, F20; the org layer counts become 4 spec, 1 project, 2 standard, 1 pattern);
+    m8 (the toy's `api.py` line 3 is now the route declaration `@app.get("/orders/{id}")`
+    instead of a comment, so the `handledBy` edge has something a builder could read; same line
+    count and numbers); m21 (Hebrew edge labels no longer end in a bare prefix: "קורא אל",
+    "חלק מתוך", heading "תלוי באלה"; the lesson 2 sentences that quote them follow); the lesson 7
+    Hebrew title is now "בקנה מידה של ארגון שלם". m6 needed no text change: Kythe was committed
+    to on 2026-09-18 (F9). OpenAPI now links 3.2.1 (F14). Dark-mode pass (lessons 3 to 7, 390 and 1440 px, HE and EN, plus the landscape layers with the `licensed` and `standard` chips): no overflow, no console errors, no clipped text, and no text under 4.5:1 in the sampled DOM text; nothing needed fixing. SVG label colours were not sampled.

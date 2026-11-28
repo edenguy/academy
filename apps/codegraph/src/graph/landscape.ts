@@ -3,9 +3,10 @@
 export type LayerId = 'format' | 'indexer' | 'storage' | 'serving' | 'org';
 /**
  * spec = published openly; project = open-source project; licensed = the queries and libraries are open
- * source but the engine is licensed separately (CodeQL); pattern = each organization assembles it itself.
+ * source but the engine is licensed separately (CodeQL); standard = published by a standards body (SPDX as
+ * ISO/IEC 5962:2021, CycloneDX as ECMA-424); pattern = each organization assembles it itself.
  */
-export type PieceStatus = 'spec' | 'project' | 'licensed' | 'pattern';
+export type PieceStatus = 'spec' | 'project' | 'licensed' | 'standard' | 'pattern';
 export interface Piece {
   id: string;
   layer: LayerId;
@@ -38,12 +39,12 @@ export const PIECES: Piece[] = [
   { id: 'lsp', layer: 'serving', name: 'Language Server Protocol (LSP)', status: 'spec', source: LSP_SPEC },
   { id: 'graph-tools', layer: 'serving', name: 'Which tools a graph server offers', status: 'pattern', source: null },
   { id: 'backstage', layer: 'org', name: 'Backstage software catalog', status: 'project', source: BACKSTAGE },
-  { id: 'openapi', layer: 'org', name: 'OpenAPI', status: 'spec', source: 'https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/versions/3.1.0.md' },
+  { id: 'openapi', layer: 'org', name: 'OpenAPI', status: 'spec', source: 'https://raw.githubusercontent.com/OAI/OpenAPI-Specification/main/versions/3.2.1.md' },
   { id: 'asyncapi', layer: 'org', name: 'AsyncAPI', status: 'spec', source: 'https://raw.githubusercontent.com/asyncapi/spec/master/spec/asyncapi.md' },
   { id: 'protobuf', layer: 'org', name: 'Protocol Buffers', status: 'spec', source: 'https://raw.githubusercontent.com/protocolbuffers/protobuf/main/README.md' },
   { id: 'graphql', layer: 'org', name: 'GraphQL', status: 'spec', source: 'https://raw.githubusercontent.com/graphql/graphql-spec/main/README.md' },
-  { id: 'spdx', layer: 'org', name: 'SPDX', status: 'spec', source: 'https://raw.githubusercontent.com/spdx/spdx-spec/develop/README.md' },
-  { id: 'cyclonedx', layer: 'org', name: 'CycloneDX', status: 'spec', source: 'https://raw.githubusercontent.com/CycloneDX/specification/master/README.md' },
+  { id: 'spdx', layer: 'org', name: 'SPDX', status: 'standard', source: 'https://raw.githubusercontent.com/spdx/spdx-spec/develop/submissions/OMG/annexes/omg-history.md' },
+  { id: 'cyclonedx', layer: 'org', name: 'CycloneDX', status: 'standard', source: 'https://raw.githubusercontent.com/CycloneDX/specification/master/README.md' },
   { id: 'joining', layer: 'org', name: 'Joining code, contracts and ownership into one graph', status: 'pattern', source: null },
 ];
 
@@ -52,7 +53,7 @@ export function piecesIn(layer: LayerId): Piece[] {
 }
 
 export function countByStatus(layer: LayerId): Record<PieceStatus, number> {
-  const r: Record<PieceStatus, number> = { spec: 0, project: 0, licensed: 0, pattern: 0 };
+  const r: Record<PieceStatus, number> = { spec: 0, project: 0, licensed: 0, standard: 0, pattern: 0 };
   for (const p of piecesIn(layer)) r[p.status] += 1;
   return r;
 }
