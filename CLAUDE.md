@@ -113,6 +113,8 @@ academy/                         (this repo)
 ├── SUBJECT_APP_SKIN_LLD.md       Math/Physics "Bench" skin spec (implemented)
 ├── BACKGROUND_LLD.md             the Paper layer: floating napkins / bubbles (Revision 2 = current design; Revision 1 = what is built)
 ├── CODEGRAPH_LLD.md              Code Graph Academy spec (unlisted subject)
+├── STATE_MACHINES.md             the explicit state machines (quiz, feedback, toast, Nitrox run) and the deferred ones
+├── SHARED_BENCH_LLD.md           spec for one shared Bench package for Math/Physics/Chemistry/Code Graph (branch guy/shared-bench, in progress)
 ├── scripts/                      hub-level tooling (render-og-cards.mjs, check-paper-sync.mjs, ...)
 ├── apps/                         SOURCE — never served, never deployed directly
 │   ├── nitrox/                    see apps/nitrox/CLAUDE.md
@@ -331,10 +333,12 @@ R0–R11 of that file). The rules that are easy to break:
   everything, on every page. Every piece of text sits on a glass surface (a card, a bench, or
   a `.plate` for text that used to stand on the page) or on a solid one. Text straight on a
   napkin is unreadable; that was measured in Revision 1 and still holds.
-- **The glass alphas are measured, not chosen by eye.** As built in Math: pane 0.76 light / 0.82
-  dark (the spec's 0.72 / 0.78 sampled at 4.36-4.45:1 and was raised), bench and reading sheet
-  0.86 / 0.88, wells 0.97, with a 14 px blur; without blur 0.90 / 0.94 for panes. They hold the
-  weakest text colour at 4.5:1 over the densest napkin by a thin margin. Do not lower one, add
+- **The glass alphas are measured, not chosen by eye.** They are the `--g-*` tokens in
+  `apps/math/src/styles.css`, last tuned in `BACKGROUND_LLD.md` R12.2 (which supersedes R4): as
+  built, light pane 0.40, bench 0.56, bar 0.62, well 0.90, chip 0.86, blur 14 px; dark pane
+  0.54, bench 0.64, blur 18 px; without blur (`-clear`) pane 0.84, bench 0.88. The code is the
+  source of truth; if these numbers and the code differ, the code wins and this line is stale.
+  They hold the weakest text colour at 4.5:1 over the densest napkin by a thin margin. Do not lower one, add
   an ink or darken a napkin token without re-running the contrast sampling
   (`BACKGROUND_LLD.md` R9 item 6).
 - **The engine decides what the device can afford** and tells CSS through `data-paper` on
@@ -468,6 +472,10 @@ layout bug. Don't commit temp scripts.
 
 ## Gotchas collected the hard way
 
+- **Math's `LESSONS` interleaves topics.** It sorts by each lesson's per-topic `order` alone,
+  so it reads integrals 1, derivatives 1, integrals 2, ... Anything that numbers or walks lessons
+  across the whole course must use `COURSE_LESSONS` (`src/content/index.ts`: topic by topic in
+  `TOPIC_ORDER`). The position strip once showed the first Derivatives lesson as "2 of 6".
 - **Sliders under RTL:** a native `<input type="range">` inherits `direction`; numeric scales
   need `direction: ltr`, and the fill gradient must be `90deg` — an RTL override once painted the
   fill backwards in Hebrew.
@@ -487,8 +495,24 @@ layout bug. Don't commit temp scripts.
   Nitrox Academy (mature; **unlisted** — reachable by its direct link only, removed from the hub);
   Math Academy (Derivatives + Integrals, 6 lessons, topic-grouped
   dashboard home with progress, accuracy, achievements); Physics Academy (kinematics, 3 lessons,
-  same dashboard); Chemistry Academy (structure and bonding, 6 lessons, same dashboard); Code Graph Academy (7 lessons, **unlisted**); the "Bench" skin on all four.
+  same dashboard); Chemistry Academy (structure and bonding, 6 lessons, same dashboard); Code Graph Academy (7 lessons, **unlisted**); the "Bench" skin on all four. Every lesson page in
+  Math, Physics, Chemistry and Code Graph has the position strip ("Lesson N of M · K more after
+  this · D of M done" and a segmented bar linking every lesson; `components/LessonPosition.tsx`
+  over pure `content/position.ts`).
 - **Open items:**
+  - **Shared Bench package (in progress).** Spec: `SHARED_BENCH_LLD.md` on branch
+    `guy/shared-bench`: shared source in `packages/bench/src/` behind a `@bench` alias, moved in
+    nine stages (0 parity harness, 1 wiring + identical files, 2 base CSS, 3 icons, 4
+    LessonPosition + Quiz, 5 feedback + toast, 6 i18n, 7 progress, 8 docs), each stage green in
+    all four apps with zero differing pixels against the stage-0 screenshots. Hub and Nitrox
+    stay out. Waiting on Guy: fix `rounded-pill` (below), whether Physics's differently built
+    store converges later, keeping the parity script as tooling.
+  - **`rounded-pill` does nothing in Math, Physics and Chemistry** (about 70 uses): only Code
+    Graph defines `--radius-pill` in its `@theme`, so the others render those elements with
+    square ends (the position strip's bar included). Fixing it is a visible change; ask Guy.
+  - **Un-gated hover in Math, Physics and Chemistry:** `.elev-1.is-link:hover .signature-handle`
+    and `.ledge:hover` in `src/styles.css` sit outside `@media (hover: hover)` (Code Graph gates
+    them). Gate them (the shared base CSS stage does).
   - Physics feedback form is inert until a real Web3Forms key replaces
     `REPLACE_WITH_WEB3FORMS_KEY_FOR_academy-physics` in
     `apps/physics/src/components/FeedbackWidget.tsx` (Guy does the web3forms.com signup).
@@ -515,6 +539,6 @@ layout bug. Don't commit temp scripts.
   Phase 1a-v2 in Math (full-page field, glass cards and plates, wild surfaces, three-state
   button, 50 of the 51 payloads: M35 waits for the `tan` / `tg` notation to be confirmed).
   Next: Physics, Chemistry and the hub on the same model; Nitrox bubbles still gated on Guy's
-  go-ahead. 1a-v2 needs the real-device check (R9 item 14) before it merges.
-- **Not started:** a shared package for the Math/Physics/Chemistry scaffold; Nitrox is
-  unchanged by the Bench/dashboard work (it is the reference, by design).
+  go-ahead. 1a-v2 is live in Math and still has had no real-phone check (R9 item 14).
+- **Not started:** Nitrox is unchanged by the Bench/dashboard work (it is the reference, by
+  design).
