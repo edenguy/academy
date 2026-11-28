@@ -172,7 +172,7 @@
       "dependsOn": "Depends on",
       "dependedOnBy": "Is depended on by",
       "filterNote": "The filter changes only what is drawn. The count uses the whole graph.",
-      "figure": "The toy shop as a graph: 11 nodes and 10 edges in two repos",
+      "figure": "The example shop as a graph: 11 nodes and 10 edges in two repos",
       "legendOrders": "repo orders-service",
       "legendWeb": "repo web-shop (dashed outline)"
     },
@@ -193,7 +193,7 @@
       "structure": "Structure",
       "identity": "Identity",
       "interface": "Interface",
-      "buildBroken": "The build is broken",
+      "buildBroken": "The project cannot be set up (missing dependencies)",
       "publishedNote": "The three graphs here were published for both repos. The switch affects only the search.",
       "truth": "The correct answer",
       "col": {
@@ -205,7 +205,7 @@
       "built": {
         "search": "Looks for letters in the files on the machine",
         "syntax": "Built by a parser, file by file. Knows names.",
-        "index": "Built with the compiler. Knows each symbol exactly.",
+        "index": "Built with the compiler. Resolves names the way the language does.",
         "contract": "Built from declared interfaces and their declared users."
       },
       "searchLine": "{{relevant}} of {{hits}} hits answer the question · {{files}} files to open",
@@ -227,16 +227,16 @@
             "right": "The compiler resolved each call to one definition."
           },
           "callees": {
-            "right": "The same: each call is resolved to an exact symbol."
+            "right": "The same: each call is resolved to one specific symbol."
           },
           "fieldReaders": {
             "blind": "Each language has its own index, and an HTTP request between them is not a symbol."
           },
-          "unavailable": "The compiler could not process the project, so there is usually no index for this commit."
+          "unavailable": "The project cannot be set up, so the indexer may give no index for this commit, or only a partial one."
         },
         "contract": {
           "fieldReaders": {
-            "right": "The field is part of a declared interface, and its reader is on record."
+            "right": "The field is part of a declared interface, and web-shop is on record as its consumer. Which function reads it takes that repo's own index; the toy shows the function here."
           },
           "blind": "This happens inside the service. A contract knows only its boundary."
         }
@@ -246,7 +246,7 @@
       "right": "Exact",
       "imprecise": "Ambiguous",
       "blind": "Blind",
-      "unavailable": "No index"
+      "unavailable": "No index, or a partial one"
     },
     "scale": {
       "repos": "Repos",
@@ -379,7 +379,7 @@
           "used": "The one place the servers load from."
         },
         "server": {
-          "central": "One server for all developers. Everyone depends on it.",
+          "central": "One server for all developers, with no failover in this model. Everyone depends on it.",
           "hybrid": "Answers about other people's repos. The local server answers about your working copy.",
           "sharded": "Each server serves part of the developers, and all serve the same snapshots."
         },
@@ -458,7 +458,7 @@
         "indexer": {
           "name": "Indexers",
           "q": "Who extracts the facts from the code?",
-          "standard": "Nothing. These are open-source projects, one per language.",
+          "standard": "Nothing. Most of these are open-source projects, usually one piece per language. CodeQL's queries and libraries are open source, but its engine is licensed separately by GitHub.",
           "notStandard": "Coverage differs by language, and not every language has a tool."
         },
         "storage": {
@@ -483,12 +483,14 @@
       "status": {
         "spec": "Open spec",
         "project": "Open-source project",
-        "pattern": "Each organization's own"
+        "pattern": "Each organization's own",
+        "licensed": "Open queries, licensed engine"
       },
       "count": {
         "spec": "{{n}} open specs",
         "project": "{{n}} projects",
-        "pattern": "{{n}} patterns"
+        "pattern": "{{n}} patterns",
+        "licensed": "{{n}} partly open"
       },
       "unknown": "A company's internal setup is known only from what it has published. Everything else is unknown.",
       "piece": {
@@ -498,9 +500,9 @@
         "tree-sitter": "A parser generator and parsing library. Gives useful results even with syntax errors.",
         "scip-indexers": "A separate tool per language, relying on that language's compiler or build setup.",
         "kythe-indexers": "Tools that hook into the build and extract nodes and edges from it.",
-        "codeql": "Builds a database of the codebase for analysis. For compiled languages, by watching the build.",
+        "codeql": "Builds a database of the codebase for analysis. For compiled languages, usually by watching the build; some languages can also be extracted without one. The queries and libraries are open source; the engine is licensed separately by GitHub.",
         "glean": "An open-source system from Meta for storing facts about code, with its own query language. Also takes in SCIP and LSIF.",
-        "central-index": "Google described in 2020 one central index for its code search: the work is done once, for everyone.",
+        "central-index": "In a 2020 book, Google engineers described a central index for Google's code search: the work is done once, for everyone.",
         "registry": "No standard and no agreed name. This course calls it a registry.",
         "mcp": "An open specification: an agent discovers tools on a server and calls them. It is revised from time to time, so check the revision.",
         "lsp": "The protocol between a code editor and a language server. LSIF grew out of it.",

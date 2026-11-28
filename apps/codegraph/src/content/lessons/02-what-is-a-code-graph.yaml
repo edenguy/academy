@@ -24,12 +24,12 @@ intro:
       כל קו, **קשת**, הוא קשר בין שניים מהם: "קורא ל", "פונה אל", "מטופל על ידי", "קורא
       את", "חלק מ".
   - en: >-
-      The toy shop from the last lesson has [[11]] nodes and [[10]] edges. Tap a node to
+      The example shop from the last lesson has [[11]] nodes and [[10]] edges. Tap a node to
       see its edges. Look for {{format_price}}: it appears twice, because there are two
       different functions with that name. In text they are the same word. In a graph they
       are two separate nodes.
     he: >-
-      בחנות הצעצוע מהשיעור הקודם יש [[11]] צמתים ו-[[10]] קשתות. הקישו על צומת כדי לראות
+      בחנות הדוגמה מהשיעור הקודם יש [[11]] צמתים ו-[[10]] קשתות. הקישו על צומת כדי לראות
       את הקשתות שלו. חפשו את {{format_price}}: הוא מופיע פעמיים, כי יש שתי פונקציות שונות
       עם השם הזה. בטקסט זו אותה מילה. בגרף אלה שני צמתים נפרדים.
   - en: >-
@@ -37,21 +37,19 @@ intro:
       on it? One step away: {{get_order}}. Two steps: the endpoint that {{get_order}}
       serves. Three steps: the endpoint's two fields and {{fetchOrder}}, in the other
       repo. Four: {{renderOrderCard}}. The count grows [[1]], [[2]], [[5]], [[6]]. This
-      is the **blast radius**: what may be affected if you change one thing.
+      is the **blast radius**: what may be affected if you change one thing. The count errs on the side of too many: it follows every edge, whether or not that part really uses the thing you changed.
     he: >-
       עכשיו גררו את הידית. התחילו מ-{{format_price}} שב-{{money.py}} ושאלו: מי תלוי בה?
       במרחק צעד אחד: {{get_order}}. שני צעדים: נקודת הקצה ש-{{get_order}} משרתת. שלושה
       צעדים: שני השדות של נקודת הקצה ו-{{fetchOrder}}, שנמצאת במאגר האחר. ארבעה:
-      {{renderOrderCard}}. המספר גדל [[1]], [[2]], [[5]], [[6]]. זה **רדיוס הפגיעה**: מה
-      עלול להיות מושפע אם משנים דבר אחד.
+      {{renderOrderCard}}. המספר גדל [[1]], [[2]], [[5]], [[6]]. זה **רדיוס הפגיעה**: מה עלול להיות מושפע אם משנים דבר אחד. הספירה נוטה להיות גדולה מדי: היא עוקבת אחרי כל קשת, בין אם החלק הזה באמת משתמש בדבר ששיניתם ובין אם לא.
   - en: >-
       One more word: **snapshot**. A graph is computed from the code as it was at one
-      specific commit. It is a photograph, not a live broadcast. A graph should always
+      specific commit (one saved version of the code, recorded in the repo's history). It is a photograph, not a live broadcast. A graph should always
       say which commit it was taken at. Lesson 5 comes back to what happens when the code
       moves on and the photograph does not.
     he: >-
-      ועוד מילה אחת: **תמונת מצב** ({{snapshot}}). גרף מחושב מהקוד כפי שהיה ב-{{commit}}
-      מסוים אחד. זה תצלום, לא שידור חי. גרף תמיד צריך לומר מאיזה {{commit}} הוא צולם.
+      ועוד מילה אחת: **תמונת מצב** ({{snapshot}}). גרף מחושב מהקוד כפי שהיה ב-{{commit}} מסוים אחד (גרסה שמורה אחת של הקוד, שנרשמת בהיסטוריה של המאגר). זה תצלום, לא שידור חי. גרף תמיד צריך לומר מאיזה {{commit}} הוא צולם.
       בשיעור 5 נחזור למה שקורה כשהקוד ממשיך להשתנות והתצלום לא.
   - en: >-
       A graph does not replace reading code. It tells the agent **where** to read.
@@ -74,7 +72,7 @@ keyPoints:
   - en: Blast radius is everything you reach by following "depends on" edges backwards from the thing you change.
     he: רדיוס הפגיעה הוא כל מה שמגיעים אליו כשהולכים אחורה על קשתות "תלוי ב" מהדבר שמשנים.
   - en: A graph is a snapshot of one commit, and should say which.
-    he: גרף הוא תמונת מצב של commit אחד, והוא צריך לומר איזה.
+    he: גרף הוא תמונת מצב של {{commit}} אחד, והוא צריך לומר איזה.
 
 quiz:
   - type: mcq
@@ -112,13 +110,13 @@ quiz:
       - en: It updates by itself every time someone types
         he: הוא מתעדכן מעצמו בכל פעם שמישהו מקליד
       - en: It was computed from the code at one commit, and it is true for that commit
-        he: הוא חושב מהקוד ב-commit אחד, והוא נכון ל-commit הזה
+        he: הוא מחושב מהקוד ב-{{commit}} אחד, והוא נכון ל-{{commit}} הזה
       - en: It contains only part of the files
         he: הוא מכיל רק חלק מהקבצים
     correctIndex: 1
     explanation:
       en: After that commit the code can change, and the graph will not know until it is computed again.
-      he: אחרי ה-commit הזה הקוד יכול להשתנות, והגרף לא יֵדע על כך עד שיחשבו אותו מחדש.
+      he: אחרי ה-{{commit}} הזה הקוד יכול להשתנות, והגרף לא יֵדע על כך עד שיחשבו אותו מחדש.
   - type: mcq
     id: q4-same-name
     prompt:
@@ -134,4 +132,4 @@ quiz:
     correctIndex: 1
     explanation:
       en: They are different functions with different callers. Keeping them apart is the point.
-      he: אלה פונקציות שונות עם קוראים שונים. כל העניין הוא לא לערבב ביניהן.
+      he: אלה פונקציות שונות, שפונקציות שונות קוראות להן. כל העניין הוא לא לערבב ביניהן.

@@ -12,8 +12,8 @@ describe('splitIdentifiers', () => {
   });
 
   it('does not match inside a longer word', () => {
-    expect(splitIdentifiers('commits behind', true).some((s) => s.kind === 'latin')).toBe(false);
-    expect(splitIdentifiers('Commits behind', false)).toEqual([{ kind: 'text', text: 'Commits behind' }]);
+    expect(splitIdentifiers('commitment behind', true).some((s) => s.kind === 'latin')).toBe(false);
+    expect(splitIdentifiers('Commitment behind', false)).toEqual([{ kind: 'text', text: 'Commitment behind' }]);
   });
 
   it('isolates Latin terms and numbers in Hebrew only', () => {
