@@ -2,7 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
 import he from './locales/he.json';
-import type { Locale } from '@/content/localize';
+import type { Locale } from '@bench/content/localize';
 
 export const LOCALES: { code: Locale; label: string; dir: 'ltr' | 'rtl' }[] = [
   { code: 'en', label: 'English', dir: 'ltr' },

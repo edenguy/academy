@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { ExplorerConfig } from '@/content/schema';
 import { conducts, ionPair, ionsFormed, type IonPairId, type SampleState } from '@/chemistry/ionic';
 import { sharedPairs, type Arrangement, type BondOrder } from '@/chemistry/covalent';
@@ -8,7 +8,7 @@ import { isPolar, netDipole } from '@/chemistry/dipole';
 import { cationPositions, electronsMoving, latticeHolds } from '@/chemistry/metallic';
 import { hydrogenBondBetween, waterMolecule } from '@/chemistry/water';
 import { probeResult, type MaterialId, type ProbeAnswer, type ProbeId } from '@/chemistry/materials';
-import { Card } from './ui/Card';
+import { Card } from '@bench/ui/Card';
 import { Icon } from './ui/Icon';
 
 const VB_W = 640;

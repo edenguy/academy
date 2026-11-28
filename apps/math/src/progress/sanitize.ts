@@ -1,4 +1,4 @@
-import type { Locale } from '@/content/localize';
+import type { Locale } from '@bench/content/localize';
 import type { AchievementId } from './achievements';
 import { ACHIEVEMENT_IDS } from './achievements';
 

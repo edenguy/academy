@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { COURSE_LESSONS } from '@/content';
-import { pick } from '@/content/localize';
+import { pick } from '@bench/content/localize';
 import { useLocale } from '@/app/providers';
-import { lessonPosition } from '@/content/position';
+import { lessonPosition } from '@bench/content/position';
 import { useProgress } from '@/progress/store';
 
 /** "Lesson 4 of 7 · 3 more after this" and a segmented bar of the whole course. Every segment links to its lesson. */

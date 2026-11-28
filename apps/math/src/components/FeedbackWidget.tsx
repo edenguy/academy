@@ -2,8 +2,8 @@ import { useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
 import { Icon } from './ui/Icon';
-import { Button } from './ui/Button';
-import { feedbackReducer, initialFeedbackState, type FeedbackType } from './feedbackMachine';
+import { Button } from '@bench/ui/Button';
+import { feedbackReducer, initialFeedbackState, type FeedbackType } from '@bench/components/feedbackMachine';
 
 // Get a free key at web3forms.com (enter edenguy+academy-math@gmail.com, they email the key
 // back instantly — no account needed) and paste it here. The key is a public identifier, safe

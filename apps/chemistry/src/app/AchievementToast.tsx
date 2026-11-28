@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { useProgress } from '@/progress/store';
 import { Icon } from '@/components/ui/Icon';
-import { currentToast, initialToastState, toastReducer } from './toastMachine';
+import { currentToast, initialToastState, toastReducer } from '@bench/app/toastMachine';
 
 /**
  * Watches the achievements map and celebrates each newly unlocked one once — same

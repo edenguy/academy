@@ -3,7 +3,7 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 import { del, get, set } from 'idb-keyval';
 import { LESSONS } from '@/content';
 import { readStoredLocale } from '@/i18n';
-import type { Locale } from '@/content/localize';
+import type { Locale } from '@bench/content/localize';
 import { evaluateAchievements, type AchievementId } from './achievements';
 import { mergePersisted, sanitisePersisted, type ProgressSettings, type QuizAttempt, type ThemePreference } from './sanitize';
 

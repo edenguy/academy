@@ -1,15 +1,15 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { ExplorerConfig } from '@/content/schema';
 import type { Graph, ToyNode } from '@/graph/toy';
 import { COMMITS, diffGraphs, freshnessDecision, graphAt } from '@/graph/staleness';
 import { truth } from '@/graph/answers';
 import { describeGraph } from '@/graph/graph';
 import { VIEWBOX_TOY } from '@/graph/toyLayout';
-import { Card } from '@/components/ui/Card';
+import { Card } from '@bench/ui/Card';
 import { Ident } from '@/components/Ident';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@bench/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Caption, Readout, SliderField, Switch } from './controls';
 import { FigureAlt } from './FigureAlt';

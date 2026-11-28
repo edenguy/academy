@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
 import { derivativeTerm, evalTerm, type PowerTerm } from '@/math/derivative';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { PowerRuleExplorerConfig } from '@/content/schema';
-import { Card } from './ui/Card';
+import { Card } from '@bench/ui/Card';
 import { Icon } from './ui/Icon';
 
 const VB_W = 640;

@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Logo } from '@/components/Logo';
 import { FeedbackWidget } from '@/components/FeedbackWidget';
 import { AchievementToast } from './AchievementToast';
-import { useAmbient } from '@/audio/useAmbient';
+import { useAmbient } from '@bench/audio/useAmbient';
 import { useLocale, useThemeToggle } from './providers';
 
 function QuickToggles() {

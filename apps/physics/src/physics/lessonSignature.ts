@@ -1,6 +1,6 @@
 import { SCENARIOS, averageVelocity, velocityAtConstantAccel, velocityRectangles } from './kinematics';
 import type { Lesson } from '@/content/schema';
-import type { SignatureDraw } from '@/components/LessonSignature';
+import type { SignatureDraw } from '@bench/components/LessonSignature';
 
 /**
  * Per-subject mapping from a Physics lesson's first explorer to a `LessonSignature` drawing

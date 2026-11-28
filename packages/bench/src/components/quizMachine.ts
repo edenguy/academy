@@ -1,4 +1,4 @@
-import type { Question } from '@/content/schema';
+import type { BenchQuestion } from '../content/types';
 
 /**
  * The lesson quiz as an explicit state machine.
@@ -102,13 +102,13 @@ export function quizReducer(state: QuizState, event: QuizEvent): QuizState {
 }
 
 /** Grades a draft against a question. Numeric answers accept a decimal comma. */
-export function isAnswerCorrect(q: Question, choice: number | null, text: string): boolean {
+export function isAnswerCorrect(q: BenchQuestion, choice: number | null, text: string): boolean {
   return q.type === 'mcq'
     ? choice === q.correctIndex
     : Math.abs(Number.parseFloat(text.replace(',', '.')) - q.correctValue) <= q.tolerance;
 }
 
 /** Whether there is something to check. */
-export function canCheckDraft(q: Question, choice: number | null, text: string): boolean {
+export function canCheckDraft(q: BenchQuestion, choice: number | null, text: string): boolean {
   return q.type === 'mcq' ? choice !== null : text.trim() !== '';
 }

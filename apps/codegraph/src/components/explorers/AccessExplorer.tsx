@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { ExplorerConfig } from '@/content/schema';
 import { formatCount } from '@/graph/scale';
 import { CHECK_POINTS, blockedAt, exposedRepos, isBlocked, readableRepos, type CheckAt, type Path, type ServerReadsAs } from '@/graph/access';
-import { Card } from '@/components/ui/Card';
+import { Card } from '@bench/ui/Card';
 import { ICON_PATHS, Icon } from '@/components/ui/Icon';
 import { Ident } from '@/components/Ident';
 import { Caption, Readout, Segmented, SliderField, Switch } from './controls';

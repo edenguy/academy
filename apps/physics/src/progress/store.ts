@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import { del, get, set } from 'idb-keyval';
-import type { Locale } from '@/content/localize';
+import type { Locale } from '@bench/content/localize';
 
 /**
  * IndexedDB-backed storage for zustand's persist middleware — same approach as

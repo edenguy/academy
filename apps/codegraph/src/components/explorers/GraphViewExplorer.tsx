@@ -1,11 +1,11 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { ExplorerConfig } from '@/content/schema';
 import { BASE_GRAPH, nodeById, nodeFileName, type EdgeKind, type ToyEdge } from '@/graph/toy';
 import { VIEWBOX_TOY } from '@/graph/toyLayout';
 import { dependentHops, describeGraph, edgesOf, isContractEdge, nodeLabel } from '@/graph/graph';
-import { Card } from '@/components/ui/Card';
+import { Card } from '@bench/ui/Card';
 import { Caption, Readout, SliderField } from './controls';
 import { FigureAlt } from './FigureAlt';
 import { ToyGraphSvg } from './ToyGraphSvg';

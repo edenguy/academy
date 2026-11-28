@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { applyLocaleToDocument, localeDir } from '@/i18n';
-import type { Locale } from '@/content/localize';
+import type { Locale } from '@bench/content/localize';
 import { useProgress, type Theme } from '@/progress/store';
 import { HydrationGate } from './HydrationGate';
 import { AchievementToast } from './AchievementToast';

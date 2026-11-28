@@ -1,7 +1,7 @@
 import { FUNCTIONS, rectangles } from './integral';
 import { CURVES, derivativeTerm, evalTerm } from './derivative';
 import type { Lesson } from '@/content/schema';
-import type { SignatureDraw } from '@/components/LessonSignature';
+import type { SignatureDraw } from '@bench/components/LessonSignature';
 
 /**
  * Per-subject mapping from a Math lesson's first explorer to a `LessonSignature` drawing

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Question } from '@/content/schema';
+import type { BenchQuestion } from '../content/types';
 import { canCheckDraft, initialQuizState, isAnswerCorrect, quizReducer, type QuizEvent, type QuizState } from './quizMachine';
 
 const answering = (over: Partial<Extract<QuizState, { kind: 'answering' }>> = {}): QuizState => ({
@@ -99,8 +99,8 @@ describe('illegal events are ignored (same object back)', () => {
 });
 
 describe('grading helpers', () => {
-  const mcq = { id: 'a', type: 'mcq', correctIndex: 2 } as unknown as Question;
-  const num = { id: 'b', type: 'numeric', correctValue: 2.5, tolerance: 0.01 } as unknown as Question;
+  const mcq = { id: 'a', type: 'mcq', correctIndex: 2 } as unknown as BenchQuestion;
+  const num = { id: 'b', type: 'numeric', correctValue: 2.5, tolerance: 0.01 } as unknown as BenchQuestion;
 
   it('grades multiple choice by index', () => {
     expect(isAnswerCorrect(mcq, 2, '')).toBe(true);

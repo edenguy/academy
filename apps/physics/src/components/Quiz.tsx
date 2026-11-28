@@ -1,14 +1,14 @@
 import { useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { Question } from '@/content/schema';
-import { Button } from './ui/Button';
+import { Button } from '@bench/ui/Button';
 import { Icon } from './ui/Icon';
-import { Rich } from './ui/Rich';
-import { Card } from './ui/Card';
-import { LessonSignature, type SignatureDraw } from './LessonSignature';
-import { canCheckDraft, initialQuizState, isAnswerCorrect, quizReducer } from './quizMachine';
+import { Rich } from '@bench/ui/Rich';
+import { Card } from '@bench/ui/Card';
+import { LessonSignature, type SignatureDraw } from '@bench/components/LessonSignature';
+import { canCheckDraft, initialQuizState, isAnswerCorrect, quizReducer } from '@bench/components/quizMachine';
 
 const HE_LETTERS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 const EN_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];

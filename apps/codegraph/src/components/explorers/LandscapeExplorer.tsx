@@ -1,10 +1,10 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { ExplorerConfig } from '@/content/schema';
 import { LAYERS, countByStatus, piecesIn, type LayerId, type PieceStatus } from '@/graph/landscape';
-import { Card } from '@/components/ui/Card';
+import { Card } from '@bench/ui/Card';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Ident } from '@/components/Ident';
 import { Caption } from './controls';

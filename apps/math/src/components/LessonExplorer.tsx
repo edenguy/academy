@@ -1,4 +1,4 @@
-import type { Locale } from '@/content/localize';
+import type { Locale } from '@bench/content/localize';
 import type { ExplorerConfig } from '@/content/schema';
 import { IntegralExplorer } from './IntegralExplorer';
 import { SecantExplorer } from './SecantExplorer';

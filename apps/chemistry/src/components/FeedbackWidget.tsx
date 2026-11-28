@@ -2,8 +2,8 @@ import { useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
 import { Icon } from './ui/Icon';
-import { Button } from './ui/Button';
-import { feedbackReducer, initialFeedbackState, type FeedbackType } from './feedbackMachine';
+import { Button } from '@bench/ui/Button';
+import { feedbackReducer, initialFeedbackState, type FeedbackType } from '@bench/components/feedbackMachine';
 
 // Guy creates the key at web3forms.com (edenguy+academy-chemistry@gmail.com). Until that
 // string replaces the placeholder, submissions do not go anywhere.

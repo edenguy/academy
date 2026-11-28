@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useReducedMotion } from 'motion/react';
 import { clsx } from 'clsx';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { ExplorerConfig } from '@/content/schema';
 import { DEVELOPER_STEPS, REPO_STEPS, formatCount } from '@/graph/scale';
 import {
   LANES, LANE_BANDS, LANE_X, TNODES, TOPOLOGIES, VIEWBOX, boxOf, describeTopology, edgesFor, layoutNodeId, nodesFor, pathD, pathFor, stepsFor, tnode, topologyMetrics,
   type Box, type Layout, type TEdge, type Topology, type Track,
 } from '@/graph/topology';
-import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { Button } from '@bench/ui/Button';
+import { Card } from '@bench/ui/Card';
 import { ICON_PATHS, Icon, type IconName } from '@/components/ui/Icon';
 import { Ident } from '@/components/Ident';
 import { Caption, Readout, Segmented, SliderField } from './controls';
