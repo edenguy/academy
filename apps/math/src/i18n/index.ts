@@ -3,37 +3,25 @@ import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
 import he from './locales/he.json';
 import type { Locale } from '@bench/content/localize';
+import {
+  applyLocaleToDocument as applyLocale,
+  DEFAULT_LOCALE,
+  LOCALES,
+  localeDir,
+  readStoredLocale as readLocale,
+} from '@bench/i18n/locale';
 
-export const LOCALES: { code: Locale; label: string; dir: 'ltr' | 'rtl' }[] = [
-  { code: 'en', label: 'English', dir: 'ltr' },
-  { code: 'he', label: 'עברית', dir: 'rtl' },
-];
+/** The key the pre-paint script in index.html also reads. */
+const LOCALE_KEY = 'academy-math:locale';
 
-export function localeDir(locale: Locale): 'ltr' | 'rtl' {
-  return locale === 'he' ? 'rtl' : 'ltr';
-}
-
-/** Hebrew is the product's default language; English is an explicit opt-in. */
-export const DEFAULT_LOCALE: Locale = 'he';
+export { DEFAULT_LOCALE, LOCALES, localeDir };
 
 export function readStoredLocale(): Locale {
-  try {
-    const l = localStorage.getItem('academy-math:locale');
-    if (l === 'he' || l === 'en') return l;
-  } catch {
-    /* ignore */
-  }
-  return DEFAULT_LOCALE;
+  return readLocale(LOCALE_KEY);
 }
 
 export function applyLocaleToDocument(locale: Locale): void {
-  document.documentElement.lang = locale;
-  document.documentElement.dir = localeDir(locale);
-  try {
-    localStorage.setItem('academy-math:locale', locale);
-  } catch {
-    /* ignore */
-  }
+  applyLocale(locale, LOCALE_KEY);
 }
 
 void i18n.use(initReactI18next).init({
