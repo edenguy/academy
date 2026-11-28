@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
 import type { Question } from '@/content/schema';
 import { pick } from '@/content/localize';
 import { useLocale } from '@/app/useLocale';
 import { grade, type Answer } from '@/assessment/grade';
+import { cardReducer, draftAnswer, initialCardState } from './questionCardMachine';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { renderInline } from '@/components/ui/Rich';
@@ -35,11 +36,12 @@ export function QuestionCard({
 }) {
   const { t } = useTranslation();
   const { locale } = useLocale();
-  const [choice, setChoice] = useState<number | null>(null);
-  const [numeric, setNumeric] = useState('');
-  const [bool, setBool] = useState<boolean | null>(null);
-  const [result, setResult] = useState<ReturnType<typeof grade> | null>(null);
-  const [showSteps, setShowSteps] = useState(false);
+  // drafting -> graded (-> drafting on "try again"): see questionCardMachine.ts.
+  const [state, dispatch] = useReducer(cardReducer, initialCardState);
+  const { choice, numeric, bool } = state.draft;
+  const result = state.kind === 'graded' ? state.result : null;
+  const showSteps = state.kind === 'graded' && state.showSteps;
+  const setChoice = (i: number) => dispatch({ type: 'choose', choice: i });
   const resultRef = useRef<HTMLDivElement>(null);
   // After grading, the Check button disappears; move focus to the result so keyboard and
   // screen-reader users land on the verdict and explanation instead of <body>.
@@ -47,33 +49,16 @@ export function QuestionCard({
     if (result) resultRef.current?.focus();
   }, [result]);
 
-  const answer: Answer | null =
-    question.type === 'multiple-choice'
-      ? choice === null
-        ? null
-        : { type: 'multiple-choice', optionIndex: choice }
-      : question.type === 'numeric'
-        ? numeric.trim() === ''
-          ? null
-          : { type: 'numeric', value: Number(numeric.replace(',', '.')) }
-        : bool === null
-          ? null
-          : { type: 'true-false', value: bool };
+  const answer: Answer | null = draftAnswer(question, state.draft);
 
   const submit = () => {
-    if (!answer) return;
+    if (state.kind !== 'drafting' || !answer) return;
     const r = grade(question, answer);
-    setResult(r);
+    dispatch({ type: 'graded', result: r });
     onAnswered({ correct: r.correct, answer });
   };
 
-  const reset = () => {
-    setChoice(null);
-    setNumeric('');
-    setBool(null);
-    setResult(null);
-    setShowSteps(false);
-  };
+  const reset = () => dispatch({ type: 'retry' });
 
   const difficultyDots = '●'.repeat(question.difficulty) + '○'.repeat(3 - question.difficulty);
   const optionLetter = (i: number) => (locale === 'he' ? 'אבגדהו'.charAt(i) : String.fromCharCode(65 + i));
@@ -142,7 +127,7 @@ export function QuestionCard({
             dir="ltr"
             value={numeric}
             disabled={!!result}
-            onChange={(e) => setNumeric(e.target.value)}
+            onChange={(e) => dispatch({ type: 'type', text: e.target.value })}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
             placeholder={t('quiz.numericPlaceholder')}
             className={clsx(
@@ -166,7 +151,7 @@ export function QuestionCard({
                 key={String(v)}
                 type="button"
                 disabled={!!result}
-                onClick={() => setBool(v)}
+                onClick={() => dispatch({ type: 'pick', value: v })}
                 className={clsx(
                   'flex-1 rounded-2xl border px-4 py-3 font-medium transition-all',
                   !result && (selected ? 'border-accent bg-accent-soft' : 'border-line bg-surface-2'),
@@ -223,7 +208,7 @@ export function QuestionCard({
           </div>
           {question.type === 'numeric' && question.steps.length > 0 && (
             <div>
-              <button type="button" className="text-sm font-medium text-accent" onClick={() => setShowSteps((v) => !v)}>
+              <button type="button" className="text-sm font-medium text-accent" onClick={() => dispatch({ type: 'toggleSteps' })}>
                 {showSteps ? t('common.hideSteps') : t('quiz.solution')}
               </button>
               {showSteps && (
