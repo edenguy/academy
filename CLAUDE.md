@@ -114,6 +114,7 @@ academy/                         (this repo)
 ├── SHARED_BENCH_LLD.md           the shared Bench package: what is shared, how it is wired, the parity gate (implemented)
 ├── BACKGROUND_LLD.md             the Paper layer: floating napkins / bubbles (Revision 2 = current design; Revision 1 = what is built)
 ├── CODEGRAPH_LLD.md              Code Graph Academy spec (unlisted subject)
+├── STATE_MACHINES.md             the explicit state machines (quiz, feedback, toast, Nitrox run) and the deferred ones
 ├── scripts/                      hub-level tooling (render-og-cards.mjs, check-paper-sync.mjs, ...)
 ├── packages/bench/src/           shared source for the four Bench-skin apps (no package.json; reached
 │                                 through the `@bench` alias): ui/, components/, app/, audio/, content/,
@@ -485,6 +486,10 @@ layout bug. Don't commit temp scripts.
 
 ## Gotchas collected the hard way
 
+- **Math's `LESSONS` interleaves topics.** It sorts by each lesson's per-topic `order` alone,
+  so it reads integrals 1, derivatives 1, integrals 2, ... Anything that numbers or walks lessons
+  across the whole course must use `COURSE_LESSONS` (`src/content/index.ts`: topic by topic in
+  `TOPIC_ORDER`). The position strip once showed the first Derivatives lesson as "2 of 6".
 - **Sliders under RTL:** a native `<input type="range">` inherits `direction`; numeric scales
   need `direction: ltr`, and the fill gradient must be `90deg` — an RTL override once painted the
   fill backwards in Hebrew.
@@ -508,7 +513,10 @@ layout bug. Don't commit temp scripts.
   Nitrox Academy (mature; **unlisted** — reachable by its direct link only, removed from the hub);
   Math Academy (Derivatives + Integrals, 6 lessons, topic-grouped
   dashboard home with progress, accuracy, achievements); Physics Academy (kinematics, 3 lessons,
-  same dashboard); Chemistry Academy (structure and bonding, 6 lessons, same dashboard); Code Graph Academy (7 lessons, **unlisted**); the "Bench" skin on all four.
+  same dashboard); Chemistry Academy (structure and bonding, 6 lessons, same dashboard); Code Graph Academy (7 lessons, **unlisted**); the "Bench" skin on all four. Every lesson page in
+  Math, Physics, Chemistry and Code Graph has the position strip ("Lesson N of M · K more after
+  this · D of M done" and a segmented bar linking every lesson; `components/LessonPosition.tsx`
+  over pure `content/position.ts`).
 - **Open items:**
   - Physics feedback form is inert until a real Web3Forms key replaces
     `REPLACE_WITH_WEB3FORMS_KEY_FOR_academy-physics` in
@@ -536,11 +544,11 @@ layout bug. Don't commit temp scripts.
   Phase 1a-v2 in Math (full-page field, glass cards and plates, wild surfaces, three-state
   button, 50 of the 51 payloads: M35 waits for the `tan` / `tg` notation to be confirmed).
   Next: Physics, Chemistry and the hub on the same model; Nitrox bubbles still gated on Guy's
-  go-ahead. 1a-v2 needs the real-device check (R9 item 14) before it merges.
+  go-ahead. 1a-v2 is live in Math and still has had no real-phone check (R9 item 14).
 - **Shared Bench package: built** (`packages/bench`, `SHARED_BENCH_LLD.md`). Open follow-ups from
   that spec, each a visible change that needs Guy: **V1** one base for all four (`--radius-pill` and
   the button/link colour layering; 72 elements meant to be pills render square in three apps),
   **V2** one toast look, one set of icon paths and one `HeroSignature` (Code Graph's scaled
   version), **P1** Physics on `createProgressStore`.
-- **Not started:** Nitrox is
-  unchanged by the Bench/dashboard work (it is the reference, by design).
+- **Not started:** Nitrox is unchanged by the Bench/dashboard work (it is the reference, by
+  design).
