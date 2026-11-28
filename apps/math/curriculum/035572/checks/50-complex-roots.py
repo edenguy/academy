@@ -428,4 +428,31 @@ _t = cmath.rect(16, math.radians(80))
 ok("quiz 6: only 2cis20 of the student's four is a solution",
    [abs(cmath.rect(2, math.radians(a)) ** 4 - _t) < 1e-9 for a in (20, 100, 180, 260)] == [True, False, False, False])
 
+
+# ---------- C4: 2024/6 Q3 b(2), c, d ----------
+for _z in [3 + 2j, 1 + 4j, 2 + 0.5j, 0.7 + 5j]:
+    _r = abs(_z)
+    _v = [_z, 2j * _z, -_z, -2j * _z]
+    _inv = [1 / x for x in _v]
+    ok(f"C4 a-given: {_z} rhombus diagonals perpendicular", abs((_v[0] - _v[2]).real * (_v[1] - _v[3]).real + (_v[0] - _v[2]).imag * (_v[1] - _v[3]).imag) < 1e-9)
+    ok("C4 b2: diagonal of the reciprocals 2/r and 1/r", abs(abs(_inv[0] - _inv[2]) - 2 / _r) < 1e-9 and abs(abs(_inv[1] - _inv[3]) - 1 / _r) < 1e-9)
+    ok("C4 b2: reciprocal diagonals perpendicular", abs(((_inv[0] - _inv[2]) * (_inv[1] - _inv[3]).conjugate()).real) < 1e-9)
+    _area = 0.5 * abs(_inv[0] - _inv[2]) * abs(_inv[1] - _inv[3])
+    ok("C4 b2: area = 1/r^2", abs(_area - 1 / _r ** 2) < 1e-9)
+    # shoelace on the reciprocals in order A, B, C, D
+    _sh = 0.5 * abs(sum(_inv[i].real * _inv[(i + 1) % 4].imag - _inv[(i + 1) % 4].real * _inv[i].imag for i in range(4)))
+    ok("C4 b2: shoelace area = 1/r^2", abs(_sh - 1 / _r ** 2) < 1e-9)
+ok("C4 b1: 1/(2iz) = -i/(2z), i/(2z) for -2iz", abs(1 / (2j * (3 + 2j)) - (-1j) / (2 * (3 + 2j))) < 1e-12)
+_w12 = [cmath.exp(2j * math.pi * k / 12) for k in range(12)]
+ok("C4 c: the 12 roots of unity satisfy w^11 = conj(w)", all(abs(v ** 11 - v.conjugate()) < 1e-9 for v in _w12))
+ok("C4 c: |w|=1 forced (w=2, 0.5, 1.2 cis 30 fail)", all(abs(v ** 11 - v.conjugate()) > 1e-6 for v in [2, 0.5, cmath.rect(1.2, math.radians(30))]))
+ok("C4 c: non-12th-root angles fail (15 deg, 40 deg)", all(abs(cmath.rect(1, math.radians(a)) ** 11 - cmath.rect(1, -math.radians(a))) > 1e-6 for a in (15, 40)))
+ok("C4 c: sum of the 12 solutions = 0", abs(sum(_w12)) < 1e-9)
+_S12 = 0.5 * 12 * math.sin(math.radians(30))
+ok("C4 d: area of the 12-gon = 3", abs(_S12 - 3) < 1e-9)
+_hull = 0.5 * sum(math.sin(math.radians(30)) for _ in range(12))
+ok("C4 d: area by central angles = 3", abs(_hull - 3) < 1e-9)
+ok("C4 d: r = sqrt(3)/3, 1/r^2 = 3", abs(1 / (math.sqrt(3) / 3) ** 2 - 3) < 1e-9)
+ok("C4 d: sympy r^2 = 1/3", sp.solve(sp.Symbol('t', positive=True) ** -2 - 3, sp.Symbol('t', positive=True)) == [sp.sqrt(3) / 3])
+
 print(f"\n{count} checks passed")
