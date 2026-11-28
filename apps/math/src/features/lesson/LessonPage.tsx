@@ -90,6 +90,7 @@ export function LessonPage() {
           </h2>
         </div>
         <Quiz
+          key={lesson.id}
           questions={lesson.quiz}
           locale={locale}
           onAnswer={(questionId, correct) => recordAttempt({ lessonId: lesson.id, questionId, correct, at: Date.now() })}

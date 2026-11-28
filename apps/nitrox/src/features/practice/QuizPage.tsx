@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useReducer, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { QUESTIONS, availableChapters, getQuestion, questionsForChapters, questionsForTopic, seededShuffle } from '@/content';
 import { useProgress } from '@/progress/store';
+import { correctCount, initialRunState, runReducer } from '@/assessment/runMachine';
 import { dueForReview } from '@/assessment/mastery';
 import { QuestionCard } from '@/features/learn/QuestionCard';
 import { Button, LinkButton } from '@/components/ui/Button';
@@ -37,12 +38,13 @@ function QuizRunner({ mode, topic }: { mode: string; topic: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, topic, seed]);
 
-  const [i, setI] = useState(0);
-  const [results, setResults] = useState<boolean[]>([]);
-  const [answered, setAnswered] = useState(false);
-  const done = questions.length === 0 || i >= questions.length;
+  // asking -> answered -> (next question | done): see assessment/runMachine.ts. An empty list starts done.
+  const [run, dispatch] = useReducer(runReducer, questions.length, initialRunState);
+  const { i, results } = run;
+  const answered = run.kind === 'answered';
+  const done = run.kind === 'done';
   const q = questions[i];
-  const correct = results.filter(Boolean).length;
+  const correct = correctCount(results);
 
   return (
     <div className="min-h-dvh">
@@ -70,8 +72,8 @@ function QuizRunner({ mode, topic }: { mode: string; topic: string }) {
               index={i}
               total={questions.length}
               onAnswered={({ correct: c }) => {
-                setAnswered(true);
-                setResults((r) => [...r, c]);
+                if (run.kind !== 'asking') return;
+                dispatch({ type: 'answered', correct: c });
                 recordAttempt({ questionId: q.id, topic: q.topic, correct: c, at: Date.now(), context: mode === 'review' ? 'review' : 'practice' });
               }}
             />
@@ -79,10 +81,7 @@ function QuizRunner({ mode, topic }: { mode: string; topic: string }) {
               <Button
                 size="lg"
                 disabled={!answered}
-                onClick={() => {
-                  setI(i + 1);
-                  setAnswered(false);
-                }}
+                onClick={() => dispatch({ type: 'next', total: questions.length })}
               >
                 {i + 1 >= questions.length ? t('common.finish') : t('common.next')} <Icon name="arrow" size={18} className="rtl:-scale-x-100" />
               </Button>

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
-import { useProgress, type AchievementId } from '@/progress/store';
+import { useProgress } from '@/progress/store';
 import { Icon } from '@/components/ui/Icon';
+import { currentToast, initialToastState, toastReducer } from './toastMachine';
 import { useReducedMotion } from './useReducedMotion';
 
 /**
@@ -14,27 +15,17 @@ export function AchievementToast() {
   const achievements = useProgress((s) => s.achievements);
   const hydrated = useProgress((s) => s.hydrated);
   const reduced = useReducedMotion();
-  const seen = useRef<Set<string> | null>(null);
-  const [queue, setQueue] = useState<AchievementId[]>([]);
+  // Waiting for storage, then watching for new ids: see toastMachine.ts.
+  const [state, dispatch] = useReducer(toastReducer, initialToastState);
 
   useEffect(() => {
-    if (!hydrated) return;
-    const ids = Object.keys(achievements) as AchievementId[];
-    if (seen.current === null) {
-      seen.current = new Set(ids);
-      return;
-    }
-    const fresh = ids.filter((id) => !seen.current!.has(id));
-    if (fresh.length) {
-      fresh.forEach((id) => seen.current!.add(id));
-      setQueue((q) => [...q, ...fresh]);
-    }
+    dispatch({ type: 'sync', hydrated, ids: Object.keys(achievements) });
   }, [achievements, hydrated]);
 
-  const current = queue[0];
+  const current = currentToast(state);
   useEffect(() => {
     if (!current) return;
-    const id = window.setTimeout(() => setQueue((q) => q.slice(1)), 4200);
+    const id = window.setTimeout(() => dispatch({ type: 'dismiss' }), 4200);
     return () => window.clearTimeout(id);
   }, [current]);
 
@@ -59,7 +50,7 @@ export function AchievementToast() {
               <div className="font-semibold text-ink leading-tight">{t(`achievements.${current}.title`)}</div>
               <div className="text-sm text-ink-2">{t(`achievements.${current}.body`)}</div>
             </div>
-            <button type="button" onClick={() => setQueue((q) => q.slice(1))} className="ms-auto text-muted hover:text-ink" aria-label={t('common.close')}>
+            <button type="button" onClick={() => dispatch({ type: 'dismiss' })} className="ms-auto text-muted hover:text-ink" aria-label={t('common.close')}>
               <Icon name="x" size={16} />
             </button>
           </motion.div>

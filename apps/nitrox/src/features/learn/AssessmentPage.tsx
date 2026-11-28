@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useReducer } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getChapter, getQuestion, getTopic } from '@/content';
 import { pick } from '@/content/localize';
 import { useLocale } from '@/app/useLocale';
 import { useProgress } from '@/progress/store';
+import { correctCount as countCorrect, initialRunState, runReducer } from '@/assessment/runMachine';
 import { Button, LinkButton } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { ProgressRing } from '@/components/ui/ProgressRing';
@@ -28,36 +29,28 @@ function AssessmentRunner({ chapterId }: { chapterId: string }) {
   const questions = useMemo(() => chapter.assessment.questionIds.map((id) => getQuestion(id)!).filter(Boolean), [chapter]);
   const recordAttempt = useProgress((s) => s.recordAttempt);
   const recordAssessment = useProgress((s) => s.recordAssessment);
-  const [i, setI] = useState(0);
-  const [results, setResults] = useState<boolean[]>([]);
-  const [answered, setAnswered] = useState(false);
-  const [done, setDone] = useState(false);
-  const [runKey, setRunKey] = useState(0);
+  // asking -> answered -> (next question | done) -> restart: see assessment/runMachine.ts.
+  const [run, dispatch] = useReducer(runReducer, questions.length, initialRunState);
+  const { i, results } = run;
+  const answered = run.kind === 'answered';
+  const done = run.kind === 'done';
   const q = questions[i]!;
-  const correctCount = results.filter(Boolean).length;
+  const correctCount = countCorrect(results);
   const passed = correctCount / questions.length >= chapter.assessment.passScore;
 
   const onAnswered = (correct: boolean) => {
-    setAnswered(true);
-    setResults((r) => [...r, correct]);
+    if (run.kind !== 'asking') return;
+    dispatch({ type: 'answered', correct });
     recordAttempt({ questionId: q.id, topic: q.topic, correct, at: Date.now(), context: 'chapter-assessment' });
   };
   const next = () => {
+    if (run.kind !== 'answered') return;
     if (i + 1 >= questions.length) {
       recordAssessment({ chapterId, score: correctCount, total: questions.length, passed, at: Date.now() });
-      setDone(true);
-      return;
     }
-    setI(i + 1);
-    setAnswered(false);
+    dispatch({ type: 'next', total: questions.length });
   };
-  const restart = () => {
-    setI(0);
-    setResults([]);
-    setAnswered(false);
-    setDone(false);
-    setRunKey((k) => k + 1);
-  };
+  const restart = () => dispatch({ type: 'restart' });
 
   const weakTopics = useMemo(() => {
     const missed = new Set(questions.filter((_, idx) => results[idx] === false).map((qq) => qq.topic));
@@ -91,7 +84,7 @@ function AssessmentRunner({ chapterId }: { chapterId: string }) {
       <div className="max-w-3xl mx-auto px-4 py-8 pb-32">
         {!done ? (
           <>
-            <QuestionCard key={`${runKey}-${q.id}`} question={q} index={i} total={questions.length} onAnswered={({ correct }) => onAnswered(correct)} />
+            <QuestionCard key={`${run.run}-${q.id}`} question={q} index={i} total={questions.length} onAnswered={({ correct }) => onAnswered(correct)} />
             <div className="mt-5 flex justify-end">
               <Button onClick={next} disabled={!answered} size="lg">
                 {i + 1 >= questions.length ? t('common.finish') : t('common.next')} <Icon name="arrow" size={18} className="rtl:-scale-x-100" />
