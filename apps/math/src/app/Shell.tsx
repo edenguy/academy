@@ -4,11 +4,24 @@ import { useEffect } from 'react';
 import { clsx } from 'clsx';
 import { Icon } from '@bench/ui/Icon';
 import { Logo } from '@/components/Logo';
-import { FeedbackWidget } from '@/components/FeedbackWidget';
-import { AchievementToast } from './AchievementToast';
+import { FeedbackWidget } from '@bench/components/FeedbackWidget';
+import { AchievementToast } from '@bench/app/AchievementToast';
+import { useProgress } from '@/progress/store';
 import { PaperField, PaperToggle } from '@/paper/Paper';
 import { useAmbient } from '@bench/audio/useAmbient';
 import { useLocale, useThemeToggle } from './providers';
+
+// Get a free key at web3forms.com (enter edenguy+academy-math@gmail.com, they email the key
+// back instantly — no account needed) and paste it here. The key is a public identifier, safe
+// to ship client-side; it only lets someone submit *to* this inbox, not read it.
+const WEB3FORMS_ACCESS_KEY = '0105ebe0-a915-4076-a225-180d7aa580ee';
+
+/** This app's toast look (SHARED_BENCH_LLD.md 3.5). The surface classes are literal so Tailwind sees them. */
+const TOAST_LOOK = {
+  surface: 'elev-1 solid shadow-[0_12px_40px_-12px_var(--glow)]',
+  tone: 'accent-2',
+  caps: true,
+} as const;
 
 function QuickToggles() {
   const { t } = useTranslation();
@@ -52,6 +65,12 @@ function QuickToggles() {
   );
 }
 
+function Toast() {
+  const achievements = useProgress((s) => s.achievements);
+  const hydrated = useProgress((s) => s.hydrated);
+  return <AchievementToast achievements={achievements} hydrated={hydrated} look={TOAST_LOOK} />;
+}
+
 export function Shell() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -93,8 +112,8 @@ export function Shell() {
       >
         <Outlet />
       </main>
-      <FeedbackWidget />
-      <AchievementToast />
+      <FeedbackWidget accessKey={WEB3FORMS_ACCESS_KEY} />
+      <Toast />
     </div>
   );
 }

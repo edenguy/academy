@@ -4,9 +4,14 @@ import { useEffect, useRef } from 'react';
 import { clsx } from 'clsx';
 import { Icon } from '@bench/ui/Icon';
 import { Logo } from '@/components/Logo';
-import { FeedbackWidget } from '@/components/FeedbackWidget';
+import { FeedbackWidget } from '@bench/components/FeedbackWidget';
 import { useAmbient } from '@bench/audio/useAmbient';
 import { useLocale, useThemeToggle } from './providers';
+
+// Get a free key at web3forms.com (enter edenguy+academy-physics@gmail.com, they email the
+// key back instantly — no account needed) and paste it here. The key is a public identifier,
+// safe to ship client-side; it only lets someone submit *to* this inbox, not read it.
+const WEB3FORMS_ACCESS_KEY = 'REPLACE_WITH_WEB3FORMS_KEY_FOR_academy-physics';
 
 function QuickToggles() {
   const { t } = useTranslation();
@@ -113,7 +118,7 @@ export function Shell() {
       >
         <Outlet />
       </main>
-      <FeedbackWidget />
+      <FeedbackWidget accessKey={WEB3FORMS_ACCESS_KEY} />
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { applyLocaleToDocument, localeDir } from '@/i18n';
 import type { Locale } from '@bench/content/localize';
 import { useProgress, type Theme } from '@/progress/store';
 import { HydrationGate } from './HydrationGate';
-import { AchievementToast } from './AchievementToast';
+import { AchievementToast } from '@bench/app/AchievementToast';
 
 /** The same key the pre-paint `<script>` in `index.html` reads before first paint, kept as
  * a synchronous mirror of the store's theme setting so there is still no flash of the wrong
@@ -35,13 +35,26 @@ function useThemeSync(): void {
   }, [theme]);
 }
 
+/** This app's toast look (SHARED_BENCH_LLD.md 3.5). The surface classes are literal so Tailwind sees them. */
+const TOAST_LOOK = {
+  surface: 'elev-2',
+  tone: 'accent-2',
+  caps: true,
+} as const;
+
+function Toast() {
+  const achievements = useProgress((s) => s.achievements);
+  const hydrated = useProgress((s) => s.hydrated);
+  return <AchievementToast achievements={achievements} hydrated={hydrated} look={TOAST_LOOK} />;
+}
+
 export function AppProviders({ children }: { children: ReactNode }) {
   useLocaleSync();
   useThemeSync();
   return (
     <HydrationGate>
       {children}
-      <AchievementToast />
+      <Toast />
     </HydrationGate>
   );
 }

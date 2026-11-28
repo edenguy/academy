@@ -19,6 +19,9 @@
     "slow": "Loading your progress is taking longer than usual…",
     "unavailable": "Progress can't be saved on this device (storage is blocked). You can still learn; nothing will be remembered."
   },
+  "dashboard": {
+    "achievementUnlocked": "Achievement unlocked"
+  },
   "home": {
     "eyebrowNew": "New pilot",
     "heroTitle": "Come discover",

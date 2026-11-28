@@ -1,14 +1,9 @@
 import { useEffect, useReducer, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
-import { Icon } from '@bench/ui/Icon';
-import { Button } from '@bench/ui/Button';
-import { feedbackReducer, initialFeedbackState, type FeedbackType } from '@bench/components/feedbackMachine';
-
-// Get a free key at web3forms.com (enter edenguy+academy-physics@gmail.com, they email the
-// key back instantly — no account needed) and paste it here. The key is a public identifier,
-// safe to ship client-side; it only lets someone submit *to* this inbox, not read it.
-const WEB3FORMS_ACCESS_KEY = 'REPLACE_WITH_WEB3FORMS_KEY_FOR_academy-physics';
+import { Icon } from '../ui/Icon';
+import { Button } from '../ui/Button';
+import { feedbackReducer, initialFeedbackState, type FeedbackType } from './feedbackMachine';
 
 const TYPES: { value: FeedbackType; labelKey: string }[] = [
   { value: 'Question', labelKey: 'feedback.typeQuestion' },
@@ -17,7 +12,8 @@ const TYPES: { value: FeedbackType; labelKey: string }[] = [
   { value: 'Bug report', labelKey: 'feedback.typeBug' },
 ];
 
-export function FeedbackWidget() {
+/** `accessKey` is the app's public Web3Forms key (kept next to the widget in the app's Shell). */
+export function FeedbackWidget({ accessKey }: { accessKey: string }) {
   const { t, i18n } = useTranslation();
   // Dialog and last submission as one tagged state (feedbackMachine.ts); `hidden` below is
   // unrelated (it only follows the IntersectionObserver).
@@ -54,7 +50,7 @@ export function FeedbackWidget() {
     const submission = state.submission + 1;
     dispatch({ type: 'submit' });
     const data = new FormData();
-    data.append('access_key', WEB3FORMS_ACCESS_KEY);
+    data.append('access_key', accessKey);
     data.append('subject', `${t('app.name')} feedback: ${type}`);
     data.append('from_name', `${t('app.name')} feedback widget`);
     data.append('type', type);
@@ -102,7 +98,7 @@ export function FeedbackWidget() {
             if (e.target === e.currentTarget) dispatch({ type: 'close' });
           }}
         >
-          <div className="elev-2 no-stripe w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-t-[var(--r-xl)] sm:rounded-[var(--r-xl)] p-6 pb-safe">
+          <div className="elev-2 solid no-stripe w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-t-[var(--r-xl)] sm:rounded-[var(--r-xl)] p-6 pb-safe">
             <div className="flex items-start justify-between mb-1">
               <h2 className="text-lg font-bold text-ink">{t('feedback.title')}</h2>
               <button
