@@ -10,8 +10,9 @@ import { Icon } from '@bench/ui/Icon';
 import { LinkButton } from '@bench/ui/Button';
 import { Rich } from '@bench/ui/Rich';
 import { KinematicsExplorer } from '@/components/KinematicsExplorer';
-import { Quiz } from '@/components/Quiz';
-import { LessonPosition } from '@/components/LessonPosition';
+import { Quiz } from '@bench/components/Quiz';
+import { LessonPosition } from '@bench/components/LessonPosition';
+
 import { lessonSignature } from '@/physics/lessonSignature';
 
 export function LessonPage() {
@@ -22,6 +23,7 @@ export function LessonPage() {
   const completeLesson = useProgress((s) => s.completeLesson);
   const visitLesson = useProgress((s) => s.visitLesson);
   const recordAttempt = useProgress((s) => s.recordAttempt);
+  const completedLessons = useProgress((s) => s.lessonsCompleted);
   const unlock = useProgress((s) => s.unlock);
   const lesson = lessonId ? getLesson(lessonId) : undefined;
 
@@ -48,7 +50,7 @@ export function LessonPage() {
         <Icon name="arrow" size={16} className="rotate-180 rtl:rotate-0" /> {t('lesson.backHome')}
       </LinkButton>
 
-      <LessonPosition lessonId={lesson.id} />
+      <LessonPosition lessons={LESSONS} lessonId={lesson.id} completed={completedLessons} locale={locale} />
 
       <header className="flex items-start gap-3">
         <span className="hidden md:grid shrink-0 num w-9 h-9 rounded-pill bg-accent-soft text-accent place-items-center font-mono text-[15px] font-semibold mt-1">

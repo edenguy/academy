@@ -1,19 +1,25 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { COURSE_LESSONS } from '@/content';
-import { pick } from '@bench/content/localize';
-import { useLocale } from '@/app/providers';
-import { lessonPosition } from '@bench/content/position';
-import { useProgress } from '@/progress/store';
+import { pick } from '../content/localize';
+import { lessonPosition } from '../content/position';
+import type { Locale, LocalizedText } from '../content/types';
 
 /** "Lesson 4 of 7 · 3 more after this" and a segmented bar of the whole course. Every segment links to its lesson. */
-export function LessonPosition({ lessonId }: { lessonId: string }) {
+export function LessonPosition({
+  lessons,
+  lessonId,
+  completed,
+  locale,
+}: {
+  lessons: ReadonlyArray<{ id: string; title: LocalizedText }>;
+  lessonId: string;
+  completed: Readonly<Record<string, number>>;
+  locale: Locale;
+}) {
   const { t } = useTranslation();
-  const { locale } = useLocale();
-  const completed = useProgress((s) => s.lessonsCompleted);
-  const pos = lessonPosition(COURSE_LESSONS, lessonId, completed);
+  const pos = lessonPosition(lessons, lessonId, completed);
   if (!pos) return null;
-  const doneCount = Object.keys(completed).filter((id) => COURSE_LESSONS.some((l) => l.id === id)).length;
+  const doneCount = Object.keys(completed).filter((id) => lessons.some((l) => l.id === id)).length;
   const after = pos.after === 0 ? t('lesson.position.last') : pos.after === 1 ? t('lesson.position.afterOne') : t('lesson.position.afterMany', { count: pos.after });
   return (
     <nav aria-label={t('lesson.position.aria')} className="space-y-2">
@@ -26,7 +32,7 @@ export function LessonPosition({ lessonId }: { lessonId: string }) {
       </p>
       <ol className="flex items-center gap-1.5 list-none p-0 m-0">
         {pos.segments.map((s) => {
-          const title = pick(COURSE_LESSONS[s.n - 1]!.title, locale);
+          const title = pick(lessons[s.n - 1]!.title, locale);
           return (
           <li key={s.id} className="flex-1">
             <Link

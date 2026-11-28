@@ -1,13 +1,14 @@
-import { useState } from 'react';
+import { useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
-import { pick, type Locale } from '@bench/content/localize';
-import type { Question } from '@/content/schema';
-import { Button } from '@bench/ui/Button';
-import { Icon } from '@bench/ui/Icon';
-import { Rich } from '@bench/ui/Rich';
-import { Card } from '@bench/ui/Card';
-import { LessonSignature, type SignatureDraw } from '@bench/components/LessonSignature';
+import { pick } from '../content/localize';
+import type { BenchQuestion, Locale } from '../content/types';
+import { Button } from '../ui/Button';
+import { Icon } from '../ui/Icon';
+import { Rich } from '../ui/Rich';
+import { Card } from '../ui/Card';
+import { LessonSignature, type SignatureDraw } from './LessonSignature';
+import { canCheckDraft, initialQuizState, isAnswerCorrect, quizReducer } from './quizMachine';
 
 const HE_LETTERS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
 const EN_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -18,8 +19,9 @@ export function Quiz({
   onAllDone,
   onAnswer,
   signature,
+  resultTone = 'status',
 }: {
-  questions: Question[];
+  questions: BenchQuestion[];
   locale: Locale;
   onAllDone?: () => void;
   /** Called once per check, with the question's id and whether that check was correct — the
@@ -29,47 +31,32 @@ export function Quiz({
   /** The lesson's own LessonSignature drawing, shown drawing itself in on the finished state
    * instead of a trophy (§5.7 #7) — computed by the calling page's per-subject mapping. */
   signature?: SignatureDraw;
+  /** Colour of the "Correct" / "Not quite" heading: green / red by status, or plain ink. */
+  resultTone?: 'status' | 'ink';
 }) {
   const { t } = useTranslation();
-  const [index, setIndex] = useState(0);
-  const [checked, setChecked] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  const [mcqChoice, setMcqChoice] = useState<number | null>(null);
-  const [numericInput, setNumericInput] = useState('');
-  const [wiggleKey, setWiggleKey] = useState(0);
+  // One tagged state instead of five flags: see quizMachine.ts for the states and events.
+  const [state, dispatch] = useReducer(quizReducer, questions.length, initialQuizState);
 
   const total = questions.length;
-  const finished = index >= total;
   const letters = locale === 'he' ? HE_LETTERS : EN_LETTERS;
 
-  function reset() {
-    setChecked(false);
-    setIsCorrect(false);
-    setMcqChoice(null);
-    setNumericInput('');
-  }
-
-  function check(q: Question) {
-    const correct =
-      q.type === 'mcq'
-        ? mcqChoice === q.correctIndex
-        : Math.abs(Number.parseFloat(numericInput.replace(',', '.')) - q.correctValue) <= q.tolerance;
-    setIsCorrect(correct);
-    setChecked(true);
-    if (!correct) setWiggleKey((k) => k + 1);
+  function check(q: BenchQuestion) {
+    if (state.kind !== 'answering') return;
+    const correct = isAnswerCorrect(q, state.choice, state.text);
+    dispatch({ type: 'check', correct });
     onAnswer?.(q.id, correct);
   }
 
   function next() {
-    const nextIndex = index + 1;
-    reset();
-    setIndex(nextIndex);
-    if (nextIndex >= total) onAllDone?.();
+    if (state.kind !== 'right') return;
+    dispatch({ type: 'next', total });
+    if (state.index + 1 >= total) onAllDone?.();
   }
 
-  if (finished) {
+  if (state.kind === 'finished') {
     return (
-      <Card variant="card" className="text-center space-y-4">
+      <Card variant="card" className="read text-center space-y-4">
         <div className="relative mx-auto w-14 h-14 rounded-pill bg-good-soft grid place-items-center">
           <Icon name="check" size={28} className="text-good anim-pop" />
         </div>
@@ -79,24 +66,21 @@ export function Quiz({
             <LessonSignature draw={signature} drawIn />
           </div>
         )}
-        <Button
-          variant="secondary"
-          onClick={() => {
-            reset();
-            setIndex(0);
-          }}
-        >
+        <Button variant="secondary" onClick={() => dispatch({ type: 'retake' })}>
           <Icon name="refresh" size={16} /> {t('quiz.retake')}
         </Button>
       </Card>
     );
   }
 
+  const { index, choice: mcqChoice, text: numericInput, wiggle: wiggleKey } = state;
+  const checked = state.kind === 'wrong' || state.kind === 'right';
+  const isCorrect = state.kind === 'right';
   const q = questions[index]!;
-  const canCheck = q.type === 'mcq' ? mcqChoice !== null : numericInput.trim() !== '';
+  const canCheck = canCheckDraft(q, mcqChoice, numericInput);
 
   return (
-    <Card variant="card" className="space-y-4">
+    <Card variant="card" className="read space-y-4">
       <div className="flex items-center gap-3" aria-live="polite">
         <div className="flex-1 flex gap-1.5" aria-hidden="true">
           {Array.from({ length: total }).map((_, i) => (
@@ -125,10 +109,7 @@ export function Quiz({
                 key={i}
                 type="button"
                 disabled={checked && isCorrect}
-                onClick={() => {
-                  setMcqChoice(i);
-                  setChecked(false);
-                }}
+                onClick={() => dispatch({ type: 'choose', choice: i })}
                 className={clsx(
                   'elev-0 w-full text-start rounded-[var(--r-md)] px-4 py-3 flex gap-3 items-start text-[15px] transition-[border-color,background-color,transform] duration-[160ms]',
                   showState && isCorrect && 'border-2 border-good-fill bg-good-soft',
@@ -159,10 +140,7 @@ export function Quiz({
           type="text"
           inputMode="decimal"
           value={numericInput}
-          onChange={(e) => {
-            setNumericInput(e.target.value);
-            setChecked(false);
-          }}
+          onChange={(e) => dispatch({ type: 'edit', text: e.target.value })}
           placeholder={t('quiz.numericPlaceholder')}
           className="elev-0 num w-full h-12 px-4 text-lg font-semibold text-ink outline-none focus:border-accent focus:ring-4 focus:ring-accent-soft transition-shadow"
         />
@@ -172,7 +150,7 @@ export function Quiz({
         <div className={clsx('rounded-[var(--r-md)] p-4 flex gap-3 anim-pop', isCorrect ? 'bg-good-soft' : 'bg-critical-soft')}>
           <Icon name={isCorrect ? 'check' : 'alert'} size={20} className={clsx('shrink-0 mt-0.5', isCorrect ? 'text-good-fill' : 'text-critical-fill')} />
           <div className="min-w-0">
-            <div className="font-semibold text-ink">
+            <div className={clsx('font-semibold', resultTone === 'ink' ? 'text-ink' : isCorrect ? 'text-good' : 'text-critical')}>
               {isCorrect ? t('quiz.correct') : t('quiz.incorrect')}
             </div>
             <Rich text={pick(q.explanation, locale)} className="text-ink-2 text-sm mt-1" />
@@ -187,7 +165,7 @@ export function Quiz({
           </Button>
         )}
         {checked && !isCorrect && (
-          <Button variant="secondary" onClick={() => setChecked(false)} className="w-full sm:w-auto">
+          <Button variant="secondary" onClick={() => dispatch({ type: 'retry' })} className="w-full sm:w-auto">
             {t('quiz.tryAgain')}
           </Button>
         )}
