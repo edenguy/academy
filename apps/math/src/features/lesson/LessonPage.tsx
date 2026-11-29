@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { COURSE_LESSONS, getLesson, lessonNeighbors } from '@/content';
@@ -15,8 +15,28 @@ import { Quiz } from '@bench/components/Quiz';
 import { LessonPosition } from '@bench/components/LessonPosition';
 
 import { lessonSignature } from '@/math/lessonSignature';
+import { courseLessonRoute } from '@/course035572/progress';
 
+const CourseLessonPage = lazy(() => import('@/course035572/CourseLessonPage'));
+
+/** `#/lesson/:id`: one of the six YAML lessons, a published course lesson, or a redirect. */
 export function LessonPage() {
+  const { lessonId } = useParams<{ lessonId: string }>();
+  if (lessonId && getLesson(lessonId)) return <YamlLessonPage />;
+  // Not a YAML lesson. A course lesson opens only if it is on the published list, or on the
+  // Vite dev server, where every course lesson opens so a plan can be read before it ships.
+  const route = courseLessonRoute(lessonId, { dev: import.meta.env.DEV });
+  if (route === 'course' && lessonId) {
+    return (
+      <Suspense fallback={null}>
+        <CourseLessonPage key={lessonId} id={lessonId} />
+      </Suspense>
+    );
+  }
+  return <Navigate to={route === 'unpublished' ? '/course/035572' : '/'} replace />;
+}
+
+function YamlLessonPage() {
   const { t } = useTranslation();
   const { locale } = useLocale();
   const { lessonId } = useParams<{ lessonId: string }>();
