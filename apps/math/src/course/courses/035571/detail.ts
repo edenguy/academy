@@ -72,6 +72,16 @@ const publishedLoaders: Record<string, Loader> = {
   '571-43-second-derivative': () => import('../../../../curriculum/035571/lessons/571-43-second-derivative.md?plan').then((m) => m.default),
   '571-44-rational-asymptotes': () => import('../../../../curriculum/035571/lessons/571-44-rational-asymptotes.md?plan').then((m) => m.default),
   '571-45-rational-investigation': () => import('../../../../curriculum/035571/lessons/571-45-rational-investigation.md?plan').then((m) => m.default),
+  '571-46-rational-parameters': () => import('../../../../curriculum/035571/lessons/571-46-rational-parameters.md?plan').then((m) => m.default),
+  '571-47-root-functions': () => import('../../../../curriculum/035571/lessons/571-47-root-functions.md?plan').then((m) => m.default),
+  '571-48-root-investigation': () => import('../../../../curriculum/035571/lessons/571-48-root-investigation.md?plan').then((m) => m.default),
+  '571-49-root-quotient': () => import('../../../../curriculum/035571/lessons/571-49-root-quotient.md?plan').then((m) => m.default),
+  '571-50-trig-functions-period': () => import('../../../../curriculum/035571/lessons/571-50-trig-functions-period.md?plan').then((m) => m.default),
+  '571-51-trig-derivatives': () => import('../../../../curriculum/035571/lessons/571-51-trig-derivatives.md?plan').then((m) => m.default),
+  '571-52-trig-investigation': () => import('../../../../curriculum/035571/lessons/571-52-trig-investigation.md?plan').then((m) => m.default),
+  '571-53-extremum-polynomial': () => import('../../../../curriculum/035571/lessons/571-53-extremum-polynomial.md?plan').then((m) => m.default),
+  '571-54-extremum-rational-root': () => import('../../../../curriculum/035571/lessons/571-54-extremum-rational-root.md?plan').then((m) => m.default),
+  '571-55-extremum-trig': () => import('../../../../curriculum/035571/lessons/571-55-extremum-trig.md?plan').then((m) => m.default),
 };
 
 // The dev server opens every plan, for reading before publishing. `import.meta.env.DEV` is a

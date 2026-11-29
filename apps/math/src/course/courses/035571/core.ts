@@ -2,7 +2,7 @@
 // card, progress store, lesson route). Titles, dependencies, hours and page strings are in
 // detail.ts, loaded only by the course pages. outline.test.ts compares this file with the map.
 // This file must not import detail.ts or outline.ts (registry.test.ts checks the source).
-// Lessons 01 to 45 are published; the rest of the course is still in writing.
+// Lessons 01 to 55 are published; the rest of the course is still in writing.
 // Hebrew only (Guy, 29.11.2026): every `en` field carries the Hebrew text, never a translation.
 
 import type { CourseCore } from '../../types';
@@ -83,6 +83,16 @@ export const CORE_035571: CourseCore = {
     '571-43-second-derivative',
     '571-44-rational-asymptotes',
     '571-45-rational-investigation',
+    '571-46-rational-parameters',
+    '571-47-root-functions',
+    '571-48-root-investigation',
+    '571-49-root-quotient',
+    '571-50-trig-functions-period',
+    '571-51-trig-derivatives',
+    '571-52-trig-investigation',
+    '571-53-extremum-polynomial',
+    '571-54-extremum-rational-root',
+    '571-55-extremum-trig',
   ],
   publishedTitles: {
     '571-01-sequences-intro': "מהי סדרה: נוסחה לפי מקום וכלל נסיגה",
@@ -130,6 +140,16 @@ export const CORE_035571: CourseCore = {
     '571-43-second-derivative': "נגזרת שנייה, קעירות ונקודות פיתול",
     '571-44-rational-asymptotes': "פונקציה רציונלית: תחום, אסימפטוטות ואי-רציפות סליקה",
     '571-45-rational-investigation': "נגזרת של מנה וחקירת פונקציה רציונלית",
+    '571-46-rational-parameters': "פונקציה רציונלית עם פרמטר והתאמת גרפים",
+    '571-47-root-functions': "פונקציית שורש: תחום, הרכבה ומשוואות אי-רציונליות",
+    '571-48-root-investigation': "חקירת פונקציה עם שורש",
+    '571-49-root-quotient': "מנה עם שורש והפונקציה √(f(x))",
+    '571-50-trig-functions-period': "פונקציות טריגונומטריות: מחזור, הזזות ומתיחות",
+    '571-51-trig-derivatives': "הנגזרות של sin, cos ו-tan",
+    '571-52-trig-investigation': "חקירת פונקציה טריגונומטרית",
+    '571-53-extremum-polynomial': "בעיות קיצון: שיטה, ופולינום",
+    '571-54-extremum-rational-root': "בעיות קיצון עם פונקציה רציונלית ועם שורש",
+    '571-55-extremum-trig': "בעיות קיצון עם פונקציות טריגונומטריות",
   },
   card: {
     title: H("מסלול הכנה לשאלון 035571"),

@@ -1482,3 +1482,7 @@ differs from the text above:
 #### Step 7e (publish 571-36 to 571-45), as built
 
 - Same pattern for the first ten function-investigation lessons; the review added `requires` 40 -> 42 (map row, graph and outline together); hub `total` 44 -> 54, tile `54 שיעורים · 8 נושאים`.
+
+#### Step 7f (publish 571-46 to 571-55), as built
+
+- Same pattern for the last ten function-investigation lessons (topic count unchanged); the review added `requires` 37 -> 50, 45 -> 51, 43 -> 53 and 31 -> 55; hub `total` 54 -> 64, tile `64 שיעורים · 8 נושאים`.
