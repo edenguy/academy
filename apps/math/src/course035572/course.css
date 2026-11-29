@@ -194,6 +194,18 @@ code.tex, .tex-block > code { font-family: var(--font-mono, ui-monospace, monosp
 .cl-track { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .cl-topic-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 12px; }
 .cl-topic-head h2 { margin: 0; font-size: 1.2rem; line-height: 1.3; font-weight: 700; color: var(--ink); }
+/* Narrow: the group heading is a disclosure button (aria-expanded). */
+.cl-topic-h { margin: 0; }
+.cl-topic-toggle {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; width: 100%; min-height: 48px; padding: 0 28px 0 0;
+  position: relative; text-align: start; background: none; border: 0; color: inherit; font: inherit; cursor: pointer;
+}
+[dir='rtl'] .cl-topic-toggle { padding: 0 0 0 28px; }
+.cl-topic-name { font-size: 1.1rem; line-height: 1.3; font-weight: 700; color: var(--ink); }
+.cl-topic-chev { position: absolute; inset-inline-end: 0; top: 50%; margin-top: -9px; transform: rotate(90deg); }
+.cl-topic-toggle[aria-expanded='true'] .cl-topic-chev { transform: rotate(-90deg); }
+.cl-topic-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.cl-topic-body { margin-top: 8px; }
 .cl-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 @media (min-width: 900px) {
   .cl-rows-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(var(--cl-rows, 8), auto); column-gap: 16px; }
