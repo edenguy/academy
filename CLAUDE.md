@@ -39,7 +39,7 @@ overclaim.
 | Subject | Path | What it is |
 |---|---|---|
 | **Nitrox Academy** | `apps/nitrox` | Enriched-air diving theory. The original, most mature app (migrated in from its own repo): chapters, assessment engine, mastery/spaced review, achievements, installable PWA with offline support. Has its own conventions — **read `apps/nitrox/CLAUDE.md`**. The UX reference for everything else. 11 lessons (5 + 6 across two chapters; the roadmap is excluded from the count). **Unlisted:** live at `/academy/subjects/nitrox/` for anyone with the link, but deliberately *not* shown anywhere on the hub or linked from other subjects (see below). |
-| **Math Academy** | `apps/math` | Two topics, 6 lessons: **Derivatives** (rate of change, derivative rules, extremum points; grade י, 5-unit) and **Integrals** (area under a curve, Riemann sums, antiderivative; grade י"א, 5-unit). Topic content follows the official Ministry 5-unit curriculum PDF. Treat Math as the template for a *new* subject. |
+| **Math Academy** | `apps/math` | Two topics, 6 lessons, plus the **035572 track**: a Hebrew-only prep course for the 5-unit grade 12 questionnaire, 53 lessons planned (49 required, 4 enrichment), 3 published (lessons 01-03, vectors) at `#/course/035572`. The 6 lessons are **Derivatives** (rate of change, derivative rules, extremum points; grade י, 5-unit) and **Integrals** (area under a curve, Riemann sums, antiderivative; grade י"א, 5-unit). Topic content follows the official Ministry 5-unit curriculum PDF. Treat Math as the template for a *new* subject. |
 | **Physics Academy** | `apps/physics` | Kinematics, 3 lessons (position vs time, velocity as slope, acceleration as area). Scaffolded from Math. Its feedback form still needs a real Web3Forms key (see "Open items"). |
 | **Chemistry Academy** | `apps/chemistry` | One topic, 6 lessons: **structure and bonding** (ionic, covalent, polarity, metallic, forces between molecules, comparing material types). Scaffolded from Math. The badge is the chapter name only — no grade, and no "5-unit" claim, because no Ministry chemistry source is cited. Feedback form still needs a real Web3Forms key (see "Open items"). |
 | **Code Graph Academy** | `apps/codegraph` | One topic, 7 lessons: how a coding agent uses precomputed code graphs, the three kinds, the landscape of formats and tools, and the topology at organization scale. Scaffolded from Chemistry. Not a school subject and **unlisted**, like Nitrox: live at `/academy/subjects/codegraph/`, not on the hub. Generic by rule: no company, tool, team or event names beyond the public sources in `CODEGRAPH_LLD.md` §2. Feedback form needs a real Web3Forms key. |
@@ -64,12 +64,17 @@ full feature set (no spaced-repetition mastery, no bottom-nav, no PWA in Math/Ph
    he: "..." }` (see `LocalizedString` in each subject's `content/schema.ts`). This is a
    day-one requirement, not something added after a subject ships. A lesson, a quiz question,
    a UI label — if a learner can see it, it needs both languages before it ships. The hub does
-   the same with `<span class="t-he">/<span class="t-en">` pairs.
+   the same with `<span class="t-he">/<span class="t-en">` pairs. *One exception, Guy's decision:*
+   the lesson content of Math's 035572 course is Hebrew only (its UI chrome stays bilingual);
+   see `MATH_035572_LLD.md` §0. It is not a precedent for a new subject.
 2. **Lesson content is YAML, never hardcoded in components.** Titles, narrative paragraphs,
    quiz questions, answers and explanations live in `apps/<subject>/src/content/lessons/*.yaml`
    (or wherever that subject's content schema says), validated by Zod at load time. UI chrome
    strings (button labels, nav, generic quiz UI copy, dashboard/achievement text) are the only
-   thing that belongs in `src/i18n/locales/{en,he}.json` instead.
+   thing that belongs in `src/i18n/locales/{en,he}.json` instead. *Exception:* the 035572
+   course's lessons are Markdown plans in `apps/math/curriculum/035572/lessons/*.md`, compiled
+   and Zod-validated by the `.md?plan` Vite plugin (`apps/math/vite-plugins/lessonPlan.ts`);
+   still never hardcoded in components.
 3. **`main` is production.** GitHub Pages serves this repo directly from `main` (`docs/`
    folder), so a push to `main` goes live immediately. Default workflow: branch, open a PR,
    merge (see "Working with a collaborator"). Guy has, for rounds of UX fixes, explicitly
@@ -84,7 +89,7 @@ full feature set (no spaced-repetition mastery, no bottom-nav, no PWA in Math/Ph
 5. **Git identity stays human.** Commits are authored by whichever of us (Guy or a
    collaborator) owns the work, never re-signed as a Claude/Anthropic identity. A
    `Co-Authored-By` trailer in the commit body is fine and expected; the author/committer
-   identity itself is not negotiable. **Check `git config user.name user.email` before your
+   identity itself is not negotiable. **Check `git config user.name` and `git config user.email` before your
    first commit** — cloud/agent sandboxes often default to a Claude identity. *Known
    deviation:* much of the recent history (hub redesign rounds, Physics, Math derivatives, the
    progress dashboards) landed authored as `Claude <noreply@anthropic.com>`; it was not
@@ -199,12 +204,21 @@ self-unregistering service worker pattern.
     you rewrite a lesson page or a merge. Check: open one lesson, finish nothing, and
     read `academy-<subject>:v1` — `state.lastVisited` must be that lesson id. The hub
     row then shows 0% and that lesson's YAML title.
+- **The 035572 course (Math).** Lesson plans are Markdown in `apps/math/curriculum/035572/lessons/`,
+  compiled to validated JSON by the `.md?plan` Vite plugin and rendered by `src/course035572/`
+  (KaTeX is lazy, loaded only on course lessons). The outline (`outline.ts`) is checked against
+  `00-course-map.md`. Only ids in `PUBLISHED_LOADERS` (`src/course035572/index.ts`) ship, and that
+  list must equal `COURSE.published`. Publishing a lesson also means updating the hub (below);
+  `hubSync.test.ts` fails otherwise. Course ids live in the same `lessonsCompleted` map.
 - **The hub reads this storage.** Each app's record is `{state, version}` as a JSON string at
   an idb-keyval key in the default `keyval-store`/`keyval` store: `nitrox-academy:v1`,
   `academy-math:v1`, `academy-physics:v1`, `academy-chemistry:v1`. (`academy-codegraph:v1` exists
   too and is deliberately **not** in `SOURCES`: the subject is unlisted.) The hub reads only `lessonsCompleted` and
   `lastVisited`, read-only. **If you rename a key or reshape those two fields, update
-  `tileProgress()`'s `SOURCES` in `docs/hub/hub.js` in the same PR.**
+  `tileProgress()`'s `SOURCES` in `docs/hub/hub.js` in the same PR.** A source may carry an optional
+  `counted` list: when present, only completed ids in it count toward `done` (Math lists the six
+  lessons plus the published *required* course lessons, so enrichment lessons never move the ring);
+  `total` = `counted.length`.
 - **Pre-paint script:** each app's `index.html` sets `lang`/`dir`/theme synchronously before
   React mounts (no flash of wrong direction or theme); the store mirrors settings back to
   `localStorage` so this keeps working. Don't break it when touching providers.
@@ -512,7 +526,8 @@ layout bug. Don't commit temp scripts.
   progress-aware, tinted; live demo and method strip below; `/academy/subjects/` redirect page);
   Nitrox Academy (mature; **unlisted** — reachable by its direct link only, removed from the hub);
   Math Academy (Derivatives + Integrals, 6 lessons, topic-grouped
-  dashboard home with progress, accuracy, achievements); Physics Academy (kinematics, 3 lessons,
+  dashboard home with progress, accuracy, achievements; plus the 035572 course page, card and
+  lessons 01-03, hub tile counting 9 lessons in 3 topics); Physics Academy (kinematics, 3 lessons,
   same dashboard); Chemistry Academy (structure and bonding, 6 lessons, same dashboard); Code Graph Academy (7 lessons, **unlisted**); the "Bench" skin on all four. Every lesson page in
   Math, Physics, Chemistry and Code Graph has the position strip ("Lesson N of M · K more after
   this · D of M done" and a segmented bar linking every lesson; `components/LessonPosition.tsx`

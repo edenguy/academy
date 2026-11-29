@@ -1753,6 +1753,15 @@ Titles are the `title.en` / `title.he` fields of the YAML, not reworded. Order i
 `ORDER.math` is the first six ids. `ORDER.physics` is the next three. `ORDER.chemistry`
 is the last six.
 
+**`counted` (Math course lessons).** A `SOURCES` entry may carry an optional `counted` list of ids.
+When present, `parse()` sets `done` to the number of completed ids that are in `counted` (still
+capped at `total`); without it every completed id counts. Math's `counted` is the six lessons plus
+the published *required* 035572 course lessons, `total` is `counted.length`, and `order` and
+`TITLES` also list the published course ids (Hebrew title from the lesson plan; the English label
+is the generic "Questionnaire 035572 · lesson N"). `apps/math/src/course035572/__tests__/hubSync.test.ts`
+reads `hub.js` and `index.html` as text and fails when they drift from the outline and the published
+list (`MATH_035572_LLD.md` §9.4).
+
 ### 12.3 Markup (in `docs/index.html`, after `</section>` of the hero, before `#subjects`)
 
 ```html
