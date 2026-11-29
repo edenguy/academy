@@ -1463,3 +1463,8 @@ differs from the text above:
   (Guy: 035571 is Hebrew only); `hubSync.test.ts` expects that for 035571 only. 035572 keeps the
   `Questionnaire 035572 · lesson N` English label. In `hub.js` the "Your courses" title element
   gets `dir="auto"` so a Hebrew title in the English hub stays right-to-left.
+
+#### Step 7b (publish 571-07 to 571-13), as built
+
+- Same pattern for the seven probability lessons: `published`, `publishedTitles` (the plans'
+  titles) and `publishedLoaders` gain them; hub `total` 15 -> 22, tile `22 שיעורים · 5 נושאים`.

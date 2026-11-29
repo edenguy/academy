@@ -33,6 +33,13 @@ const publishedLoaders: Record<string, Loader> = {
   '571-04-geometric-sum': () => import('../../../../curriculum/035571/lessons/571-04-geometric-sum.md?plan').then((m) => m.default),
   '571-05-infinite-geometric-sum': () => import('../../../../curriculum/035571/lessons/571-05-infinite-geometric-sum.md?plan').then((m) => m.default),
   '571-06-series-operations': () => import('../../../../curriculum/035571/lessons/571-06-series-operations.md?plan').then((m) => m.default),
+  '571-07-events-rules': () => import('../../../../curriculum/035571/lessons/571-07-events-rules.md?plan').then((m) => m.default),
+  '571-08-two-way-table': () => import('../../../../curriculum/035571/lessons/571-08-two-way-table.md?plan').then((m) => m.default),
+  '571-09-conditional-probability': () => import('../../../../curriculum/035571/lessons/571-09-conditional-probability.md?plan').then((m) => m.default),
+  '571-10-independent-events': () => import('../../../../curriculum/035571/lessons/571-10-independent-events.md?plan').then((m) => m.default),
+  '571-11-probability-tree': () => import('../../../../curriculum/035571/lessons/571-11-probability-tree.md?plan').then((m) => m.default),
+  '571-12-binomial': () => import('../../../../curriculum/035571/lessons/571-12-binomial.md?plan').then((m) => m.default),
+  '571-13-probability-combined': () => import('../../../../curriculum/035571/lessons/571-13-probability-combined.md?plan').then((m) => m.default),
 };
 
 // The dev server opens every plan, for reading before publishing. `import.meta.env.DEV` is a

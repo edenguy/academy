@@ -2,7 +2,7 @@
 // card, progress store, lesson route). Titles, dependencies, hours and page strings are in
 // detail.ts, loaded only by the course pages. outline.test.ts compares this file with the map.
 // This file must not import detail.ts or outline.ts (registry.test.ts checks the source).
-// Lessons 01 to 06 are published; the rest of the course is still in writing.
+// Lessons 01 to 13 are published; the rest of the course is still in writing.
 // Hebrew only (Guy, 29.11.2026): every `en` field carries the Hebrew text, never a translation.
 
 import type { CourseCore } from '../../types';
@@ -44,6 +44,13 @@ export const CORE_035571: CourseCore = {
     '571-04-geometric-sum',
     '571-05-infinite-geometric-sum',
     '571-06-series-operations',
+    '571-07-events-rules',
+    '571-08-two-way-table',
+    '571-09-conditional-probability',
+    '571-10-independent-events',
+    '571-11-probability-tree',
+    '571-12-binomial',
+    '571-13-probability-combined',
   ],
   publishedTitles: {
     '571-01-sequences-intro': "מהי סדרה: נוסחה לפי מקום וכלל נסיגה",
@@ -52,6 +59,13 @@ export const CORE_035571: CourseCore = {
     '571-04-geometric-sum': "סכום n האיברים הראשונים וסדרת הסכומים החלקיים",
     '571-05-infinite-geometric-sum': "סכום אינסופי של סדרה הנדסית מתכנסת",
     '571-06-series-operations': "פעולות על איברי הסדרה ותת-סדרות",
+    '571-07-events-rules': "מרחב מדגם, מאורעות וחוקי ההסתברות",
+    '571-08-two-way-table': "טבלה דו-ממדית",
+    '571-09-conditional-probability': "הסתברות מותנית",
+    '571-10-independent-events': "מאורעות תלויים ובלתי תלויים",
+    '571-11-probability-tree': "עץ הסתברויות וניסוי רב-שלבי",
+    '571-12-binomial': "ניסויים חוזרים: נוסחת ברנולי",
+    '571-13-probability-combined': "שאלות משולבות בהסתברות",
   },
   card: {
     title: H("מסלול הכנה לשאלון 035571"),

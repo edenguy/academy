@@ -26,7 +26,7 @@ describe('registry', () => {
   });
   it('shows the courses with a published lesson, by code (035571 first)', () => {
     expect(visibleCourses().map((c) => c.code)).toEqual(['035571', '035572']);
-    expect(courseByCode('035571')!.published).toHaveLength(6);
+    expect(courseByCode('035571')!.published).toHaveLength(13);
   });
   it('loads a course detail, cached, and rejects an unknown code', async () => {
     const a = await loadCourseDetail('035572');
