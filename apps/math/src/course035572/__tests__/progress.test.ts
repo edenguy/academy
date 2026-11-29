@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COURSE, LESSONS } from '../outline';
-import { computeTopicPosition, courseLessonRoute, courseNeighbors, sequenceOf } from '../progress';
+import { computeTopicPosition, computeTrackNext, computeTrackProgress, courseLessonRoute, courseNeighbors, sequenceOf } from '../progress';
 
 describe('computeTopicPosition', () => {
   it('numbers a lesson within its own topic', () => {
@@ -72,5 +72,44 @@ describe('courseLessonRoute (the published guard)', () => {
     expect(courseLessonRoute('integral-intro', { dev: true })).toBe('unknown');
     expect(courseLessonRoute(undefined, { dev: true })).toBe('unknown');
     expect(courseLessonRoute('', { published: [''] })).toBe('unknown');
+  });
+});
+
+describe('computeTrackProgress', () => {
+  it('counts 49 required lessons and 4 enrichment lessons never in the ratio', () => {
+    const p = computeTrackProgress(COURSE, {});
+    expect(p.required).toBe(49);
+    expect(p).toMatchObject({ done: 0, optionalDone: 0 });
+    expect(p.byTopic.vectors.total).toBe(14);
+  });
+  it('keeps enrichment out of done and ignores unknown ids', () => {
+    const p = computeTrackProgress(COURSE, { '01-vectors-intro': 1, '15-vectors-enrichment': 2, 'integral-intro': 3 });
+    expect(p.done).toBe(1);
+    expect(p.optionalDone).toBe(1);
+    expect(p.byTopic.vectors).toEqual({ done: 1, total: 14, optionalDone: 1 });
+  });
+});
+
+describe('computeTrackNext', () => {
+  const pub = ['01-vectors-intro', '02-linear-combination', '03-linear-dependence'];
+  it('starts at the first published lesson with no history', () => {
+    expect(computeTrackNext(COURSE, pub, {}, null, 'curriculum')).toMatchObject({ lesson: { id: '01-vectors-intro' }, resumed: false });
+  });
+  it('resumes the last visited published lesson when it is not done', () => {
+    expect(computeTrackNext(COURSE, pub, {}, '02-linear-combination', 'curriculum')).toMatchObject({ lesson: { id: '02-linear-combination' }, resumed: true });
+  });
+  it('moves on after a completed lesson', () => {
+    expect(computeTrackNext(COURSE, pub, { '01-vectors-intro': 1 }, '01-vectors-intro', 'curriculum')).toMatchObject({ lesson: { id: '02-linear-combination' }, resumed: false });
+  });
+  it('ignores an unpublished or unknown last visit', () => {
+    expect(computeTrackNext(COURSE, pub, {}, '04-vector-ratios-proofs', 'curriculum')?.lesson.id).toBe('01-vectors-intro');
+    expect(computeTrackNext(COURSE, pub, {}, 'riemann-sums', 'curriculum')?.lesson.id).toBe('01-vectors-intro');
+  });
+  it('is null when every published required lesson is done', () => {
+    const all = Object.fromEntries(pub.map((id) => [id, 1]));
+    expect(computeTrackNext(COURSE, pub, all, null, 'curriculum')).toBeNull();
+  });
+  it('follows the chosen topic order', () => {
+    expect(computeTrackNext(COURSE, ['01-vectors-intro', '16-points-lines'], {}, null, 'layout')?.lesson.id).toBe('16-points-lines');
   });
 });

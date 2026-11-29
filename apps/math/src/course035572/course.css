@@ -189,3 +189,24 @@ code.tex, .tex-block > code { font-family: var(--font-mono, ui-monospace, monosp
   .cl-sheet { content-visibility: visible; break-inside: auto; }
   .cl-layout { display: block; }
 }
+
+/* ---- course page (spec 3.2) ---- */
+.cl-track { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.cl-topic-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 12px; }
+.cl-topic-head h2 { margin: 0; font-size: 1.2rem; line-height: 1.3; font-weight: 700; color: var(--ink); }
+.cl-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+@media (min-width: 900px) {
+  .cl-rows-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(var(--cl-rows, 8), auto); column-gap: 16px; }
+}
+.cl-row {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px; border-radius: 12px;
+  border: 1px solid transparent; color: var(--ink); text-decoration: none; min-width: 0;
+}
+.cl-row-title { flex: 1 1 0; min-width: 0; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.cl-row-link { background: rgba(var(--well-rgb), var(--g-well)); border-color: var(--line); }
+.cl-row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .cl-row-link:hover { border-color: var(--accent); } }
+.cl-row-off { color: var(--ink-2); }
+.cl-row-done { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--accent-g); }
+.cl-seg-btn[aria-checked='true'] { background: var(--accent-soft); color: var(--accent-g); border-color: var(--accent); }
+.cl-seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
