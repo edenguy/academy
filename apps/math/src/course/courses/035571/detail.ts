@@ -54,6 +54,14 @@ const publishedLoaders: Record<string, Loader> = {
   '571-25-similar-ratios': () => import('../../../../curriculum/035571/lessons/571-25-similar-ratios.md?plan').then((m) => m.default),
   '571-26-similarity-in-circle': () => import('../../../../curriculum/035571/lessons/571-26-similarity-in-circle.md?plan').then((m) => m.default),
   '571-27-geometry-combined': () => import('../../../../curriculum/035571/lessons/571-27-geometry-combined.md?plan').then((m) => m.default),
+  '571-28-unit-circle': () => import('../../../../curriculum/035571/lessons/571-28-unit-circle.md?plan').then((m) => m.default),
+  '571-29-trig-graphs-equations': () => import('../../../../curriculum/035571/lessons/571-29-trig-graphs-equations.md?plan').then((m) => m.default),
+  '571-30-area-sine-law': () => import('../../../../curriculum/035571/lessons/571-30-area-sine-law.md?plan').then((m) => m.default),
+  '571-31-cosine-law': () => import('../../../../curriculum/035571/lessons/571-31-cosine-law.md?plan').then((m) => m.default),
+  '571-32-plane-figures-trig': () => import('../../../../curriculum/035571/lessons/571-32-plane-figures-trig.md?plan').then((m) => m.default),
+  '571-33-trig-identities': () => import('../../../../curriculum/035571/lessons/571-33-trig-identities.md?plan').then((m) => m.default),
+  '571-34-trig-in-circle': () => import('../../../../curriculum/035571/lessons/571-34-trig-in-circle.md?plan').then((m) => m.default),
+  '571-35-trig-proofs': () => import('../../../../curriculum/035571/lessons/571-35-trig-proofs.md?plan').then((m) => m.default),
 };
 
 // The dev server opens every plan, for reading before publishing. `import.meta.env.DEV` is a

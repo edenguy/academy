@@ -1474,3 +1474,7 @@ differs from the text above:
 - Same pattern for the fourteen plane-geometry lessons; hub `total` 22 -> 36, tile
   `36 שיעורים · 6 נושאים`. The reviews added `requires` 18 -> 19, 19 -> 20 and 23 -> 27 (map rows,
   graph and outline together).
+
+#### Step 7d (publish 571-28 to 571-35), as built
+
+- Same pattern for the eight trigonometry lessons; hub `total` 36 -> 44, tile `44 שיעורים · 7 נושאים`.

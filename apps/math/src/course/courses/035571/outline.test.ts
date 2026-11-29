@@ -8,7 +8,7 @@ import { checkOutlineAgainstMap, mapHours, mapOptional, mapRows } from '../../__
 // The outline is typed by hand; the course map is the source. This test is the guard: the shared
 // checks (courseMap.ts) plus every literal fact of this course.
 
-// 27 of the 67 plans are published so far; the shared check wants every plan in the outline and every published id to have one.
+// 35 of the 67 plans are published so far; the shared check wants every plan in the outline and every published id to have one.
 const plans = import.meta.glob('../../../../curriculum/035571/lessons/*.md', { query: '?raw', import: 'default', eager: true });
 
 checkOutlineAgainstMap({
@@ -80,8 +80,8 @@ describe('outline against 00-course-map.md', () => {
     for (const id of ids) expect(existing).not.toContain(id);
   });
 
-  it('publishes lessons 01 to 27, each with one production loader', () => {
-    const six = LESSONS.slice(0, 27).map((l) => l.id);
+  it('publishes lessons 01 to 35, each with one production loader', () => {
+    const six = LESSONS.slice(0, 35).map((l) => l.id);
     expect(COURSE.published).toEqual(six);
     expect(Object.keys(detail.publishedLoaders)).toEqual(six);
     expect(COURSE.id).toBe('035571');

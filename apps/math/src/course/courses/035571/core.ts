@@ -2,7 +2,7 @@
 // card, progress store, lesson route). Titles, dependencies, hours and page strings are in
 // detail.ts, loaded only by the course pages. outline.test.ts compares this file with the map.
 // This file must not import detail.ts or outline.ts (registry.test.ts checks the source).
-// Lessons 01 to 27 are published; the rest of the course is still in writing.
+// Lessons 01 to 35 are published; the rest of the course is still in writing.
 // Hebrew only (Guy, 29.11.2026): every `en` field carries the Hebrew text, never a translation.
 
 import type { CourseCore } from '../../types';
@@ -65,6 +65,14 @@ export const CORE_035571: CourseCore = {
     '571-25-similar-ratios',
     '571-26-similarity-in-circle',
     '571-27-geometry-combined',
+    '571-28-unit-circle',
+    '571-29-trig-graphs-equations',
+    '571-30-area-sine-law',
+    '571-31-cosine-law',
+    '571-32-plane-figures-trig',
+    '571-33-trig-identities',
+    '571-34-trig-in-circle',
+    '571-35-trig-proofs',
   ],
   publishedTitles: {
     '571-01-sequences-intro': "מהי סדרה: נוסחה לפי מקום וכלל נסיגה",
@@ -94,6 +102,14 @@ export const CORE_035571: CourseCore = {
     '571-25-similar-ratios': "יחס הדמיון, יחס הגבהים ויחס השטחים",
     '571-26-similarity-in-circle': "דמיון במעגל: מיתרים נחתכים, משיק וחותך",
     '571-27-geometry-combined': "שאלות משולבות בגאומטריה של המעגל",
+    '571-28-unit-circle': "משולש ישר זווית ומעגל היחידה",
+    '571-29-trig-graphs-equations': "גרפים, זהויות בסיסיות ומשוואות בסיסיות",
+    '571-30-area-sine-law': "שטח משולש ומשפט הסינוסים",
+    '571-31-cosine-law': "משפט הקוסינוסים",
+    '571-32-plane-figures-trig': "טריגונומטריה במרובעים: טרפז, דלתון ומקבילית",
+    '571-33-trig-identities': "זהויות של סכום זוויות ושל זווית כפולה",
+    '571-34-trig-in-circle': "טריגונומטריה במעגל: מעגל חוסם ומעגל חסום",
+    '571-35-trig-proofs': "ביטויים עם פרמטרים והוכחות בטריגונומטריה",
   },
   card: {
     title: H("מסלול הכנה לשאלון 035571"),
