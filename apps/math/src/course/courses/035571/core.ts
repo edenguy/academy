@@ -2,7 +2,7 @@
 // card, progress store, lesson route). Titles, dependencies, hours and page strings are in
 // detail.ts, loaded only by the course pages. outline.test.ts compares this file with the map.
 // This file must not import detail.ts or outline.ts (registry.test.ts checks the source).
-// Lessons 01 to 55 are published; the rest of the course is still in writing.
+// Lessons 01 to 67 are published; the rest of the course is still in writing.
 // Hebrew only (Guy, 29.11.2026): every `en` field carries the Hebrew text, never a translation.
 
 import type { CourseCore } from '../../types';
@@ -93,6 +93,18 @@ export const CORE_035571: CourseCore = {
     '571-53-extremum-polynomial',
     '571-54-extremum-rational-root',
     '571-55-extremum-trig',
+    '571-56-antiderivative',
+    '571-57-accumulation-function',
+    '571-58-fundamental-theorem',
+    '571-59-area-under-graph',
+    '571-60-area-between-graphs',
+    '571-61-integral-composite',
+    '571-62-trig-integrals',
+    '571-63-integral-applications',
+    '571-64-induction-principle',
+    '571-65-induction-sums',
+    '571-66-induction-sequences',
+    '571-67-induction-flawed-proofs',
   ],
   publishedTitles: {
     '571-01-sequences-intro': "מהי סדרה: נוסחה לפי מקום וכלל נסיגה",
@@ -150,6 +162,18 @@ export const CORE_035571: CourseCore = {
     '571-53-extremum-polynomial': "בעיות קיצון: שיטה, ופולינום",
     '571-54-extremum-rational-root': "בעיות קיצון עם פונקציה רציונלית ועם שורש",
     '571-55-extremum-trig': "בעיות קיצון עם פונקציות טריגונומטריות",
+    '571-56-antiderivative': "פונקציה קדומה ואינטגרל לא מסוים",
+    '571-57-accumulation-function': "פונקציית ההצטברות",
+    '571-58-fundamental-theorem': "המשפט היסודי והאינטגרל המסוים",
+    '571-59-area-under-graph': "שטח בין גרף הפונקציה לציר x",
+    '571-60-area-between-graphs': "שטח בין שני גרפים ושטחים מורכבים",
+    '571-61-integral-composite': "אינטגרל של פונקציה מורכבת",
+    '571-62-trig-integrals': "אינטגרלים של פונקציות טריגונומטריות",
+    '571-63-integral-applications': "אינטגרל וגרפים: סימן, השוואה, ערך ממוצע ותנועה",
+    '571-64-induction-principle': "עקרון האינדוקציה ומבנה ההוכחה",
+    '571-65-induction-sums': "הוכחת נוסחאות של סכומים",
+    '571-66-induction-sequences': "אינדוקציה וסדרות: כלל נסיגה מול נוסחה לפי מקום",
+    '571-67-induction-flawed-proofs': "הוכחה תקינה או שגויה",
   },
   card: {
     title: H("מסלול הכנה לשאלון 035571"),

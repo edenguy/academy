@@ -108,11 +108,11 @@ export const LESSONS: OutlineLesson[] = [
   { id: "571-60-area-between-graphs", number: 60, topic: "integrals", title: "שטח בין שני גרפים ושטחים מורכבים", optional: false, requires: ["571-59-area-under-graph"] },
   { id: "571-61-integral-composite", number: 61, topic: "integrals", title: "אינטגרל של פונקציה מורכבת", optional: false, requires: ["571-58-fundamental-theorem", "571-42-product-chain-rules", "571-45-rational-investigation"] },
   { id: "571-62-trig-integrals", number: 62, topic: "integrals", title: "אינטגרלים של פונקציות טריגונומטריות", optional: false, requires: ["571-61-integral-composite", "571-51-trig-derivatives", "571-33-trig-identities"] },
-  { id: "571-63-integral-applications", number: 63, topic: "integrals", title: "אינטגרל וגרפים: סימן, השוואה, ערך ממוצע ותנועה", optional: false, requires: ["571-58-fundamental-theorem", "571-43-second-derivative"] },
+  { id: "571-63-integral-applications", number: 63, topic: "integrals", title: "אינטגרל וגרפים: סימן, השוואה, ערך ממוצע ותנועה", optional: false, requires: ["571-58-fundamental-theorem", "571-43-second-derivative", "571-59-area-under-graph", "571-61-integral-composite"] },
   { id: "571-64-induction-principle", number: 64, topic: "induction", title: "עקרון האינדוקציה ומבנה ההוכחה", optional: false, requires: ["571-01-sequences-intro"] },
   { id: "571-65-induction-sums", number: 65, topic: "induction", title: "הוכחת נוסחאות של סכומים", optional: false, requires: ["571-64-induction-principle", "571-04-geometric-sum"] },
-  { id: "571-66-induction-sequences", number: 66, topic: "induction", title: "אינדוקציה וסדרות: כלל נסיגה מול נוסחה לפי מקום", optional: false, requires: ["571-64-induction-principle", "571-02-geometric-definition"] },
-  { id: "571-67-induction-flawed-proofs", number: 67, topic: "induction", title: "הוכחה תקינה או שגויה", optional: false, requires: ["571-65-induction-sums"] },];
+  { id: "571-66-induction-sequences", number: 66, topic: "induction", title: "אינדוקציה וסדרות: כלל נסיגה מול נוסחה לפי מקום", optional: false, requires: ["571-64-induction-principle", "571-02-geometric-definition", "571-04-geometric-sum"] },
+  { id: "571-67-induction-flawed-proofs", number: 67, topic: "induction", title: "הוכחה תקינה או שגויה", optional: false, requires: ["571-65-induction-sums", "571-66-induction-sequences"] },];
 
 export const COURSE: CourseOutline = {
   id: '035571',

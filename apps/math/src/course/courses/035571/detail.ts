@@ -82,6 +82,18 @@ const publishedLoaders: Record<string, Loader> = {
   '571-53-extremum-polynomial': () => import('../../../../curriculum/035571/lessons/571-53-extremum-polynomial.md?plan').then((m) => m.default),
   '571-54-extremum-rational-root': () => import('../../../../curriculum/035571/lessons/571-54-extremum-rational-root.md?plan').then((m) => m.default),
   '571-55-extremum-trig': () => import('../../../../curriculum/035571/lessons/571-55-extremum-trig.md?plan').then((m) => m.default),
+  '571-56-antiderivative': () => import('../../../../curriculum/035571/lessons/571-56-antiderivative.md?plan').then((m) => m.default),
+  '571-57-accumulation-function': () => import('../../../../curriculum/035571/lessons/571-57-accumulation-function.md?plan').then((m) => m.default),
+  '571-58-fundamental-theorem': () => import('../../../../curriculum/035571/lessons/571-58-fundamental-theorem.md?plan').then((m) => m.default),
+  '571-59-area-under-graph': () => import('../../../../curriculum/035571/lessons/571-59-area-under-graph.md?plan').then((m) => m.default),
+  '571-60-area-between-graphs': () => import('../../../../curriculum/035571/lessons/571-60-area-between-graphs.md?plan').then((m) => m.default),
+  '571-61-integral-composite': () => import('../../../../curriculum/035571/lessons/571-61-integral-composite.md?plan').then((m) => m.default),
+  '571-62-trig-integrals': () => import('../../../../curriculum/035571/lessons/571-62-trig-integrals.md?plan').then((m) => m.default),
+  '571-63-integral-applications': () => import('../../../../curriculum/035571/lessons/571-63-integral-applications.md?plan').then((m) => m.default),
+  '571-64-induction-principle': () => import('../../../../curriculum/035571/lessons/571-64-induction-principle.md?plan').then((m) => m.default),
+  '571-65-induction-sums': () => import('../../../../curriculum/035571/lessons/571-65-induction-sums.md?plan').then((m) => m.default),
+  '571-66-induction-sequences': () => import('../../../../curriculum/035571/lessons/571-66-induction-sequences.md?plan').then((m) => m.default),
+  '571-67-induction-flawed-proofs': () => import('../../../../curriculum/035571/lessons/571-67-induction-flawed-proofs.md?plan').then((m) => m.default),
 };
 
 // The dev server opens every plan, for reading before publishing. `import.meta.env.DEV` is a

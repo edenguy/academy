@@ -1486,3 +1486,7 @@ differs from the text above:
 #### Step 7f (publish 571-46 to 571-55), as built
 
 - Same pattern for the last ten function-investigation lessons (topic count unchanged); the review added `requires` 37 -> 50, 45 -> 51, 43 -> 53 and 31 -> 55; hub `total` 54 -> 64, tile `64 שיעורים · 8 נושאים`.
+
+#### Step 7g (publish 571-56 to 571-67), as built
+
+- Same pattern for the last twelve lessons, integrals (56-63) and induction (64-67), which complete the course and add two topics; the reviews added `requires` 04 -> 66, 66 -> 67, 59 -> 63 and 61 -> 63; hub `total` 64 -> 76, tile `76 שיעורים · 10 נושאים`.
