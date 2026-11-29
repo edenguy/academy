@@ -104,7 +104,7 @@ function ProgressSection() {
                 <div className="font-display font-bold text-ink text-[19px] leading-snug">
                   <bdi lang="he" dir="rtl">{next.course.publishedTitles[next.lesson.id]}</bdi>
                 </div>
-                <div className="text-sm text-ink-2 mt-0.5">{pickLocalized(next.course.card.title, locale)}</div>
+                <div dir="auto" className="text-sm text-ink-2 mt-0.5">{pickLocalized(next.course.card.title, locale)}</div>
               </>
             ) : (
               <>

@@ -19,7 +19,8 @@ export function CoursePosition({
 }) {
   const { t } = useTranslation();
   const { locale } = useLocale();
-  const topic = pickLocalized(topicTitle, locale);
+  // First-strong isolate: a Hebrew-only course's topic title stays RTL inside an English sentence.
+  const topic = `\u2068${pickLocalized(topicTitle, locale)}\u2069`;
   return (
     <nav aria-label={t('clesson.positionAria')} className="space-y-2">
       <p className="text-[14px] font-semibold text-ink">{t('clesson.position', { n: pos.n, total: pos.total, topic })}</p>

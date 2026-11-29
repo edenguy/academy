@@ -124,12 +124,12 @@ function CoursePage({ course: COURSE, detail }: { course: CourseCore; detail: Co
 
       <header className="plate read cl-header">
         <div className="cl-chips">
-          <span className="cl-chip cl-tag-curriculum">{pickLocalized(COURSE.card.eyebrow, locale)}</span>
+          <span dir="auto" className="cl-chip cl-tag-curriculum">{pickLocalized(COURSE.card.eyebrow, locale)}</span>
           <span className="cl-chip">{t('course.hebrewOnlyChip')}</span>
         </div>
-        <h1>{pickLocalized(COURSE.card.title, locale)}</h1>
+        <h1 dir="auto">{pickLocalized(COURSE.card.title, locale)}</h1>
         <p className="cl-disclaimer m-0">{t('course.disclaimer')}</p>
-        <p className="text-[15px] text-ink-2 m-0 max-w-[68ch]">{fill(pickLocalized(detail.strings.lede, locale), { total: LESSONS.length })}</p>
+        <p dir="auto" className="text-[15px] text-ink-2 m-0 max-w-[68ch]">{fill(pickLocalized(detail.strings.lede, locale), { total: LESSONS.length })}</p>
       </header>
 
       <HebrewOnlyNote />
@@ -153,7 +153,7 @@ function CoursePage({ course: COURSE, detail }: { course: CourseCore; detail: Co
       {detail.strings.whereToStartBody && publishedTopics >= 2 && !started && (
         <section className="plate read">
           <h2 className="text-[17px] font-bold text-ink m-0">{t('course.whereToStart')}</h2>
-          <p className="text-[15px] text-ink-2 mt-1 mb-0 max-w-[68ch]">{pickLocalized(detail.strings.whereToStartBody, locale)}</p>
+          <p dir="auto" className="text-[15px] text-ink-2 mt-1 mb-0 max-w-[68ch]">{pickLocalized(detail.strings.whereToStartBody, locale)}</p>
         </section>
       )}
 
@@ -197,7 +197,7 @@ function CoursePage({ course: COURSE, detail }: { course: CourseCore; detail: Co
           <section key={id} className="plate read cl-topic" aria-labelledby={`cl-topic-${id}`}>
             {wide ? (
               <div className="cl-topic-head">
-                <h2 id={`cl-topic-${id}`}>{topicTitle}</h2>
+                <h2 id={`cl-topic-${id}`} dir="auto">{topicTitle}</h2>
                 {meta}
               </div>
             ) : (
@@ -209,7 +209,7 @@ function CoursePage({ course: COURSE, detail }: { course: CourseCore; detail: Co
                   aria-controls={`cl-body-${id}`}
                   onClick={() => toggle(id)}
                 >
-                  <span className="cl-topic-name">{topicTitle}</span>
+                  <span className="cl-topic-name" dir="auto">{topicTitle}</span>
                   {meta}
                   <Icon name="arrow" size={18} className="cl-topic-chev shrink-0" />
                 </button>

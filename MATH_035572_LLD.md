@@ -1430,3 +1430,24 @@ differs from the text above:
    raw key. Seeded in the baseline (lesson 01 finished, two marks in lesson 02, layout order), the
    branch shows "1 of 49", `b572-first`, all marks, the layout order and the same `lastVisited`;
    the three redirects and the single home card behave as 19.10 says.
+
+#### Step 6 (register 035571 with `published: []`), as built
+
+- **035571 has no English: its en fields carry the Hebrew text, Guy's decision 29.11.2026.** Card,
+  lede, topic titles, where-to-start text and the nine `b571-*` achievements are Hebrew in both
+  locale files and in `core.ts` / `detail.ts` (helper `H(he)` returns `{ he, en: he }`). No shared
+  chrome string and nothing of 035572 changed. The shared achievement toast in `packages/bench` is
+  untouched, so a `b571-*` toast shows Hebrew inside the English UI.
+- RTL in EN mode: `dir="auto"` on the 035571-capable strings in `CourseCard`, `CourseHomePage`
+  and the home continue card; `CoursePosition` wraps the topic in U+2068 / U+2069. Checked on the
+  dev server at 390 and 1440 px: Hebrew titles are RTL in EN mode, no overflow, no console error.
+- `courseMap.ts`: `checkOutlineAgainstMap` takes an optional `plansPending`; when true, the
+  "plan file for every lesson id" test only asserts that no plan file lies outside the outline
+  (035571 has no plan files yet). Remove the flag when the plans land.
+- `core.ts` builds its 67 lessons with a `T(topic, first, slugs)` helper to save bytes; outline.test
+  checks the result against the outline and the map.
+- Main bundle `index-*.js`: 831,215 -> 836,252 bytes (+5,037, within 5 KB = 5,120). The three
+  035572 lesson chunks are byte-identical to the baseline.
+- Production: `#/course/035571` and `#/lesson/571-01-anything` land on `#/`; the home page shows
+  one card; 035572 unchanged. Dev: the course page also redirects (nothing published); a 035571
+  lesson route shows the "could not load" state with retry because no plan exists, no crash.

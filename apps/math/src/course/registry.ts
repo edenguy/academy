@@ -3,8 +3,9 @@
 
 import type { CourseCode, CourseCore, CourseDetail } from './types';
 import { CORE_035572 } from './courses/035572/core';
+import { CORE_035571 } from './courses/035571/core';
 
-export const COURSES: readonly CourseCore[] = [CORE_035572];
+export const COURSES: readonly CourseCore[] = [CORE_035572, CORE_035571];
 
 export function courseByCode(code: string | undefined): CourseCore | undefined {
   return code ? COURSES.find((c) => c.code === code) : undefined;
@@ -33,6 +34,9 @@ export function loadCourseDetail(code: CourseCode): Promise<CourseDetail> {
     switch (code) {
       case '035572':
         p = import('./courses/035572/detail').then((m) => m.default);
+        break;
+      case '035571':
+        p = import('./courses/035571/detail').then((m) => m.default);
         break;
       default:
         p = Promise.reject(new Error(`no course ${code}`));

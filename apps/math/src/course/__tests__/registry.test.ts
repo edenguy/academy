@@ -7,9 +7,10 @@ import { fill, pickLocalized } from '../strings';
 
 describe('registry', () => {
   it('knows the shipped courses by exact code', () => {
-    expect(COURSES.map((c) => c.code)).toEqual(['035572']);
+    expect(COURSES.map((c) => c.code)).toEqual(['035572', '035571']);
     expect(courseByCode('035572')?.tag).toBe('b572');
-    expect(courseByCode('035571')).toBeUndefined();
+    expect(courseByCode('035571')?.tag).toBe('b571');
+    expect(courseByCode('035570')).toBeUndefined();
     expect(courseByCode(undefined)).toBeUndefined();
   });
   it('keeps lesson ids unique across courses', () => {
@@ -18,12 +19,14 @@ describe('registry', () => {
   });
   it('finds the owner of a lesson by exact id, never by prefix', () => {
     expect(courseOfLesson('04-vector-ratios-proofs')?.code).toBe('035572');
+    expect(courseOfLesson('571-01-sequences-intro')?.code).toBe('035571');
     expect(courseOfLesson('571-01-anything')).toBeUndefined();
     expect(courseOfLesson('riemann-sums')).toBeUndefined();
     expect(courseOfLesson(undefined)).toBeUndefined();
   });
-  it('shows only courses with a published lesson', () => {
+  it('shows only courses with a published lesson (035571 is registered but invisible)', () => {
     expect(visibleCourses().map((c) => c.code)).toEqual(['035572']);
+    expect(courseByCode('035571')!.published).toEqual([]);
   });
   it('loads a course detail, cached, and rejects an unknown code', async () => {
     const a = await loadCourseDetail('035572');
@@ -58,6 +61,7 @@ describe('lesson id pattern', () => {
 describe('the main bundle does not import a course detail (spec 19.9 item 1)', () => {
   const files = [
     'course/courses/035572/core.ts',
+    'course/courses/035571/core.ts',
     'course/registry.ts',
     'progress/store.ts',
     'features/home/HomePage.tsx',

@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
 import he from './locales/he.json';
 import { CORE_035572 } from '@/course/courses/035572/core';
+import { CORE_035571 } from '@/course/courses/035571/core';
 import type { Locale } from '@bench/content/localize';
 import {
   applyLocaleToDocument as applyLocale,
@@ -32,7 +33,11 @@ void i18n.use(initReactI18next).init({
   fallbackLng: 'en',
   // `required` feeds the track-complete achievement text, which the shared toast renders without
   // parameters; the number comes from the outline, never retyped.
-  interpolation: { escapeValue: false, defaultVariables: { required: CORE_035572.lessons.filter((l) => !l.optional).length } },
+  interpolation: { escapeValue: false, defaultVariables: {
+      required: CORE_035572.lessons.filter((l) => !l.optional).length,
+      required571: CORE_035571.lessons.filter((l) => !l.optional).length,
+    },
+  },
   returnEmptyString: false,
 });
 

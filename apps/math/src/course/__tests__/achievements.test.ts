@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CORE_035572 as COURSE } from '../courses/035572/core';
+import { CORE_035571 } from '../courses/035571/core';
+import { COURSES } from '../registry';
 import { evaluateTrackAchievements, trackAchievementIds } from '../achievements';
 
 const LESSONS = COURSE.lessons;
@@ -32,7 +34,31 @@ describe('trackAchievementIds', () => {
       'ten-correct',
       'all-complete',
     ]);
-    expect(ACHIEVEMENT_IDS.slice(6)).toEqual(trackAchievementIds(COURSE));
+    expect(ACHIEVEMENT_IDS.slice(6)).toEqual(COURSES.flatMap(trackAchievementIds));
+    expect(ACHIEVEMENT_IDS.slice(13)).toEqual(trackAchievementIds(CORE_035571));
+  });
+});
+
+describe('035571 achievement ids', () => {
+  it('lists the nine b571 ids (no enrichment: no optional lesson)', () => {
+    expect(trackAchievementIds(CORE_035571)).toEqual([
+      'b571-first',
+      'b571-sequences',
+      'b571-probability',
+      'b571-geometry',
+      'b571-trig',
+      'b571-functions',
+      'b571-integrals',
+      'b571-induction',
+      'b571-all',
+    ]);
+  });
+  it('earns the topic badge only with every lesson of the topic, and b571-all with all 67', () => {
+    const ids = (t: string) => CORE_035571.lessons.filter((l) => l.topic === t).map((l) => l.id);
+    const run = (list: string[]) => evaluateTrackAchievements({ lessonsCompleted: done(list) }, CORE_035571);
+    expect(run(ids('induction'))).toEqual(['b571-first', 'b571-induction']);
+    expect(run(ids('induction').slice(1))).toEqual(['b571-first']);
+    expect(run(CORE_035571.lessons.map((l) => l.id))).toContain('b571-all');
   });
 });
 

@@ -38,8 +38,8 @@ export function CourseCard({ course: COURSE }: { course: CourseCore }) {
         <span className={chip} dir="auto">{t('course.hebrewOnlyChip')}</span>
       </div>
       <div>
-        <h3 className="font-display font-bold text-ink text-[21px] md:text-[24px] leading-snug">{pickLocalized(COURSE.card.title, locale)}</h3>
-        <p className="text-sm md:text-[15px] text-ink-2 mt-1.5 max-w-[62ch]">{pickLocalized(COURSE.card.body, locale)}</p>
+        <h3 dir="auto" className="font-display font-bold text-ink text-[21px] md:text-[24px] leading-snug">{pickLocalized(COURSE.card.title, locale)}</h3>
+        <p dir="auto" className="text-sm md:text-[15px] text-ink-2 mt-1.5 max-w-[62ch]">{pickLocalized(COURSE.card.body, locale)}</p>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <ProgressRing value={fraction} size={56} stroke={6} className="shrink-0" label={`${Math.round(fraction * 100)}%`}>
