@@ -1044,3 +1044,54 @@ About 2,200 to 2,800 lines of new TypeScript, TSX and CSS, of which roughly a th
 plus about 150 locale lines and under 40 changed lines in the hub. Five PRs (§14.5). The parser
 and its tests are the part most likely to grow, because lessons 04 to 53 will bring forms that
 lessons 01 to 03 do not have; plan a parser pass each time a batch of lessons arrives.
+
+## 18. As built (steps 1 to 5): where the build differs from this spec
+
+Parser and content (steps 1 and 2)
+
+- Plan sentences that cite `checks/` (the verification scripts) are dropped from the page;
+  `checks/` is never shipped, so a learner could not follow them.
+- KaTeX `strict` ignores `unicodeTextInMathMode` and `unknownSymbol` (Hebrew inside `\text{}`,
+  a deliberate style in the plans, has no KaTeX glyph metrics). Every other code is `warn` at
+  runtime and `error` in the content test.
+- Some examples have no solution marker (lesson 38 example 5, lesson 39 examples 1 to 6,
+  lesson 40 example 4). Their whole text stays in `problem` with `solution: []`;
+  `ParseStats.examplesWithoutMarker` lists them. None is published yet.
+- A figure is detected by the word "בסרטוט" in the plan text.
+- `src/course035572/blocksUtil.ts` is an extra file of pure helpers, with its own test.
+- A bare Bagrut URL is shown with the label "לשאלון באתר משרד החינוך".
+- Budget missed: the main JS grew about 18.8 KB at step 2 (locale keys in both languages and the
+  lesson loader map) and about 7.3 KB more at step 4, against the 15 KB of §16 item 6. Loading the
+  course keys with the lazy page (`addResourceBundle`) would fix it; not done.
+
+Practice, self-check, progress (step 3)
+
+- New locale key `clesson.levelsLabel` ("רמות התרגול" / "Practice levels"), the tablist's label.
+- `src/i18n/index.ts` sets `interpolation.defaultVariables.required` from the outline, because the
+  shared toast and home call `t()` without parameters and `b572-all` uses `{{required}}`.
+- The self-check lives in the shared Bench store through its generic `extension` point.
+- A source-text test guards that the lesson page calls `visitLesson` only after `hydrated`.
+- The level tabs' arrow keys follow the visual order; the course content is RTL in both UI
+  languages, so the tablist is RTL in English too.
+- Hebrew plural forms need `_two` (the count 2 fell back to English without it); `en.json`
+  carries `_two` as well for key parity.
+
+Course page and home card (step 4)
+
+- The "מסלולים" section sits before "הסילבוס" on the home page.
+- The "where to start" block is hidden while fewer than two topics have a published lesson.
+- Enrichment rows sit under a caption at the end of each topic, not in a disclosure.
+- The course page redirects to `/` while nothing is published, also on the dev server.
+- `course.css` is imported by `CourseHomePage` as well as the lesson chunk.
+- The CTA is a `Link` with `buttonClass`, because the shared `LinkButton` drops `data-fab-avoid`.
+
+Publishing (step 5)
+
+- Below 900 px (the breakpoint `course.css` already used) each topic group is a disclosure, and
+  one is open on arrival: the group of the learner's next lesson, else the first in the chosen
+  order. From 900 px all groups are open and the rows inside each group sit in two columns; the
+  four groups stay stacked.
+- The hub's Math tile and its "Your courses" row open the Math home, not the lesson, as for every
+  subject (HUB_LLD §13).
+- Not yet run: the real-phone check (§16 item 39), a keyboard-only pass (item 37) and the
+  network-log checks (items 6 and 7) beyond the bundle sizes above.
