@@ -1,7 +1,7 @@
 // @ts-expect-error node types are not part of this app's tsconfig; vitest runs in node
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COURSE } from '@/course035572/outline';
+import { CORE_035572 as COURSE } from '@/course/courses/035572/core';
 import { markSelfCheck, useProgress } from '../store';
 
 const opts = () => useProgress.persist.getOptions();
@@ -60,7 +60,7 @@ describe('Math progress store: selfCheck extension', () => {
 });
 
 describe('CourseLessonPage records its visit only after hydration', () => {
-  const src = readFileSync(new URL('../../course035572/CourseLessonPage.tsx', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../../course/CourseLessonPage.tsx', import.meta.url), 'utf8');
   it('calls visitLesson only inside an effect guarded by `hydrated`', () => {
     const calls = [...src.matchAll(/visitLesson\(/g)];
     expect(calls).toHaveLength(1);

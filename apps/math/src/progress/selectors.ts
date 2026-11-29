@@ -11,8 +11,9 @@ import {
   type Fraction,
   type NextLesson as BenchNextLesson,
 } from '@bench/progress/compute';
-import { COURSE, type OutlineLesson } from '@/course035572/outline';
-import { computeTrackNext } from '@/course035572/progress';
+import { courseOfLesson } from '@/course/registry';
+import type { CoreLesson, CourseCore } from '@/course/types';
+import { computeTrackNext } from '@/course/progress';
 import { useProgress } from './store';
 
 export type { Accuracy, Fraction };
@@ -60,7 +61,7 @@ export function useNextLesson(): NextLesson | null {
 }
 
 export type ContinueTarget =
-  | { kind: 'course'; lesson: OutlineLesson; resumed: true }
+  | { kind: 'course'; lesson: CoreLesson; course: CourseCore; resumed: true }
   | { kind: 'core'; lesson: Lesson; resumed: boolean };
 
 /**
@@ -72,12 +73,12 @@ export type ContinueTarget =
 export function computeContinue(
   lessonsCompleted: Record<string, number>,
   lastVisited: string | null,
-  published: readonly string[] = COURSE.published,
   lessons: Lesson[] = LESSONS,
 ): ContinueTarget | null {
   if (lastVisited && !lessons.some((l) => l.id === lastVisited)) {
-    const course = computeTrackNext(COURSE, published, lessonsCompleted, lastVisited, 'curriculum');
-    if (course?.resumed) return { kind: 'course', lesson: course.lesson, resumed: true };
+    const course = courseOfLesson(lastVisited);
+    const track = course && computeTrackNext(course, lessonsCompleted, lastVisited, 'curriculum');
+    if (course && track?.resumed) return { kind: 'course', lesson: track.lesson, course, resumed: true };
   }
   const core = computeNextLesson(lessonsCompleted, lastVisited, lessons);
   return core ? { kind: 'core', ...core } : null;

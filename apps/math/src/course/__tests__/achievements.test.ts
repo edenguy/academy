@@ -1,12 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import { COURSE, LESSONS } from '../outline';
-import { evaluateTrackAchievements, TRACK_ACHIEVEMENT_IDS } from '../achievements';
+import { CORE_035572 as COURSE } from '../courses/035572/core';
+import { evaluateTrackAchievements, trackAchievementIds } from '../achievements';
+
+const LESSONS = COURSE.lessons;
+const TRACK_ACHIEVEMENT_IDS = trackAchievementIds(COURSE);
 import { ACHIEVEMENT_IDS } from '@/progress/achievements';
 
-const done = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, 1]));
-const ev = (ids: string[]) => evaluateTrackAchievements({ lessonsCompleted: done(ids) }, COURSE);
+const done = (ids: readonly string[]) => Object.fromEntries(ids.map((id) => [id, 1]));
+const ev = (ids: readonly string[]) => evaluateTrackAchievements({ lessonsCompleted: done(ids) }, COURSE);
 const ofTopic = (topic: string, optional: boolean) => LESSONS.filter((l) => l.topic === topic && l.optional === optional).map((l) => l.id);
 const required = LESSONS.filter((l) => !l.optional).map((l) => l.id);
+
+describe('trackAchievementIds', () => {
+  it('lists the seven b572 ids in the order stored learners know', () => {
+    expect(trackAchievementIds(COURSE)).toEqual([
+      'b572-first',
+      'b572-vectors',
+      'b572-analytic',
+      'b572-calculus',
+      'b572-complex',
+      'b572-enrichment',
+      'b572-all',
+    ]);
+  });
+  it('puts the six core ids first in ACHIEVEMENT_IDS, then each course in registry order', () => {
+    expect(ACHIEVEMENT_IDS.slice(0, 6)).toEqual([
+      'first-lesson',
+      'both-topics-started',
+      'integrals-complete',
+      'derivatives-complete',
+      'ten-correct',
+      'all-complete',
+    ]);
+    expect(ACHIEVEMENT_IDS.slice(6)).toEqual(trackAchievementIds(COURSE));
+  });
+});
 
 describe('evaluateTrackAchievements', () => {
   it('earns nothing with no progress', () => {

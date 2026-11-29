@@ -1,3 +1,4 @@
+import './i18n';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -17,34 +18,36 @@ import { SectionNav, useActiveSection } from './SectionNav';
 import { TagChip, TagLegend } from './TagChip';
 import { TexActive } from './Tex';
 import { minutesCount, sectionDomId, withoutNotesHeading, type SectionId } from './blocksUtil';
-import { isCourseLessonId, loadCourseLesson } from './index';
-import { lessonById, lessonsOfTopic, type OutlineLesson } from './outline';
+import { pickLocalized } from './strings';
+import { useCourseDetail } from './useCourseDetail';
 import { computeTopicPosition, courseLessonRoute, courseNeighbors, readCourseOrder } from './progress';
 import type { CourseLesson, Example } from './schema';
+import type { CoreLesson, CourseCore, CourseDetail } from './types';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const isOpen = (id: string) => courseLessonRoute(id, { dev: import.meta.env.DEV }) === 'course';
 
 type Load = { status: 'loading' } | { status: 'error' } | { status: 'ready'; lesson: CourseLesson };
 
-function useCourseLesson(id: string): { state: Load; retry: () => void } {
+function useCourseLesson(detail: CourseDetail, id: string): { state: Load; retry: () => void } {
   const [state, setState] = useState<Load>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     setState({ status: 'loading' });
-    if (!isCourseLessonId(id)) {
+    const load = detail.loaders[id];
+    if (!load) {
       setState({ status: 'error' });
       return;
     }
-    loadCourseLesson(id).then(
+    load().then(
       (lesson) => live && setState({ status: 'ready', lesson }),
       () => live && setState({ status: 'error' }),
     );
     return () => {
       live = false;
     };
-  }, [id, attempt]);
+  }, [detail, id, attempt]);
   return { state, retry: useCallback(() => setAttempt((n) => n + 1), []) };
 }
 
@@ -155,19 +158,33 @@ function LessonSections({ lesson }: { lesson: CourseLesson }) {
   );
 }
 
-function LessonHeader({ outline, lesson }: { outline: OutlineLesson; lesson: CourseLesson | null }) {
+function LessonHeader({
+  course,
+  detail,
+  outline,
+  lesson,
+}: {
+  course: CourseCore;
+  detail: CourseDetail;
+  outline: CoreLesson;
+  lesson: CourseLesson | null;
+}) {
   const { t } = useTranslation();
+  const { locale } = useLocale();
+  const title = detail.titles[outline.id] ?? '';
   const minutes = lesson ? minutesCount(lesson.meta.minutes) : null;
-  const prereqs = outline.requires.map((id) => lessonById(id)).filter((l): l is OutlineLesson => !!l);
+  const prereqs = (detail.requires[outline.id] ?? [])
+    .map((id) => course.lessons.find((l) => l.id === id))
+    .filter((l): l is CoreLesson => !!l);
   return (
     <header className="plate read cl-header">
       <div className="cl-chips">
         <span className="cl-chip num" dir="auto">{t('clesson.lessonChip', { n: pad2(outline.number) })}</span>
-        <span className="cl-chip" dir="auto">{t(`course.topic.${outline.topic}`)}</span>
+        <span className="cl-chip" dir="auto">{pickLocalized(detail.topics[outline.topic]!.title, locale)}</span>
         {minutes !== null && <span className="cl-chip" dir="auto">{t('clesson.minutes', { count: minutes })}</span>}
         {outline.optional && <span className="cl-chip cl-tag cl-tag-curriculum" dir="auto">{t('course.optionalChip')}</span>}
       </div>
-      <h1 lang="he" dir="rtl">{lesson ? <Inlines c={lesson.title} /> : outline.title}</h1>
+      <h1 lang="he" dir="rtl">{lesson ? <Inlines c={lesson.title} /> : title}</h1>
       {lesson && (
         <>
           <dl className="cl-facts">
@@ -181,7 +198,7 @@ function LessonHeader({ outline, lesson }: { outline: OutlineLesson; lesson: Cou
                 <ul className="cl-prereqs">
                   {prereqs.map((p) => (
                     <li key={p.id}>
-                      {isOpen(p.id) ? <Link to={`/lesson/${p.id}`} className="cl-link"><span className="num">{pad2(p.number)}</span> {p.title}</Link> : <span><span className="num">{pad2(p.number)}</span> {p.title}</span>}
+                      {isOpen(p.id) ? <Link to={`/lesson/${p.id}`} className="cl-link"><span className="num">{pad2(p.number)}</span> {detail.titles[p.id]}</Link> : <span><span className="num">{pad2(p.number)}</span> {detail.titles[p.id]}</span>}
                     </li>
                   ))}
                 </ul>
@@ -198,13 +215,23 @@ function LessonHeader({ outline, lesson }: { outline: OutlineLesson; lesson: Cou
   );
 }
 
-function LessonNav({ id, order }: { id: string; order: ReturnType<typeof readCourseOrder> }) {
+function LessonNav({
+  id,
+  order,
+  course,
+  detail,
+}: {
+  id: string;
+  order: ReturnType<typeof readCourseOrder>;
+  course: CourseCore;
+  detail: CourseDetail;
+}) {
   const { t } = useTranslation();
-  const { prev, next, skipTo } = courseNeighbors(id, order, isOpen);
-  const item = (l: OutlineLesson, label: string, dir: 'prev' | 'next') => (
+  const { prev, next, skipTo } = courseNeighbors(id, course, order, isOpen);
+  const item = (l: CoreLesson, label: string, dir: 'prev' | 'next') => (
     <Link to={`/lesson/${l.id}`} className={`cl-pn cl-pn-${dir}`}>
       <span className="cl-pn-label">{label}</span>
-      <span className="cl-pn-title" lang="he" dir="rtl"><span className="num">{pad2(l.number)}</span> {l.title}</span>
+      <span className="cl-pn-title" lang="he" dir="rtl"><span className="num">{pad2(l.number)}</span> {detail.titles[l.id]}</span>
       {l.optional && <span className="cl-chip cl-tag cl-tag-curriculum" dir="auto">{t('course.optionalChip')}</span>}
     </Link>
   );
@@ -215,24 +242,30 @@ function LessonNav({ id, order }: { id: string; order: ReturnType<typeof readCou
       {skipTo && (
         <Link to={`/lesson/${skipTo.id}`} className="cl-pn cl-pn-skip">
           <span className="cl-pn-label">{t('clesson.skipTo', { n: pad2(skipTo.number) })}</span>
-          <span className="cl-pn-title" lang="he" dir="rtl">{skipTo.title}</span>
+          <span className="cl-pn-title" lang="he" dir="rtl">{detail.titles[skipTo.id]}</span>
         </Link>
       )}
-      <LinkButton to="/course/035572" variant="ghost" size="md" className="cl-pn-all plate-chip">{t('clesson.back')}</LinkButton>
+      <LinkButton to={`/course/${course.code}`} variant="ghost" size="md" className="cl-pn-all plate-chip">{t('clesson.back')}</LinkButton>
     </nav>
   );
 }
 
-export default function CourseLessonPage({ id }: { id: string }) {
+/** `#/lesson/:id` of a course: loads the course's detail chunk, then shows the lesson. */
+export default function CourseLessonPage({ id, course }: { id: string; course: CourseCore }) {
+  const detail = useCourseDetail(course.code);
+  return detail ? <LessonView id={id} course={course} detail={detail} /> : null;
+}
+
+function LessonView({ id, course: COURSE, detail }: { id: string; course: CourseCore; detail: CourseDetail }) {
   const { t } = useTranslation();
   const { dir } = useLocale();
-  const outline = lessonById(id);
-  const { state, retry } = useCourseLesson(id);
+  const outline = COURSE.lessons.find((l) => l.id === id);
+  const { state, retry } = useCourseLesson(detail, id);
   const hydrated = useProgress((s) => s.hydrated);
   const visitLesson = useProgress((s) => s.visitLesson);
   const completed = useProgress((s) => s.lessonsCompleted);
   const active = useActiveSection(state.status === 'ready');
-  const order = readCourseOrder();
+  const order = readCourseOrder(COURSE);
 
   // Record the visit only after hydration. A visit before that is overwritten when the saved
   // snapshot is merged in, and the hub then treats the course as never started (CLAUDE.md,
@@ -243,32 +276,34 @@ export default function CourseLessonPage({ id }: { id: string }) {
   }, [hydrated, known, id, visitLesson]);
 
   // Warm the next lesson's chunk when the browser is idle (not under Save-Data).
-  const nextId = outline ? courseNeighbors(id, order, isOpen).next?.id : undefined;
+  const nextId = outline ? courseNeighbors(id, COURSE, order, isOpen).next?.id : undefined;
   useEffect(() => {
     if (!nextId || state.status !== 'ready') return;
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (conn?.saveData) return;
     const ric = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500));
     const cancel = window.cancelIdleCallback ?? window.clearTimeout;
-    const h = ric(() => void loadCourseLesson(nextId).catch(() => undefined));
+    const h = ric(() => void detail.loaders[nextId]?.().catch(() => undefined));
     return () => cancel(h);
-  }, [nextId, state.status]);
+  }, [nextId, state.status, detail]);
 
   if (!outline) return null;
-  const titles = Object.fromEntries(lessonsOfTopic(outline.topic).map((l) => [l.id, l.title]));
-  const pos = computeTopicPosition(id, hydrated ? completed : {});
+  const titles = Object.fromEntries(
+    COURSE.lessons.filter((l) => l.topic === outline.topic).map((l) => [l.id, detail.titles[l.id] ?? '']),
+  );
+  const pos = computeTopicPosition(id, hydrated ? completed : {}, COURSE.lessons);
 
   return (
     <div className="space-y-5 cl-page" dir={dir}>
-      <LinkButton to="/course/035572" variant="ghost" size="sm" className="plate-chip">
+      <LinkButton to={`/course/${COURSE.code}`} variant="ghost" size="sm" className="plate-chip">
         <Icon name="arrow" size={16} className="rotate-180 rtl:rotate-0" /> {t('clesson.back')}
       </LinkButton>
       {pos && (
         <div className="plate-chip cl-poschip">
-          <CoursePosition pos={pos} titles={titles} isOpen={isOpen} />
+          <CoursePosition pos={pos} topicTitle={detail.topics[pos.topic]!.title} titles={titles} isOpen={isOpen} />
         </div>
       )}
-      <LessonHeader outline={outline} lesson={state.status === 'ready' ? state.lesson : null} />
+      <LessonHeader course={COURSE} detail={detail} outline={outline} lesson={state.status === 'ready' ? state.lesson : null} />
       <HebrewOnlyNote />
 
       {state.status === 'error' && (
@@ -290,7 +325,7 @@ export default function CourseLessonPage({ id }: { id: string }) {
           <LessonSections lesson={state.lesson} />
         </div>
       )}
-      {state.status === 'ready' && <LessonNav id={id} order={order} />}
+      {state.status === 'ready' && <LessonNav id={id} order={order} course={COURSE} detail={detail} />}
     </div>
   );
 }

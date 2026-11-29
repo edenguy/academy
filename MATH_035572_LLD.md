@@ -1095,3 +1095,338 @@ Publishing (step 5)
   subject (HUB_LLD §13).
 - Not yet run: the real-phone check (§16 item 39), a keyboard-only pass (item 37) and the
   network-log checks (items 6 and 7) beyond the bundle sizes above.
+
+## 19. Several courses (035571 next)
+
+Status: **design only, not built.** Written 29.11.2026 on `guy/math-courses` (main = `a128ddb`).
+Guy wants a second Hebrew-only prep course, probably questionnaire 035571: geometric sequences,
+probability, plane geometry and plane trigonometry (both including the circle), function
+investigation (polynomial, rational, root, rational with root, trigonometric), indefinite and
+definite integrals, mathematical induction. It gets its own page, `#/course/035571`. Its map is
+being written at `apps/math/curriculum/035571/00-course-map.md` in the format of the 035572 map
+(sections א to ה, the same section ג columns). 035572 stays live and paused at lessons 01 to 03.
+
+### 19.1 Decisions
+
+1. **Rename `src/course035572` to `src/course`** in one commit of `git mv` and import-path
+   fixes only. The folder holds the shared parser, schema and pages; what one course owns goes
+   in `src/course/courses/<code>/`.
+2. **A course is two objects.** `CourseCore` is small and in the main bundle (home card, store,
+   lesson route). `CourseDetail` is one lazy chunk per course (titles, dependencies, hours, page
+   strings, lesson loaders), loaded only by the course page and the lesson page.
+3. **Lesson id = plan file name = the map's id column.** 035571: `571-NN-slug` (file
+   `curriculum/035571/lessons/571-NN-slug.md`, first line still `# שיעור NN: ...`). 035572
+   stays `NN-slug`. A map or file without the prefix is fixed; the code is not bent.
+4. **The course of a lesson is an exact lookup** in a map built from the registry, never a
+   guess from the prefix.
+5. **Course-specific strings live in the course definition** as `{ he, en }`: the type forces
+   both languages, the strings load with the course's chunk, and a course with one topic order
+   has no `orderNote`. Shared chrome stays in the locale files. Achievement texts stay in
+   `locales/*.json` (`achievements.<id>`): the shared toast in `packages/bench` reads that key.
+6. **A course with nothing published is registered but invisible**: no home card, its page
+   redirects to `/`, its lessons open only on the dev server, the hub does not mention it.
+   035571 ships in that state until Guy approves its first lesson.
+
+### 19.2 Files
+
+```
+apps/math/src/course/                 (was src/course035572; files not listed move unchanged)
+  types.ts, registry.ts, strings.ts   NEW  types; COURSES and lookups; pickLocalized(), fill()
+  i18n.ts, locales/{he,en}.json       NEW (step 4) `clesson.*` and the page-only `course.*` keys
+  achievements.ts, progress.ts        CHG  computed from, and called with, a CourseCore
+  schema.ts, parse.ts                 CHG  id pattern only (19.5)
+  CourseHomePage.tsx, CourseCard.tsx, CourseLessonPage.tsx, CoursePosition.tsx   CHG  take the course
+  courses/035572/core.ts              NEW  CORE_035572 (main bundle)
+  courses/035572/outline.ts           MOVED from ../outline.ts, content as today
+  courses/035572/detail.ts            NEW  default export CourseDetail (lazy); takes over index.ts's loaders
+  courses/035572/outline.test.ts      MOVED from __tests__/, every literal assertion kept
+  courses/035571/{core,detail,outline.test}.ts   NEW at step 6 (needs the map)
+  index.ts                            REMOVED
+  __tests__/courseMap.ts, registry.test.ts, fixtures/stub-course/   NEW
+  __tests__/hubSync.test.ts           CHG  loops over COURSES
+```
+
+Also changed: `vite-plugins/lessonPlan.ts` and `src/vite-env.d.ts` (import path),
+`src/app/router.tsx`, `src/features/lesson/LessonPage.tsx`, `src/features/home/HomePage.tsx`,
+`src/progress/{store,achievements,selectors,selfCheck}.ts`, `src/i18n/index.ts` and both locale
+files. Not touched until a 035571 lesson is published: `docs/hub/hub.js`, `docs/index.html`,
+`curriculum/035572/**`, `packages/bench/**`.
+
+### 19.3 Types and registry
+
+```ts
+// src/course/types.ts
+export type CourseCode = '035572' | '035571';
+export type Localized = { he: string; en: string };
+export interface CoreLesson { id: string; number: number; topic: string; optional: boolean }
+export interface CourseCore {
+  code: CourseCode;
+  /** 'b572' | 'b571'. Prefix of the achievement ids and of the order key `academy-math:<tag>-order`. */
+  tag: string;
+  /** Topic ids in curriculum order. Scoped to the course: 035571's `integrals` is not Math's YAML topic. */
+  topics: readonly string[];
+  /** `curriculum` always; `layout` only if the map states a second order. One order: no switch on the page. */
+  orders: { curriculum: readonly string[]; layout?: readonly string[] };
+  lessons: readonly CoreLesson[];
+  /** Lessons a learner may open. A person adds an id after review. */
+  published: readonly string[];
+  /** Hebrew titles of the published lessons only: the home continue card shows one. */
+  publishedTitles: Readonly<Record<string, string>>;
+  card: { title: Localized; eyebrow: Localized; body: Localized };
+}
+export interface CourseDetail {
+  topics: Record<string, { title: Localized; hours?: number; first: number; last: number }>;
+  titles: Record<string, string>;                    // every lesson, Hebrew, as in the map
+  requires: Record<string, readonly string[]>;
+  strings: { lede: Localized; whereToStartBody?: Localized; orderNote?: Localized };
+  /** Production: one literal `import('...md?plan')` per published id. Dev server: a glob of all plans. */
+  loaders: Record<string, () => Promise<CourseLesson>>;
+  publishedLoaders: Record<string, () => Promise<CourseLesson>>;
+}
+
+// src/course/registry.ts
+export const COURSES: readonly CourseCore[] = [CORE_035572, CORE_035571];   // append only
+export function courseByCode(code: string | undefined): CourseCore | undefined;
+export function courseOfLesson(id: string | undefined): CourseCore | undefined;
+export function visibleCourses(): CourseCore[];           // published.length > 0, home order (19.13 item 3)
+export function loadCourseDetail(code: CourseCode): Promise<CourseDetail>;   // cached; literal import() per code
+```
+
+`progress.ts` keeps its functions and results but takes the course instead of reading module
+constants: `readCourseOrder(course)`, `writeCourseOrder(course, order)`, `sequenceOf(course,
+order)`, `courseNeighbors(id, course, order, isOpen)`, `computeTrackProgress(course, completed)`,
+`computeTrackNext(course, completed, lastVisited, order)`, `courseLessonRoute(id, { dev })`.
+035572's order key is still `academy-math:b572-order`. `computeContinue`
+(`src/progress/selectors.ts`) asks the course that owns `lastVisited`; its `course` result gains
+`course: CourseCore`, and the home card prints `course.card.title` and `publishedTitles[id]`.
+
+### 19.4 Routes and pages
+
+| URL | Behaviour |
+|---|---|
+| `#/course/:code` | Unknown code, or a course with nothing published: `Navigate` to `/`. Otherwise the lazy `CourseHomePage`, which gets `course` and waits for `loadCourseDetail(code)`. The page chunk and the detail chunk are requested together; nothing renders until both arrive, as with today's `Suspense fallback={null}`. |
+| `#/lesson/:id` | YAML lesson first, as today. Else `courseOfLesson(id)`: published (or dev server) opens the lazy `CourseLessonPage` with `course`; unpublished goes to `/course/<its code>` (which goes on to `/` if that course has nothing published); unknown goes to `/`. |
+
+`CourseLessonPage` loads the detail, then `detail.loaders[id]()`. The back links use
+`/course/${course.code}`. `visitLesson` still waits for `hydrated`; `key={lessonId}` stays.
+`CourseHomePage` hides the order switch when the course has one order, hides the "where to
+start" block when `whereToStartBody` is absent, and prints the hours only when a topic has them.
+Home: `visibleCourses().map((c) => <CourseCard key={c.code} course={c} />)` under "מסלולים"; the
+section is absent when the list is empty.
+
+### 19.5 Ids, parser, self-check
+
+One pattern, exported from `schema.ts` and used by all three places:
+`COURSE_LESSON_ID = /^(?:[0-9]{3}-)?[0-9]{2}-[a-z0-9-]+$/`.
+
+- `schema.ts`: `id` uses it; the number check reads the two digits after the optional prefix.
+- `parse.ts` line 1059: the file name must match `^(?:\d{3}-)?NN-`.
+- `src/progress/selfCheck.ts`: `LESSON_ID_PATTERN` becomes this pattern. **Without this change a
+  035571 self-check mark is saved and then dropped by `sanitiseSelfCheck` on the next load.**
+- The hub's `ID_RE` in `hub.js` already accepts `571-01-slug`.
+
+Tests cover both forms in each place, and that `01-x` and `571-01-x` give numbers 1 and 1.
+
+### 19.6 i18n
+
+- Moved out of `locales/*.json` into `courses/035572/`: `course.title`, `eyebrow`, `cardBody`
+  (to `core.card`), `lede`, `whereToStartBody`, `orderNote` (to `detail.strings`), `course.topic.*`
+  (to `detail.topics[id].title`). The text is copied character for character; `registry.test.ts`
+  holds today's strings as literals and compares.
+- `lede` keeps `{{total}}`, filled by `fill()` from `course.lessons.length`. A count written as a
+  word ("בארבעה נושאים") is checked by a test against `topics.length`.
+- Shared chrome stays keyed: `course.progress`, `optionalDone_*`, `publishedSoFar_*`, `start`,
+  `continue`, `review`, `hebrewOnlyChip`, `disclaimer` and the rest, and all of `clesson.*`.
+- Key parity stays a test for every pair of locale files, including `src/course/locales/`. Every
+  Hebrew plural has `_one`, `_two` and `_other`, and English carries `_two` for parity. A test
+  renders each plural key with counts 1, 2 and 3 in Hebrew and fails on a raw key or English text.
+- `interpolation.defaultVariables` in `src/i18n/index.ts`: `required` stays 035572's number (49,
+  from the outline); add `required571`, computed the same way, for `achievements.b571-all.body`.
+
+### 19.7 Achievements
+
+```ts
+// src/course/achievements.ts
+export function trackAchievementIds(course: CourseCore): string[];
+//  [`${tag}-first`, ...topics.map((t) => `${tag}-${t}`), `${tag}-enrichment` (only if a lesson is optional), `${tag}-all`]
+export function evaluateTrackAchievements(input: { lessonsCompleted: Record<string, number> }, course: CourseCore): string[];
+```
+
+Conditions as §9.3, per course, judged against the outline and not against what is published.
+For 035572 the function must return exactly `b572-first`, `b572-vectors`, `b572-analytic`,
+`b572-calculus`, `b572-complex`, `b572-enrichment`, `b572-all`, in that order; a test holds the
+literal list. `ACHIEVEMENT_IDS` = the six core ids, then each course's ids in registry order.
+`store.ts` evaluates the six plus every course in `COURSES`.
+
+035571, provisional until its map fixes the topics: `b571-first`, `b571-sequences`,
+`b571-probability`, `b571-geometry`, `b571-trig`, `b571-functions`, `b571-integrals`,
+`b571-induction`, `b571-enrichment` (only if the map has an optional lesson), `b571-all`. Each
+needs `title` and `body` in both locale files; a test checks every id of every course has all
+four strings. An id is stored in learners' progress, so topic ids are frozen once a lesson of
+the course is published.
+
+### 19.8 Tests against the map and the hub
+
+- `__tests__/courseMap.ts` holds today's map readers (`mapRows`, `mapOptional`, `mapEdges`,
+  `mapHours`) and `checkOutlineAgainstMap({ core, detail, mapText, planFiles, knownUndrawn })`
+  with the shared assertions of today's `outline.test.ts`, plus: `published` equals the keys of
+  `publishedLoaders` and of `publishedTitles`, and those titles equal `detail.titles`. Three
+  readers loosen: the topic heading is `### נושא (\d+):`, the id column may carry the prefix,
+  and a map with no `class ... optional` line or no hours means none.
+- Each course's `outline.test.ts` imports its own map with `?raw` and its plans with a literal
+  glob (Vite needs literal paths), calls the shared check and adds its literal facts. 035572
+  keeps all of its own: 53 / 49 / 4, hours 50 / 40 / 40 / 20, ranges, optional 15, 28, 44, 53,
+  both orders, published 01 to 03.
+- A stub course (`fixtures/stub-course`: two topics, five lessons `999-NN-slug`, one optional,
+  one published, with its own small map) drives the generic tests before the 035571 map exists.
+  `registry.test.ts` asserts `COURSES` has exactly the shipped codes, that ids are unique, and
+  that no file outside `__tests__` imports from `fixtures/`.
+- `hubSync.test.ts`: `order` = the six YAML ids, then each course's published ids in registry
+  order; `counted` = the same without optional lessons; `total` = `counted.length`; `TITLES`
+  has one entry per published id (`he` = the outline title, `en` = `Questionnaire <code> ·
+  lesson <number>`) and no other course id; the Math tile says `<total> שיעורים · <2 + T>
+  נושאים`, T = the course topics, over all courses, with a published lesson. With 035571
+  unpublished every expected value equals today's, so the hub files do not change.
+
+### 19.9 Bundle
+
+Today's main file is `docs/subjects/math/assets/index-DvdFXQbQ.js`, 842,160 bytes; §18 records
+the 15 KB budget as already missed. Rules for this work, with real numbers recorded in each PR:
+
+1. `courses/<code>/detail.ts` is reached only through `loadCourseDetail`. A test reads the source
+   of `core.ts`, `registry.ts`, `store.ts`, `HomePage.tsx`, `CourseCard.tsx` and `i18n/index.ts`
+   and fails on a static import of a `detail` or `outline` module.
+2. Step 4 moves `clesson.*` and the page-only `course.*` keys (about 8 KB over both languages)
+   into `src/course/locales/`, added by `src/course/i18n.ts` with
+   `i18n.addResourceBundle(lng, 'translation', json, true, false)` at module load. Both lazy pages
+   import that module first, so the keys exist before the first render. Keys the home card reads
+   stay in the main locale files. This is the fix §18 names.
+3. Budget: after step 4 the main file is no larger than 842,160 bytes. 035571 unpublished then
+   adds at most 5 KB (its core and its achievement texts). Each published lesson adds its title
+   to main (about 0.1 KB); its loader is in the detail chunk.
+4. Production never contains an unpublished plan: after `npm run build`,
+   `grep -rl "571-" docs/subjects/math/assets` lists only the main file and the 035571 detail
+   chunk (ids and titles), and no lesson chunk.
+
+### 19.10 What must not change for 035572, and how to check
+
+| # | Must stay | Check |
+|---|---|---|
+| 1 | `#/course/035572`; `#/lesson/01-vectors-intro`, `02-linear-combination`, `03-linear-dependence`; an unpublished id goes to the course page; an unknown id goes home | route tests; Playwright |
+| 2 | The 53 ids, numbers, titles, flags and dependencies; `published` = 01 to 03 | `courses/035572/outline.test.ts`, assertions unchanged |
+| 3 | The parsed lessons | the three lesson chunks in `docs/subjects/math/assets/` have the same `sha256sum` before and after; a scratch script compares `parseLessonPlan` output for all 53 plans across the two commits |
+| 4 | IndexedDB key `academy-math:v1` and its shape, `selfCheck` included; localStorage `academy-math:b572-order`, `academy-math:locale`, `academy-math:theme` | store and sanitize tests; Playwright with a seeded record |
+| 5 | The seven `b572-*` ids, their order after the six core ids, their conditions and texts | literal-list test; `achievements.test.ts` unchanged apart from the call signature |
+| 6 | `docs/hub/hub.js` and `docs/index.html` | `git diff main -- docs/hub docs/index.html` is empty until a 035571 lesson is published; `hubSync.test.ts` |
+| 7 | Every visible string of the home card, the course page and the lesson pages, Hebrew and English | literal-string test (19.6); Playwright text comparison |
+
+Playwright check (scratch script, not committed; `reducedMotion: 'reduce'`, paper motion
+still). Build `main` and the branch into two directories and serve them in turn on one port
+(one origin, so a stored record carries over). For the home page, the course page and lessons 01 to 03, at 390 and 1440 px, Hebrew and English, light and dark:
+
+- `main.innerText` is equal between the two builds and the screenshots match; no console
+  error, no overflow, no raw i18n key;
+- seed `academy-math:v1` in the `main` build (finish lesson 01, mark two self-check questions,
+  choose the layout order), then open the branch build on the same origin: 1 of 49,
+  `b572-first` earned, both marks shown, layout order selected, `lastVisited` unchanged;
+- `#/lesson/04-vector-ratios-proofs` lands on `#/course/035572`; `#/course/035571` and
+  `#/lesson/571-01-anything` land on `#/`; the home page shows exactly one course card.
+
+After the merge, repeat the first and third points on the live site in a private window.
+
+### 19.11 Order of work
+
+Each step leaves `npm run check` green and the site's behaviour unchanged. Steps 0 to 5 do not
+need the 035571 map.
+
+0. Baseline, nothing committed: main file size, `sha256sum` of the three lesson chunks, the
+   Playwright text and screenshots of the `main` build.
+1. Rename `src/course035572` to `src/course`; fix the import paths. No other change.
+2. `types.ts`, `registry.ts` with 035572 only, `courses/035572/*`; `progress.ts` and
+   `achievements.ts` take the course; store, selectors and `ACHIEVEMENT_IDS` read the registry.
+3. Route `course/:code`, lesson dispatch, pages and card take the course, home lists
+   `visibleCourses()`, course strings move into the definition (19.6), the id pattern (19.5).
+4. Lazy course chrome strings (19.9 item 2). Record the main file size.
+5. `courseMap.ts`, the generalised outline and hub tests, the stub course and its map.
+6. **Needs the map.** `courses/035571/*` with `published: []`, the `b571-*` texts,
+   `required571`, the registry entry. The site shows nothing new.
+7. **Needs approved lessons.** Publish: `published`, `publishedTitles`, one loader each; hub
+   `SOURCES.math` (`order`, `counted`, `total`), `TITLES`, the Math tile text; rebuild; update
+   `CLAUDE.md` and `apps/math/README.md`. The only step that changes the site.
+8. Optional: move 035572's titles and dependencies out of the main bundle (about 5 KB).
+
+### 19.12 Acceptance checklist
+
+1. `cd apps/math && npm run check` is clean after every step.
+2. Step 1's commit shows only renames and import-path lines.
+3. Every row of the 19.10 table passes, and the Playwright check passes in full.
+4. `git diff main -- docs/hub docs/index.html` is empty through step 6.
+5. The main JS file is at most 842,160 bytes after step 4 and at most 5 KB more after step 6.
+6. No static import of a `detail` or `outline` module from the main bundle (19.9 item 1).
+7. After step 6: no 035571 lesson chunk in the build; `#/course/035571` redirects to `#/`; the
+   home page shows one card; the dev server opens `#/course/035571` and every 035571 lesson.
+8. `courses/035571/outline.test.ts` passes against the real map with its counts as literals;
+   changing one title in the outline makes it fail.
+9. A self-check mark on a `571-` lesson survives a reload (dev server).
+10. `trackAchievementIds` returns the seven `b572-*` ids in today's order; every id of every
+    course has `title` and `body` in both locale files; all locale pairs have equal key sets;
+    the plural test passes for counts 1, 2 and 3.
+11. After step 7: two cards on the home page; `#/course/035571` lists every lesson, the
+    unpublished ones marked "בכתיבה"; the hub tile counts both courses and `hubSync.test.ts`
+    fails when `total` is changed by one; the CLAUDE.md verification checklist passes.
+12. The stub course is in no production chunk (`grep -r "999-" docs/subjects/math/assets` is empty).
+
+### 19.13 Decisions for Guy
+
+1. **The code.** Is it 035571? The route, the `571-` ids and the `b571-*` ids are permanent once
+   a lesson is published. Until then a change costs one rename.
+2. **Topics.** Topic ids become achievement ids, so how the map groups the seven subjects (for
+   example, whether induction sits with sequences) is confirmed before the first publish.
+3. **Card order on the home page.** Default: by code, so 035571 (the earlier questionnaire)
+   stands above 035572. The alternative is the order the courses were added.
+4. **Overlap with the six existing lessons.** Derivatives and integrals already exist as six
+   interactive lessons. This design keeps them separate from the courses and links nothing.
+
+### 19.14 As built (steps 0-5)
+
+Steps 1 to 5 are commits on `guy/math-courses`; each passes `npm run check`. Where the build
+differs from the text above:
+
+1. **`core.ts` repeats the lesson literals.** To keep `core.ts` free of any `outline` import
+   (19.9 item 1), `CORE_035572.lessons` is written out (id, number, topic, optional) and
+   `outline.test.ts` asserts it equals `outline.ts` ("core against outline"). `outline.ts` takes
+   `published` from the core, so there is one list of published ids.
+2. **`useCourseDetail.ts` is new.** `CourseHomePage` and `CourseLessonPage` take `course` as a
+   prop (the router and `LessonPage` pass it) and load the detail chunk with this hook; the router
+   also calls `loadCourseDetail` at once so the page chunk and the detail chunk load in parallel.
+   Until the detail arrives the page renders nothing (the router's `Suspense` fallback is `null`
+   too).
+3. **Locale split (19.9 item 2).** Main keeps the keys the home card reads: `course.progress`,
+   `optionalDone`, `publishedSoFar`, `start`, `continue`, `review`, `hebrewOnlyChip`. Every
+   other `course.*` key and all of `clesson.*` moved to `src/course/locales/`. The achievement
+   texts stay in the main files (the shared toast reads them). Tests: equal key sets, no key in
+   both places, and the card keys stay in main.
+4. **Main file size.** Baseline `index-DvdFXQbQ.js` 842,160 bytes; after step 3 836,806; after
+   step 4 `index-CJv7C1oz.js` 831,215 (budget met, 10,945 bytes under). The three lesson chunks
+   are byte-identical to the baseline (same sha256, same file names).
+5. **Stub course** is `__tests__/fixtures/stub-course/{map.md,stub.ts}` (two topics, five
+   lessons `999-NN-slug`, one optional, one published, one order, no layout order).
+   It is driven by `__tests__/stubCourse.test.ts`. The stub's core code is `'999999'` cast to
+   `CourseCode`. `registry.test.ts` checks no file outside `__tests__` imports from `fixtures/`,
+   and that the stub shares no id with a shipped course. Nothing of it is in the build.
+6. **`checkOutlineAgainstMap`** has the three loosened readers of 19.8 (topic heading
+   `\d+`, optional line absent means none, hours absent means none). Hours and ranges are compared
+   by topic index. The old per-row comparison of `outline.ts` itself with the map is now a
+   comparison of the core and detail, which `outline.ts` feeds; all literal facts of 035572
+   (53 / 49 / 4, hours, ranges, optional 15 / 28 / 44 / 53, both orders, published 01 to 03) stay in
+   its own test.
+7. **`hubSync.test.ts`** loops over `COURSES`; title text uses each core's `publishedTitles`.
+8. **Id number test.** The schema reads the number after an optional `CCC-` prefix; the test for
+   both forms (`01-x`, `571-01-x`) checks the pattern and repeats the one-line slice rather than
+   running a whole lesson through the schema, because no 035571 plan exists yet.
+9. **Playwright (19.10), run on the branch build against the baseline build, one origin.**
+   `innerText` of the home page, `#/course/035572` and lessons 01 to 03 is equal in all 40
+   combinations (390 and 1440 px, he and en, light and dark); no console error, no overflow, no
+   raw key. Seeded in the baseline (lesson 01 finished, two marks in lesson 02, layout order), the
+   branch shows "1 of 49", `b572-first`, all marks, the layout order and the same `lastVisited`;
+   the three redirects and the single home card behave as 19.10 says.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import hubJs from '../../../../../docs/hub/hub.js?raw';
 import hubHtml from '../../../../../docs/index.html?raw';
-import { COURSE, lessonById } from '../outline';
+import { COURSES } from '../registry';
 import { COURSE_LESSONS as SIX } from '@/content';
 
 // The hub (docs/hub/hub.js, docs/index.html) is hand-edited text with no build step. This test
@@ -26,7 +26,9 @@ const idList = (name: string): string[] => {
 };
 
 // Published course ids in curriculum (lesson number) order, required ones separately.
-const published = COURSE.lessons.filter((l) => COURSE.published.includes(l.id));
+const published = COURSES.flatMap((c) =>
+  c.lessons.filter((l) => c.published.includes(l.id)).map((l) => ({ ...l, course: c })),
+);
 const expectedOrder = [...SIX_IDS, ...published.map((l) => l.id)];
 const expectedCounted = [...SIX_IDS, ...published.filter((l) => !l.optional).map((l) => l.id)];
 
@@ -49,18 +51,18 @@ describe('hub stays in step with the published course lessons', () => {
     for (const l of published) {
       const m = new RegExp(`'${l.id}':\\s*\\{\\s*en:\\s*'([^']*)',\\s*he:\\s*'([^']*)'`).exec(hubJs);
       expect(m, `TITLES entry for ${l.id}`).not.toBeNull();
-      expect(m![2]).toBe(lessonById(l.id)!.title);
-      expect(m![1]).toBe(`Questionnaire 035572 · lesson ${l.number}`);
+      expect(m![2]).toBe(l.course.publishedTitles[l.id]);
+      expect(m![1]).toBe(`Questionnaire ${l.course.code} · lesson ${l.number}`);
     }
   });
 
   it('TITLES has no course id that is not published', () => {
-    const ids = [...hubJs.matchAll(/^\s*'(\d{2}-[a-z0-9-]+)':\s*\{\s*en:/gm)].map((x) => x[1]);
+    const ids = [...hubJs.matchAll(/^\s*'((?:\d{3}-)?\d{2}-[a-z0-9-]+)':\s*\{\s*en:/gm)].map((x) => x[1]);
     expect(ids.sort()).toEqual(published.map((l) => l.id).sort());
   });
 
   it('the Math tile states total lessons and the computed topic count', () => {
-    const topics = new Set(published.map((l) => l.topic)).size;
+    const topics = COURSES.reduce((n, c) => n + new Set(published.filter((l) => l.course === c).map((l) => l.topic)).size, 0);
     // Math's two existing topics (derivatives, integrals) plus the course topics with a published lesson.
     const all = 2 + topics;
     const he = `${expectedCounted.length} שיעורים · ${all} נושאים`;

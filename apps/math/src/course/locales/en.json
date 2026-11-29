@@ -1,0 +1,85 @@
+{
+  "course": {
+    "whereToStart": "Where to start?",
+    "hereStopped": "You stopped here",
+    "orderLabel": "Topic order",
+    "orderCurriculum": "Curriculum order",
+    "orderLayout": "Teaching-layout order",
+    "topicHours": "about {{hours}} hours",
+    "topicProgress": "{{done}} of {{total}}",
+    "inWritingChip": "Being written",
+    "rowDone": "Done",
+    "disclaimer": "An independent study tool. Not an official Ministry of Education document, and not a substitute for classroom teaching.",
+    "optionalChip": "Enrichment",
+    "optionalCaption": "Enrichment, not part of the required material",
+    "enNote": "This course is written in Hebrew only. The lesson titles and the lessons are shown in Hebrew.",
+    "enNoteCta": "Switch the site to Hebrew",
+    "back": "Math Academy"
+  },
+  "clesson": {
+    "back": "All lessons in the track",
+    "position": "Lesson {{n}} of {{total}} in {{topic}}",
+    "positionAria": "Lesson position in the topic",
+    "lessonChip": "Lesson {{n}}",
+    "minutes": "about {{count}} min",
+    "syllabusItems": "Curriculum items:",
+    "before": "Before this lesson:",
+    "sectionsNav": "Lesson sections",
+    "sec": {
+      "goals": "Goals",
+      "prereq": "Prior knowledge",
+      "explain": "Explanation",
+      "examples": "Examples",
+      "practice": "Practice",
+      "mistakes": "Common mistakes",
+      "check": "Self-check",
+      "sources": "Sources"
+    },
+    "h": {
+      "explain": "Full explanation",
+      "examples": "Worked examples",
+      "practice": "Graded practice"
+    },
+    "solution": "Solution",
+    "level": {
+      "a": "Level A · basic",
+      "b": "Level B · intermediate",
+      "c": "Level C · Bagrut level"
+    },
+    "showSolution": "Show the solution",
+    "hideSolution": "Hide the solution",
+    "tag": {
+      "original": "Original question",
+      "curriculum": "From the curriculum document",
+      "bagrut": "From a Bagrut exam"
+    },
+    "tagLegend": "\"Original\" was written for this track. \"From the curriculum document\" appears in the curriculum itself. \"From a Bagrut exam\" is taken from a published questionnaire, with its sitting.",
+    "examLink": "The questionnaire on the Ministry's site",
+    "newTab": "opens in a new tab",
+    "figureChip": "Figure description",
+    "formulaScroll": "Formula, scrolls sideways",
+    "tableScroll": "Table, scrolls sideways",
+    "check": {
+      "show": "Show the answer",
+      "hide": "Hide the answer",
+      "count": "{{done}} of {{total}} marked",
+      "knew": "I knew it",
+      "review": "Not yet",
+      "reviewChip": "To review",
+      "intro": "Answer for yourself, then compare with the answer. Your marks are saved on this device only."
+    },
+    "levelsLabel": "Practice levels",
+    "done": "The lesson is marked as done.",
+    "doneReview_one": "You marked 1 question to review.",
+    "doneReview_two": "You marked {{count}} questions to review.",
+    "doneReview_other": "You marked {{count}} questions to review.",
+    "notes": "Notes on the curriculum",
+    "next": "Next lesson",
+    "prev": "Previous lesson",
+    "skipTo": "Skip to lesson {{n}}",
+    "optionalChip": "Enrichment",
+    "loading": "Loading the lesson",
+    "loadError": "We could not load the lesson.",
+    "retry": "Try again"
+  }
+}

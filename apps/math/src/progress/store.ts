@@ -1,7 +1,7 @@
 import { LESSONS } from '@/content';
 import { readStoredLocale } from '@/i18n';
-import { COURSE } from '@/course035572/outline';
-import { evaluateTrackAchievements } from '@/course035572/achievements';
+import { COURSES } from '@/course/registry';
+import { evaluateTrackAchievements } from '@/course/achievements';
 import { createProgressStore, type ProgressState as BenchProgressState } from '@bench/progress/createProgressStore';
 import { ACHIEVEMENT_IDS, evaluateAchievements, type AchievementId } from './achievements';
 import { mergeSelfCheck, sanitiseSelfCheck, withMark, type SelfCheckMark, type SelfCheckState } from './selfCheck';
@@ -22,7 +22,7 @@ const base = createProgressStore<AchievementId, MathExtension>({
   readStoredLocale,
   achievementIds: ACHIEVEMENT_IDS,
   // The six core lessons keep their own conditions; the 035572 track adds its seven (spec 9.3).
-  evaluateAchievements: (input) => [...evaluateAchievements(input, LESSONS), ...evaluateTrackAchievements(input, COURSE)],
+  evaluateAchievements: (input) => [...evaluateAchievements(input, LESSONS), ...COURSES.flatMap((c) => evaluateTrackAchievements(input, c))],
   extension: {
     initial: { selfCheck: {} },
     sanitise: (raw) => ({

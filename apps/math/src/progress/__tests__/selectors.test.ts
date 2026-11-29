@@ -76,22 +76,21 @@ describe('computeNextLesson', () => {
 });
 
 describe('computeContinue', () => {
-  const pub = ['01-vectors-intro', '02-linear-combination'];
   it('resumes a published course lesson that was last visited', () => {
-    expect(computeContinue({}, '01-vectors-intro', pub)).toMatchObject({ kind: 'course', resumed: true, lesson: { id: '01-vectors-intro' } });
+    expect(computeContinue({}, '01-vectors-intro')).toMatchObject({ kind: 'course', resumed: true, lesson: { id: '01-vectors-intro' } });
   });
   it('follows a YAML lesson id into the core flow', () => {
-    const c = computeContinue({}, 'riemann-sums', pub);
+    const c = computeContinue({}, 'riemann-sums');
     expect(c?.kind).toBe('core');
     expect(c).toMatchObject({ resumed: true, lesson: { id: 'riemann-sums' } });
   });
   it('starts the core flow on null', () => {
-    expect(computeContinue({}, null, pub)).toMatchObject({ kind: 'core', resumed: false, lesson: { id: computeNextLesson({}, null, LESSONS)!.lesson.id } });
+    expect(computeContinue({}, null)).toMatchObject({ kind: 'core', resumed: false, lesson: { id: computeNextLesson({}, null, LESSONS)!.lesson.id } });
   });
   it('falls to core when the last course lesson is completed', () => {
-    expect(computeContinue({ '01-vectors-intro': 1 }, '01-vectors-intro', pub)?.kind).toBe('core');
+    expect(computeContinue({ '01-vectors-intro': 1 }, '01-vectors-intro')?.kind).toBe('core');
   });
   it('falls to core for an unpublished course id', () => {
-    expect(computeContinue({}, '04-vector-ratios-proofs', pub)?.kind).toBe('core');
+    expect(computeContinue({}, '04-vector-ratios-proofs')?.kind).toBe('core');
   });
 });

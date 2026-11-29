@@ -1,6 +1,6 @@
 import katex from 'katex';
 import { describe, expect, it } from 'vitest';
-import { LESSONS } from '../outline';
+import { LESSONS } from '../courses/035572/outline';
 import { extractMath, parseLessonPlan, PlanError } from '../parse';
 import { collectLinks, collectMath } from '../walk';
 

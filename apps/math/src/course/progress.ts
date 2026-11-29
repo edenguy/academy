@@ -2,24 +2,26 @@
 // before and after it in the chosen topic order, and whether a lesson may be opened at all.
 // No React, no store: `completed` is the `lessonsCompleted` map and `published` is a list of ids.
 
-import { COURSE, LESSONS, ORDERS, lessonById, type CourseOutline, type OrderId, type OutlineLesson, type TopicId } from './outline';
+import type { CoreLesson, CourseCore, OrderId } from './types';
+import { courseOfLesson } from './registry';
 
-export const ORDER_STORAGE_KEY = 'academy-math:b572-order';
+/** `academy-math:b572-order` for 035572. */
+export const orderStorageKey = (course: CourseCore): string => `academy-math:${course.tag}-order`;
 
-/** The learner's chosen topic order (a per-viewer convenience). Absent or invalid is `curriculum`. */
-export function readCourseOrder(): OrderId {
+/** The learner's chosen topic order (a per-viewer convenience). Absent, invalid, or a course with one order: `curriculum`. */
+export function readCourseOrder(course: CourseCore): OrderId {
   try {
-    const v = window.localStorage.getItem(ORDER_STORAGE_KEY);
-    return v === 'layout' ? 'layout' : 'curriculum';
+    const v = window.localStorage.getItem(orderStorageKey(course));
+    return v === 'layout' && course.orders.layout ? 'layout' : 'curriculum';
   } catch {
     return 'curriculum';
   }
 }
 
 /** Remember the choice. A per-viewer convenience: a blocked or full storage is not an error. */
-export function writeCourseOrder(order: OrderId): void {
+export function writeCourseOrder(course: CourseCore, order: OrderId): void {
   try {
-    window.localStorage.setItem(ORDER_STORAGE_KEY, order);
+    window.localStorage.setItem(orderStorageKey(course), order);
   } catch {
     /* storage unavailable: the choice lasts until the page closes */
   }
@@ -33,7 +35,7 @@ export interface TopicSegment {
   state: SegmentState;
 }
 export interface TopicPosition {
-  topic: TopicId;
+  topic: string;
   /** 1-based place of the lesson among the lessons of its topic. */
   n: number;
   total: number;
@@ -42,8 +44,8 @@ export interface TopicPosition {
 
 export function computeTopicPosition(
   id: string,
-  completed: Record<string, unknown> = {},
-  lessons: OutlineLesson[] = LESSONS,
+  completed: Record<string, unknown>,
+  lessons: readonly CoreLesson[],
 ): TopicPosition | null {
   const lesson = lessons.find((l) => l.id === id);
   if (!lesson) return null;
@@ -62,30 +64,31 @@ export function computeTopicPosition(
 }
 
 /** Every lesson of the course in the chosen topic order (numbers ascend inside a topic). */
-export function sequenceOf(order: OrderId, lessons: OutlineLesson[] = LESSONS): OutlineLesson[] {
-  return ORDERS[order].flatMap((topic) =>
-    lessons.filter((l) => l.topic === topic).sort((a, b) => a.number - b.number),
+export function sequenceOf(course: CourseCore, order: OrderId): CoreLesson[] {
+  const topics = order === 'layout' && course.orders.layout ? course.orders.layout : course.orders.curriculum;
+  return topics.flatMap((topic) =>
+    course.lessons.filter((l) => l.topic === topic).sort((a, b) => a.number - b.number),
   );
 }
 
 export interface CourseNeighbors {
-  prev: OutlineLesson | null;
-  next: OutlineLesson | null;
+  prev: CoreLesson | null;
+  next: CoreLesson | null;
   /** Set when `next` is an enrichment lesson: the first required lesson after it. */
-  skipTo: OutlineLesson | null;
+  skipTo: CoreLesson | null;
 }
 
 /** Previous and next lesson across the whole course, skipping lessons `isOpen` rejects. */
 export function courseNeighbors(
   id: string,
+  course: CourseCore,
   order: OrderId,
   isOpen: (lessonId: string) => boolean,
-  lessons: OutlineLesson[] = LESSONS,
 ): CourseNeighbors {
-  const seq = sequenceOf(order, lessons);
+  const seq = sequenceOf(course, order);
   const at = seq.findIndex((l) => l.id === id);
   if (at < 0) return { prev: null, next: null, skipTo: null };
-  const open = (l: OutlineLesson) => isOpen(l.id);
+  const open = (l: CoreLesson) => isOpen(l.id);
   const prev = seq.slice(0, at).reverse().find(open) ?? null;
   const after = seq.slice(at + 1).filter(open);
   const next = after[0] ?? null;
@@ -94,7 +97,6 @@ export function courseNeighbors(
 }
 
 export interface GuardOptions {
-  published?: readonly string[];
   /** True only on the Vite dev server (`import.meta.env.DEV`). */
   dev?: boolean;
 }
@@ -109,32 +111,33 @@ export type LessonRoute = 'course' | 'unpublished' | 'unknown';
  * The dev server opens every course lesson so a plan can be read before it is published.
  */
 export function courseLessonRoute(id: string | undefined, opts: GuardOptions = {}): LessonRoute {
-  if (!id || !lessonById(id)) return 'unknown';
-  const published = opts.published ?? COURSE.published;
-  if (published.includes(id) || opts.dev) return 'course';
+  const course = courseOfLesson(id);
+  if (!id || !course) return 'unknown';
+  if (course.published.includes(id) || opts.dev) return 'course';
   return 'unpublished';
 }
 
 export interface TrackProgress {
   /** Required (non-enrichment) lessons completed. Published or not, the denominator is the whole course. */
   done: number;
-  /** Every required lesson of the course (49), published or not. */
+  /** Every required lesson of the course (49 for 035572), published or not. */
   required: number;
   /** Enrichment lessons completed. They never count in `done` or `required`. */
   optionalDone: number;
-  byTopic: Record<TopicId, { done: number; total: number; optionalDone: number }>;
+  byTopic: Record<string, { done: number; total: number; optionalDone: number }>;
 }
 
 /** Progress over the whole course. Ids in `completed` that are not in the outline are ignored. */
-export function computeTrackProgress(outline: CourseOutline, completed: Record<string, unknown>): TrackProgress {
+export function computeTrackProgress(course: CourseCore, completed: Record<string, unknown>): TrackProgress {
   const byTopic = Object.fromEntries(
-    outline.topics.map((t) => [t.id, { done: 0, total: 0, optionalDone: 0 }]),
+    course.topics.map((t) => [t, { done: 0, total: 0, optionalDone: 0 }]),
   ) as TrackProgress['byTopic'];
   let done = 0;
   let required = 0;
   let optionalDone = 0;
-  for (const l of outline.lessons) {
+  for (const l of course.lessons) {
     const topic = byTopic[l.topic];
+    if (!topic) continue;
     const isDone = !!completed[l.id];
     if (l.optional) {
       if (isDone) {
@@ -154,7 +157,7 @@ export function computeTrackProgress(outline: CourseOutline, completed: Record<s
 }
 
 export interface TrackNext {
-  lesson: OutlineLesson;
+  lesson: CoreLesson;
   /** True when this is the lesson the learner was last on (a "you stopped here"). */
   resumed: boolean;
 }
@@ -166,17 +169,16 @@ export interface TrackNext {
  * learner who was last on one resumes there.
  */
 export function computeTrackNext(
-  outline: CourseOutline,
-  published: readonly string[],
+  course: CourseCore,
   completed: Record<string, unknown>,
   lastVisited: string | null,
   order: OrderId,
 ): TrackNext | null {
-  const open = (l: OutlineLesson) => published.includes(l.id);
+  const open = (l: CoreLesson) => course.published.includes(l.id);
   if (lastVisited) {
-    const last = outline.lessons.find((l) => l.id === lastVisited);
+    const last = course.lessons.find((l) => l.id === lastVisited);
     if (last && open(last) && !completed[last.id]) return { lesson: last, resumed: true };
   }
-  const first = sequenceOf(order, outline.lessons).find((l) => open(l) && !l.optional && !completed[l.id]);
+  const first = sequenceOf(course, order).find((l) => open(l) && !l.optional && !completed[l.id]);
   return first ? { lesson: first, resumed: false } : null;
 }

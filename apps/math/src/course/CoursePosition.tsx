@@ -1,19 +1,25 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useLocale } from '@/app/providers';
 import type { TopicPosition } from './progress';
+import { pickLocalized } from './strings';
+import type { Localized } from './types';
 
 /** "Lesson 2 of 15 in Vectors" and a segmented bar of this topic. Same states and aria pattern as LessonPosition. */
 export function CoursePosition({
   pos,
+  topicTitle,
   titles,
   isOpen,
 }: {
   pos: TopicPosition;
+  topicTitle: Localized;
   titles: Record<string, string>;
   isOpen: (id: string) => boolean;
 }) {
   const { t } = useTranslation();
-  const topic = t(`course.topic.${pos.topic}`);
+  const { locale } = useLocale();
+  const topic = pickLocalized(topicTitle, locale);
   return (
     <nav aria-label={t('clesson.positionAria')} className="space-y-2">
       <p className="text-[14px] font-semibold text-ink">{t('clesson.position', { n: pos.n, total: pos.total, topic })}</p>

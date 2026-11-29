@@ -3,6 +3,8 @@
 // from section ג (lessons, titles, dependencies, optional flags), section ד (the graph) and
 // the section ב headings (hours). Every count the UI shows is computed from this file.
 
+import { CORE_035572 } from './core';
+
 export type TopicId = 'vectors' | 'analytic' | 'calculus' | 'complex';
 
 export interface TopicDef {
@@ -100,8 +102,8 @@ export const COURSE: CourseOutline = {
   id: '035572',
   topics: TOPICS,
   lessons: LESSONS,
-  // Approved by the owner after reading. Keep PUBLISHED_LOADERS in index.ts equal to this.
-  published: ['01-vectors-intro', '02-linear-combination', '03-linear-dependence'],
+  // Approved by the owner after reading: the one list lives in core.ts.
+  published: [...CORE_035572.published],
 };
 
 export const ORDERS = {

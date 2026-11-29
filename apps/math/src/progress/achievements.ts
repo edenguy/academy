@@ -1,5 +1,6 @@
 import type { Lesson, TopicId } from '@/content/schema';
-import { TRACK_ACHIEVEMENT_IDS, type TrackAchievementId } from '@/course035572/achievements';
+import { trackAchievementIds, type TrackAchievementId } from '@/course/achievements';
+import { COURSES } from '@/course/registry';
 
 /**
  * Math Academy's own achievement set — deliberately not a copy of Nitrox's ids/conditions
@@ -22,7 +23,7 @@ export const ACHIEVEMENT_IDS: AchievementId[] = [
   'derivatives-complete',
   'ten-correct',
   'all-complete',
-  ...TRACK_ACHIEVEMENT_IDS,
+  ...COURSES.flatMap(trackAchievementIds),
 ];
 
 export interface AchievementInput {

@@ -7,8 +7,9 @@ import { pick } from '@bench/content/localize';
 import { useLocale } from '@/app/providers';
 import { useProgress, type AchievementId } from '@/progress/store';
 import { useContinue, useCourseProgress, useNextLesson, useQuizAccuracy, useTopicProgress } from '@/progress/selectors';
-import { CourseCard } from '@/course035572/CourseCard';
-import { COURSE } from '@/course035572/outline';
+import { CourseCard } from '@/course/CourseCard';
+import { visibleCourses } from '@/course/registry';
+import { pickLocalized } from '@/course/strings';
 import { Icon } from '@bench/ui/Icon';
 import { Card } from '@bench/ui/Card';
 import { LinkButton } from '@bench/ui/Button';
@@ -101,9 +102,9 @@ function ProgressSection() {
             {next.kind === 'course' ? (
               <>
                 <div className="font-display font-bold text-ink text-[19px] leading-snug">
-                  <bdi lang="he" dir="rtl">{next.lesson.title}</bdi>
+                  <bdi lang="he" dir="rtl">{next.course.publishedTitles[next.lesson.id]}</bdi>
                 </div>
-                <div className="text-sm text-ink-2 mt-0.5">{t('course.title')}</div>
+                <div className="text-sm text-ink-2 mt-0.5">{pickLocalized(next.course.card.title, locale)}</div>
               </>
             ) : (
               <>
@@ -242,12 +243,14 @@ export function HomePage() {
         </div>
       </section>
 
-      {COURSE.published.length > 0 && (
+      {visibleCourses().length > 0 && (
         <section className="space-y-4">
           <header className="plate">
             <h2 className="text-[22px] md:text-[26px] font-bold text-ink">{t('home.tracksTitle')}</h2>
           </header>
-          <CourseCard />
+          {visibleCourses().map((c) => (
+            <CourseCard key={c.code} course={c} />
+          ))}
         </section>
       )}
 

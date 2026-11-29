@@ -1,3 +1,5 @@
+import { COURSE_LESSON_ID } from '../course/schema';
+
 // The course's self-check marks (spec 4.4, 9.1): per lesson, per question number, 'knew' or
 // 'review'. Pure functions only; the store wires them in as its extension.
 
@@ -5,8 +7,8 @@ export type SelfCheckMark = 'knew' | 'review';
 export type SelfCheckMarks = Record<number, SelfCheckMark>;
 export type SelfCheckState = Record<string, SelfCheckMarks>;
 
-/** Same pattern as a course lesson id (schema.ts): `NN-slug`. */
-export const LESSON_ID_PATTERN = /^[0-9]{2}-[a-z0-9-]+$/;
+/** Same pattern as a course lesson id (schema.ts): `NN-slug` or `CCC-NN-slug`. */
+export const LESSON_ID_PATTERN = COURSE_LESSON_ID;
 const MAX_QUESTION = 20;
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);

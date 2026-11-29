@@ -1056,7 +1056,7 @@ export function parseLessonPlanWithStats(rawSource: string, file: string): Parse
   const titleIdx = ctx.lines.findIndex((l) => l.trim() !== '');
   const tm = /^# שיעור (\d{2}): (.+)$/.exec(ctx.lines[titleIdx] ?? '');
   if (!tm) fail(ctx, Math.max(titleIdx, 0), 'the first line must be "# שיעור NN: כותרת"');
-  if (!new RegExp(`^${tm![1]}-`).test(base)) {
+  if (!new RegExp(`^(?:[0-9]{3}-)?${tm![1]}-`).test(base)) {
     fail(ctx, titleIdx, `lesson number ${tm![1]} does not match the file name ${base}`);
   }
   const number = Number(tm![1]);

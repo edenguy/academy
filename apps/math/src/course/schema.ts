@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** A course lesson id: `NN-slug` (035572) or `CCC-NN-slug` (any later course). */
+export const COURSE_LESSON_ID = /^(?:[0-9]{3}-)?[0-9]{2}-[a-z0-9-]+$/;
+
 // The parsed shape of one 035572 lesson plan (MATH_035572_LLD.md §2.4). The parser produces
 // this tree from the Markdown source; nothing here holds HTML. Prose is a small tree that
 // React renders as elements, and TeX stays as source text for KaTeX to typeset at run time.
@@ -156,7 +159,7 @@ export const MetaSchema = z.object({
 export const CourseLessonSchema = z
   .object({
     /** File name without `.md`, e.g. '02-linear-combination'. */
-    id: z.string().regex(/^[0-9]{2}-[a-z0-9-]+$/),
+    id: z.string().regex(COURSE_LESSON_ID),
     number: z.number().int().min(1).max(99),
     title: Inlines.min(1),
     meta: MetaSchema,
@@ -183,7 +186,7 @@ export const CourseLessonSchema = z
     notes: Blocks,
   })
   .superRefine((l, ctx) => {
-    const idNumber = Number(l.id.slice(0, 2));
+    const idNumber = Number(l.id.replace(/^[0-9]{3}-/, '').slice(0, 2));
     if (idNumber !== l.number) {
       ctx.addIssue({ code: 'custom', message: `lesson number ${l.number} does not match id ${l.id}` });
     }
