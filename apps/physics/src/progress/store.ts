@@ -1,27 +1,7 @@
 import { create } from 'zustand';
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
-import { del, get, set } from 'idb-keyval';
-import type { Locale } from '@/content/localize';
-
-/**
- * IndexedDB-backed storage for zustand's persist middleware — same approach as
- * `apps/nitrox/src/progress/store.ts`. Where IndexedDB does not exist (tests, some embedded
- * webviews) an in-memory map stands in so the app still runs; the hydration error path marks
- * storage as unavailable for the UI.
- */
-const memory = new Map<string, string>();
-const hasIdb = typeof indexedDB !== 'undefined';
-const idbStorage: StateStorage = {
-  getItem: async (name) => (hasIdb ? ((await get<string>(name)) ?? null) : (memory.get(name) ?? null)),
-  setItem: async (name, value) => {
-    if (hasIdb) await set(name, value);
-    else memory.set(name, value);
-  },
-  removeItem: async (name) => {
-    if (hasIdb) await del(name);
-    else memory.delete(name);
-  },
-};
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { idbStorage } from '@bench/progress/idbStorage';
+import type { Locale } from '@bench/content/localize';
 
 export type Theme = 'light' | 'dark';
 

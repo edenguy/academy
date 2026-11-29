@@ -1,4 +1,4 @@
-import type { Locale } from '@/content/localize';
+import type { Locale } from '@bench/content/localize';
 import type { ExplorerConfig } from '@/content/schema';
 import { MotionScrubber } from './MotionScrubber';
 import { SlopeExplorer } from './SlopeExplorer';

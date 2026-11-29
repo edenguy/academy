@@ -23,10 +23,10 @@ Math's where the scaffold is duplicated (Physics and Chemistry are within a line
 
 | # | Where | Verdict | Status |
 |---|---|---|---|
-| 1 | `Quiz.tsx` (Math, Physics, Chemistry) | FIX | done: `quizMachine.ts` x3 |
-| 2 | `FeedbackWidget.tsx` (Math, Physics, Chemistry) | FIX | done: `feedbackMachine.ts` x3 |
+| 1 | `Quiz.tsx` (Math, Physics, Chemistry, Codegraph) | FIX | done: `packages/bench/src/components/quizMachine.ts`, shared by all four apps |
+| 2 | `FeedbackWidget.tsx` (Math, Physics, Chemistry, Codegraph) | FIX | done: `packages/bench/src/components/feedbackMachine.ts`, shared by all four apps |
 | 3 | `AssessmentPage.tsx` and `QuizPage.tsx` (Nitrox) | FIX | done: `assessment/runMachine.ts` |
-| 4 | `AchievementToast.tsx` (Math, Physics, Chemistry, Nitrox) | FIX | done: `toastMachine.ts` x4 |
+| 4 | `AchievementToast.tsx` (Math, Physics, Chemistry, Codegraph, Nitrox) | FIX | done: `packages/bench/src/app/toastMachine.ts` (the four Bench-skin apps), Nitrox keeps its own |
 | 5 | `QuestionCard.tsx` (Nitrox) | FIX | done: `questionCardMachine.ts` |
 | 6 | Hydration: `hydrated` + `storageError` + gate `slow` (all four apps) | DEFER | not changed |
 | 7 | `HeroSignature.tsx` sweep vs drag (Math, Physics, Chemistry) | DEFER | not changed |
@@ -44,7 +44,7 @@ Math's where the scaffold is duplicated (Physics and Chemistry are within a line
 | 19 | Hub `openExisting()` `done` latch, `tabs()`, `prefs()`, `reveal()` | LEAVE | not changed |
 | 20 | `FeedbackWidget` FAB `hidden` (IntersectionObserver) | LEAVE | not changed |
 | 21 | Progress stores' `persist` merge (`mergePersisted`) | LEAVE | not changed |
-| 22 | Codegraph copies of #1, #2, #4, #7, #8 and its explorers | DEFER (not read) | not changed |
+| 22 | Codegraph copies of #1, #2, #4, #7, #8 and its explorers | #1, #2, #4 done (shared machines, `SHARED_BENCH_LLD.md` stage 4 and 5); #7, #8 and the explorers not read | partly done |
 
 ## Detail
 
@@ -231,7 +231,10 @@ Math's where the scaffold is duplicated (Physics and Chemistry are within a line
 
 ### 22. Codegraph (deferred, not read)
 
-`apps/codegraph/src` has copies of the same scaffold files and has not been audited; by name it
+`apps/codegraph/src` has copies of the same scaffold files and has not been audited. Update: since the
+shared Bench work (`SHARED_BENCH_LLD.md`, stages 4 and 5) Codegraph's `Quiz`, `FeedbackWidget` and
+`AchievementToast` are the shared state-machine versions in `packages/bench/src`; the rest below is
+still unread. By name it
 contains the same candidates as #1 `components/Quiz.tsx`, #2 `components/FeedbackWidget.tsx`, #4
 `app/AchievementToast.tsx`, #7 `components/HeroSignature.tsx` and #8 `audio/useAmbient.ts`, plus
 explorer state to look at: `TopologyExplorer.tsx` (`track`, `step`, `selected`),

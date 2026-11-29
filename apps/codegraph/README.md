@@ -42,7 +42,7 @@ npm run export:pdf
 ## Open items
 
 - The feedback form is inert until a real Web3Forms key replaces
-  `REPLACE_WITH_WEB3FORMS_KEY_FOR_academy-codegraph` in `src/components/FeedbackWidget.tsx`
+  `REPLACE_WITH_WEB3FORMS_KEY_FOR_academy-codegraph` in `src/app/Shell.tsx`
   (create it with `edenguy+academy-codegraph@gmail.com`).
 - No share cards.
 - The source links in the landscape lesson (`CODEGRAPH_LLD.md` §2) need a manual check once a year.

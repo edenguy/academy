@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { ExplorerConfig } from '@/content/schema';
 import { BASE_GRAPH, REPOS, TOY_FILES, nodeById } from '@/graph/toy';
 import { searchCost, relevantHits, searchText, TERM_QUESTION, type QuestionId } from '@/graph/search';
 import { answer, truth, type GraphKind, type Verdict } from '@/graph/answers';
 import { nodeLabel } from '@/graph/graph';
-import { Card } from '@/components/ui/Card';
-import { Icon, type IconName } from '@/components/ui/Icon';
+import { Card } from '@bench/ui/Card';
+import { Icon, type IconName } from '@bench/ui/Icon';
 import { Ident } from '@/components/Ident';
 import { Caption, Segmented, Switch } from './controls';
 import { OrgNote } from './OrgNote';

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { ExplorerConfig } from '@/content/schema';
 import {
   DEVELOPER_STEPS, REPO_STEPS, STRATEGIES, formatCount, formatPercent, indexBuilds, logBarPercent, reachShare, rebuildsPerMerge, reposInReach,
 } from '@/graph/scale';
-import { Card } from '@/components/ui/Card';
+import { Card } from '@bench/ui/Card';
 import { Ident } from '@/components/Ident';
 import { Caption, SliderField } from './controls';
 import { OrgNote } from './OrgNote';

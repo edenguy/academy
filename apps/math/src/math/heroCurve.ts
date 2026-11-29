@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { FUNCTIONS, rectangles } from './integral';
-import type { HeroCurveConfig } from '@/components/HeroSignature';
+import type { HeroCurveConfig } from '@bench/components/HeroSignature';
 
 /**
  * The hub-page hero's signature for Math Academy — real midpoint rectangles under the real

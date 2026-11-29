@@ -10,7 +10,7 @@
 import './engine.js';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Icon } from '@/components/ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 import { PAYLOADS } from './payloads';
 
 /** Which napkins the field opens on: chosen by eye from seeds 0-9 for a spread at 390 and 1440 px (BACKGROUND_LLD.md R8.3). */

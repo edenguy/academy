@@ -42,7 +42,7 @@ YAML is parsed and validated against the Zod schema in `src/content/schema.ts` a
 an MCQ's `correctIndex` pointing past the end of `choices` — fails loudly instead of breaking
 silently for a learner.
 
-Inline lesson text supports a tiny markup (see `src/components/ui/Rich.tsx`):
+Inline lesson text supports a tiny markup (see `packages/bench/src/ui/Rich.tsx`):
 `**bold**`, `_italic_`, `{{f(x) = x²}}` (a formula, rendered left-to-right in monospace even
 inside Hebrew text), `[[18]]` (a standalone number, same LTR treatment).
 
@@ -78,8 +78,8 @@ The round trip:
 | Math | `src/math/integral.ts`, `derivative.ts` | Pure functions only — no React. Integrals: Riemann sums and the power-rule antiderivative. Derivatives: closed-form f and f' for the secant, power-rule and extremum explorers. Unit-tested against hand-derived values. `heroCurve.ts` and `lessonSignature.ts` draw the home-page graphs and are pure too. |
 | Content | `src/content/lessons/*.yaml`, `topics.ts`, `schema.ts`, `index.ts` | YAML, Zod-validated at load. Never imports React. |
 | Explorers | `src/components/LessonExplorer.tsx` | Dispatches by `kind` to `IntegralExplorer`, `SecantExplorer`, `PowerRuleExplorer`, `ExtremumExplorer`. Components draw; they do not contain formulas. |
-| Progress | `src/progress/` | Zustand store persisted with `idb-keyval` at `academy-math:v1` (`lessonsCompleted`, `attempts`, `lastVisited`, `achievements`, `settings`). `selectors.ts` and `achievements.ts` are pure and tested. `sanitize.ts` only adopts stored settings when the blob actually had them, and `mergePersisted` keeps a visit already in memory. A lesson visit is stored only after hydration. Locale and theme are mirrored to `localStorage` for the pre-paint script. No accounts, no backend. |
-| Components | `src/components/` | `Quiz`, `HeroSignature`, `LessonSignature`, `FeedbackWidget`, and `ui/` primitives (`Card`, `Button`, `Icon`, `ProgressRing`, `Rich`). |
+| Progress | `src/progress/` | Zustand store persisted with `idb-keyval` at `academy-math:v1` (`lessonsCompleted`, `attempts`, `lastVisited`, `achievements`, `settings`). `selectors.ts` and `achievements.ts` are pure and tested. The store and `sanitize.ts` are the shared ones in `packages/bench/src/progress` (configured in `store.ts`); `mergePersisted` only adopts stored settings when the blob actually had them and keeps a visit already in memory. A lesson visit is stored only after hydration. Locale and theme are mirrored to `localStorage` for the pre-paint script. No accounts, no backend. |
+| Components | `src/components/` + `packages/bench/src` | The explorers and `Logo` are per app; `Quiz`, `HeroSignature`, `LessonSignature`, `FeedbackWidget` and the `ui/` primitives (`Card`, `Button`, `Icon`, `ProgressRing`, `Rich`) are shared in `packages/bench/src`. |
 | Features | `src/features/<area>/` | Pages — `home/HomePage` (dashboard), `lesson/LessonPage`. Routing is `HashRouter` in `src/app/router.tsx`. |
 | i18n | `src/i18n/locales/{en,he}.json` | UI chrome strings only — lesson text is in the YAML content, not here. |
 

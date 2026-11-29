@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { ExplorerConfig } from '@/content/schema';
 import { BASE_GRAPH, REPOS, SEARCH_TERMS, TOY_FILES, nodeById, type SearchTerm, type ToyFile } from '@/graph/toy';
 import { agentSteps, classifyHit, relevantHits, searchText, TERM_QUESTION } from '@/graph/search';
 import { truth } from '@/graph/answers';
 import { nodeLabel } from '@/graph/graph';
-import { Card } from '@/components/ui/Card';
-import { Icon } from '@/components/ui/Icon';
+import { Card } from '@bench/ui/Card';
+import { Icon } from '@bench/ui/Icon';
 import { Ident } from '@/components/Ident';
 import { Caption, Readout, Segmented, SliderField, Switch } from './controls';
 
