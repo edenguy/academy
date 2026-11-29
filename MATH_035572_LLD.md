@@ -1451,3 +1451,15 @@ differs from the text above:
 - Production: `#/course/035571` and `#/lesson/571-01-anything` land on `#/`; the home page shows
   one card; 035572 unchanged. Dev: the course page also redirects (nothing published); a 035571
   lesson route shows the "could not load" state with retry because no plan exists, no crash.
+
+#### Step 7 (publish 571-01 to 571-06), as built
+
+- `courses/035571`: `published` = the six ids, `publishedTitles` = their outline titles, one
+  literal lazy `import('...md?plan')` per id in `publishedLoaders`.
+- **`plansPending` is removed** from `checkOutlineAgainstMap`. The plan-file test is now "every
+  plan file is in the outline, and every published id has a plan file" (6 of 67 plans exist).
+- Hub: `SOURCES.math` order and counted gain the six ids, `total` 9 -> 15; the Math tile says
+  `15 שיעורים · 4 נושאים`. **`TITLES` for `571-*` carry the Hebrew title in both `he` and `en`**
+  (Guy: 035571 is Hebrew only); `hubSync.test.ts` expects that for 035571 only. 035572 keeps the
+  `Questionnaire 035572 · lesson N` English label. In `hub.js` the "Your courses" title element
+  gets `dir="auto"` so a Hebrew title in the English hub stays right-to-left.

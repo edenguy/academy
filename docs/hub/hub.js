@@ -402,12 +402,16 @@
     // `total` must equal the real lesson count (see §11.5 notes) — same numbers as the tiles' meta-first text.
     var SOURCES = {
       // Math: the six lessons plus the published course lessons (035572). `counted` = the six plus the
-      // published REQUIRED course ids; `total` = counted.length. apps/math hubSync.test.ts checks this.
-      math:    { key: 'academy-math:v1',    total: 9,  home: '/academy/subjects/math/',
+      // published REQUIRED course ids; `total` = counted.length. Course 035571 is Hebrew only: its TITLES carry the Hebrew title in both languages. apps/math hubSync.test.ts checks this.
+      math:    { key: 'academy-math:v1',    total: 15, home: '/academy/subjects/math/',
                  order: ['rate-of-change', 'derivative-rules', 'extremum-points', 'area-under-curve', 'riemann-sums', 'antiderivative',
-                         '01-vectors-intro', '02-linear-combination', '03-linear-dependence'],
+                         '01-vectors-intro', '02-linear-combination', '03-linear-dependence',
+                         '571-01-sequences-intro', '571-02-geometric-definition', '571-03-geometric-behavior',
+                         '571-04-geometric-sum', '571-05-infinite-geometric-sum', '571-06-series-operations'],
                  counted: ['rate-of-change', 'derivative-rules', 'extremum-points', 'area-under-curve', 'riemann-sums', 'antiderivative',
-                           '01-vectors-intro', '02-linear-combination', '03-linear-dependence'],
+                           '01-vectors-intro', '02-linear-combination', '03-linear-dependence',
+                           '571-01-sequences-intro', '571-02-geometric-definition', '571-03-geometric-behavior',
+                           '571-04-geometric-sum', '571-05-infinite-geometric-sum', '571-06-series-operations'],
                  lessonUrl: function (id) { return '/academy/subjects/math/#/lesson/' + id; },
                  lastVisited: function (v) { return typeof v === 'string' && ID_RE.test(v) ? v : null; } },
       physics: { key: 'academy-physics:v1', total: 3,  home: '/academy/subjects/physics/',
@@ -430,6 +434,12 @@
       '01-vectors-intro': { en: 'Questionnaire 035572 · lesson 1', he: 'מהו וקטור: גודל, כיוון ופעולות' },
       '02-linear-combination': { en: 'Questionnaire 035572 · lesson 2', he: 'צירוף לינארי: ישר ומישור' },
       '03-linear-dependence': { en: 'Questionnaire 035572 · lesson 3', he: 'תלות לינארית ויחידות ההצגה' },
+      '571-01-sequences-intro': { en: 'מהי סדרה: נוסחה לפי מקום וכלל נסיגה', he: 'מהי סדרה: נוסחה לפי מקום וכלל נסיגה' },
+      '571-02-geometric-definition': { en: 'סדרה הנדסית: מנה, איבר כללי וזיהוי', he: 'סדרה הנדסית: מנה, איבר כללי וזיהוי' },
+      '571-03-geometric-behavior': { en: 'התנהגות של סדרה הנדסית ומציאת מקום של איבר', he: 'התנהגות של סדרה הנדסית ומציאת מקום של איבר' },
+      '571-04-geometric-sum': { en: 'סכום n האיברים הראשונים וסדרת הסכומים החלקיים', he: 'סכום n האיברים הראשונים וסדרת הסכומים החלקיים' },
+      '571-05-infinite-geometric-sum': { en: 'סכום אינסופי של סדרה הנדסית מתכנסת', he: 'סכום אינסופי של סדרה הנדסית מתכנסת' },
+      '571-06-series-operations': { en: 'פעולות על איברי הסדרה ותת-סדרות', he: 'פעולות על איברי הסדרה ותת-סדרות' },
       'position-vs-time': { en: 'Motion on a Line: Position vs. Time', he: 'תנועה על ציר: מיקום בזמן' },
       'velocity-slope': { en: 'Velocity: The Slope of the Curve', he: 'מהירות: השיפוע של העקומה' },
       'acceleration-area': { en: 'Acceleration, and How It All Adds Up', he: 'תאוצה, ואיך הכל מצטבר' },
@@ -533,6 +543,8 @@
         var enTitle = stopped.querySelector('.yours-title .t-en');
         if (heTitle) heTitle.textContent = title.he;
         if (enTitle) enTitle.textContent = title.en;
+        // A Hebrew title shown inside the English hub (course 035571) must not mirror its punctuation.
+        if (enTitle) enTitle.setAttribute('dir', 'auto');
       }
     }
 

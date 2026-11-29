@@ -1,7 +1,7 @@
 # Math Academy
 
 Playful, bilingual (Hebrew first, English second) interactive lessons. Two topics, six
-lessons (plus the Hebrew-only 035572 course, below): **Derivatives** (rate of change, derivative rules, extremum points; matches the
+lessons (plus the Hebrew-only 035572 and 035571 courses, below): **Derivatives** (rate of change, derivative rules, extremum points; matches the
 5-unit curriculum, grade י) and **Integrals** (area under a curve, Riemann sums, the
 antiderivative; matches the 5-unit curriculum, grade י"א). Each lesson pairs a live
 explorer — drag a handle, the idea responds — with a short practice quiz. Published at
@@ -22,13 +22,24 @@ bilingual.
 - **Source:** lesson plans are Markdown in `curriculum/035572/lessons/NN-slug.md`, the
   table of contents in `curriculum/035572/00-course-map.md`. Both are read-only inputs.
 - **`.md?plan` pipeline:** `vite-plugins/lessonPlan.ts` turns `import x from './NN-slug.md?plan'`
-  into a validated JSON module (`src/course035572/parse.ts` + `schema.ts`, Zod). A malformed
+  into a validated JSON module (`src/course/parse.ts` + `schema.ts`, Zod). A malformed
   plan fails the build with file name and line. Formulas are typeset by KaTeX, loaded lazily
   only on course lessons.
-- **Publishing:** only ids in `PUBLISHED_LOADERS` (`src/course035572/index.ts`) are bundled,
-  and that list must equal `COURSE.published` in `outline.ts`. Publishing a lesson also means
+- **Publishing:** only ids in a course's `publishedLoaders` (`src/course/courses/<code>/detail.ts`) are bundled,
+  and that list must equal `published` in its `core.ts`. Publishing a lesson also means
   updating `docs/hub/hub.js` (`SOURCES.math`, `TITLES`) and the Math tile count in
   `docs/index.html`; `hubSync.test.ts` checks it. Currently published: 01, 02, 03.
+
+## The 035571 course
+
+A second Hebrew-only prep track, for questionnaire 035571 (geometric sequences, probability,
+plane geometry and trigonometry, function investigation, integrals, induction): 67 lessons
+planned, all required, 6 published (01 to 06, geometric sequences). Route `#/course/035571`;
+lesson ids are `571-NN-slug`. Unlike 035572 its course-specific UI strings (card, topic titles,
+achievements) are Hebrew only as well: the `en` fields carry the Hebrew text, and the hub's
+titles for it carry the Hebrew in both languages. Same pipeline and publishing rule as above,
+with sources in `curriculum/035571/` and code in `src/course/courses/035571/`. Currently
+published: 571-01 to 571-06; the rest show as "in writing".
 
 ## Commands
 
@@ -110,7 +121,7 @@ prose — see `Rich.tsx`.
 
 ## Status
 
-Six lessons, two topics, plus the 035572 course (3 of 53 lessons published), on the Bench skin. Home is a dashboard: a scrubbable hero graph,
+Six lessons, two topics, plus the 035572 course (3 of 53 lessons published) and the 035571 course (6 of 67), on the Bench skin. Home is a dashboard: a scrubbable hero graph,
 a continue/start card, a course-progress ring, quiz accuracy (the empty line is "no
 questions answered yet", not 0%), earned achievements, then lesson cards grouped by topic
 with a completion state. Lessons are never locked.

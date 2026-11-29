@@ -2,7 +2,7 @@
 // card, progress store, lesson route). Titles, dependencies, hours and page strings are in
 // detail.ts, loaded only by the course pages. outline.test.ts compares this file with the map.
 // This file must not import detail.ts or outline.ts (registry.test.ts checks the source).
-// Nothing is published yet: the course is registered but invisible (spec 19.1 item 6).
+// Lessons 01 to 06 are published; the rest of the course is still in writing.
 // Hebrew only (Guy, 29.11.2026): every `en` field carries the Hebrew text, never a translation.
 
 import type { CourseCore } from '../../types';
@@ -37,8 +37,22 @@ export const CORE_035571: CourseCore = {
     ...T("induction", 64, ["induction-principle", "induction-sums", "induction-sequences", "induction-flawed-proofs"]),
   ],
   // Approved by the owner after reading. detail.ts keeps one loader per id (a test checks).
-  published: [],
-  publishedTitles: {},
+  published: [
+    '571-01-sequences-intro',
+    '571-02-geometric-definition',
+    '571-03-geometric-behavior',
+    '571-04-geometric-sum',
+    '571-05-infinite-geometric-sum',
+    '571-06-series-operations',
+  ],
+  publishedTitles: {
+    '571-01-sequences-intro': "מהי סדרה: נוסחה לפי מקום וכלל נסיגה",
+    '571-02-geometric-definition': "סדרה הנדסית: מנה, איבר כללי וזיהוי",
+    '571-03-geometric-behavior': "התנהגות של סדרה הנדסית ומציאת מקום של איבר",
+    '571-04-geometric-sum': "סכום n האיברים הראשונים וסדרת הסכומים החלקיים",
+    '571-05-infinite-geometric-sum': "סכום אינסופי של סדרה הנדסית מתכנסת",
+    '571-06-series-operations': "פעולות על איברי הסדרה ותת-סדרות",
+  },
   card: {
     title: H("מסלול הכנה לשאלון 035571"),
     eyebrow: H("5 יח\"ל · כיתות י' ו-י\"א · שאלון 035571"),

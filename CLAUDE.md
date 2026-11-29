@@ -39,7 +39,7 @@ overclaim.
 | Subject | Path | What it is |
 |---|---|---|
 | **Nitrox Academy** | `apps/nitrox` | Enriched-air diving theory. The original, most mature app (migrated in from its own repo): chapters, assessment engine, mastery/spaced review, achievements, installable PWA with offline support. Has its own conventions — **read `apps/nitrox/CLAUDE.md`**. The UX reference for everything else. 11 lessons (5 + 6 across two chapters; the roadmap is excluded from the count). **Unlisted:** live at `/academy/subjects/nitrox/` for anyone with the link, but deliberately *not* shown anywhere on the hub or linked from other subjects (see below). |
-| **Math Academy** | `apps/math` | Two topics, 6 lessons, plus the **035572 track**: a Hebrew-only prep course for the 5-unit grade 12 questionnaire, 53 lessons planned (49 required, 4 enrichment), 3 published (lessons 01-03, vectors) at `#/course/035572`. The 6 lessons are **Derivatives** (rate of change, derivative rules, extremum points; grade י, 5-unit) and **Integrals** (area under a curve, Riemann sums, antiderivative; grade י"א, 5-unit). Topic content follows the official Ministry 5-unit curriculum PDF. Treat Math as the template for a *new* subject. |
+| **Math Academy** | `apps/math` | Two topics, 6 lessons, plus the **035572 track**: a Hebrew-only prep course for the 5-unit grade 12 questionnaire, 53 lessons planned (49 required, 4 enrichment), 3 published (lessons 01-03, vectors) at `#/course/035572`; and the **035571 track**: a second Hebrew-only prep course (geometric sequences, probability, plane geometry and trigonometry, function investigation, integrals, induction), 67 lessons planned, 6 published (lessons 01-06, geometric sequences) at `#/course/035571`, its course-specific UI strings Hebrew only too (the `en` fields carry the Hebrew text; its hub titles carry it in both languages). The 6 lessons are **Derivatives** (rate of change, derivative rules, extremum points; grade י, 5-unit) and **Integrals** (area under a curve, Riemann sums, antiderivative; grade י"א, 5-unit). Topic content follows the official Ministry 5-unit curriculum PDF. Treat Math as the template for a *new* subject. |
 | **Physics Academy** | `apps/physics` | Kinematics, 3 lessons (position vs time, velocity as slope, acceleration as area). Scaffolded from Math. Its feedback form still needs a real Web3Forms key (see "Open items"). |
 | **Chemistry Academy** | `apps/chemistry` | One topic, 6 lessons: **structure and bonding** (ionic, covalent, polarity, metallic, forces between molecules, comparing material types). Scaffolded from Math. The badge is the chapter name only — no grade, and no "5-unit" claim, because no Ministry chemistry source is cited. Feedback form still needs a real Web3Forms key (see "Open items"). |
 | **Code Graph Academy** | `apps/codegraph` | One topic, 7 lessons: how a coding agent uses precomputed code graphs, the three kinds, the landscape of formats and tools, and the topology at organization scale. Scaffolded from Chemistry. Not a school subject and **unlisted**, like Nitrox: live at `/academy/subjects/codegraph/`, not on the hub. Generic by rule: no company, tool, team or event names beyond the public sources in `CODEGRAPH_LLD.md` §2. Feedback form needs a real Web3Forms key. |
@@ -65,7 +65,7 @@ full feature set (no spaced-repetition mastery, no bottom-nav, no PWA in Math/Ph
    day-one requirement, not something added after a subject ships. A lesson, a quiz question,
    a UI label — if a learner can see it, it needs both languages before it ships. The hub does
    the same with `<span class="t-he">/<span class="t-en">` pairs. *One exception, Guy's decision:*
-   the lesson content of Math's 035572 course is Hebrew only (its UI chrome stays bilingual);
+   the lesson content of Math's 035572 and 035571 courses is Hebrew only (035571 also its course-specific strings) (its UI chrome stays bilingual);
    see `MATH_035572_LLD.md` §0. It is not a precedent for a new subject.
 2. **Lesson content is YAML, never hardcoded in components.** Titles, narrative paragraphs,
    quiz questions, answers and explanations live in `apps/<subject>/src/content/lessons/*.yaml`
@@ -205,10 +205,10 @@ self-unregistering service worker pattern.
     read `academy-<subject>:v1` — `state.lastVisited` must be that lesson id. The hub
     row then shows 0% and that lesson's YAML title.
 - **The 035572 course (Math).** Lesson plans are Markdown in `apps/math/curriculum/035572/lessons/`,
-  compiled to validated JSON by the `.md?plan` Vite plugin and rendered by `src/course035572/`
+  compiled to validated JSON by the `.md?plan` Vite plugin and rendered by `src/course/` (one folder per course in `courses/<code>/`; 035571 is built the same way, lessons `571-NN-slug`)
   (KaTeX is lazy, loaded only on course lessons). The outline (`outline.ts`) is checked against
-  `00-course-map.md`. Only ids in `PUBLISHED_LOADERS` (`src/course035572/index.ts`) ship, and that
-  list must equal `COURSE.published`. Publishing a lesson also means updating the hub (below);
+  `00-course-map.md`. Only ids in a course's `publishedLoaders` (`courses/<code>/detail.ts`) ship, and that
+  list must equal its `published` in `core.ts`. Publishing a lesson also means updating the hub (below);
   `hubSync.test.ts` fails otherwise. Course ids live in the same `lessonsCompleted` map.
 - **The hub reads this storage.** Each app's record is `{state, version}` as a JSON string at
   an idb-keyval key in the default `keyval-store`/`keyval` store: `nitrox-academy:v1`,
@@ -527,7 +527,7 @@ layout bug. Don't commit temp scripts.
   Nitrox Academy (mature; **unlisted** — reachable by its direct link only, removed from the hub);
   Math Academy (Derivatives + Integrals, 6 lessons, topic-grouped
   dashboard home with progress, accuracy, achievements; plus the 035572 course page, card and
-  lessons 01-03, hub tile counting 9 lessons in 3 topics); Physics Academy (kinematics, 3 lessons,
+  lessons 01-03, and the 035571 course, 6 of 67 lessons published, Hebrew only; hub tile counting 15 lessons in 4 topics); Physics Academy (kinematics, 3 lessons,
   same dashboard); Chemistry Academy (structure and bonding, 6 lessons, same dashboard); Code Graph Academy (7 lessons, **unlisted**); the "Bench" skin on all four. Every lesson page in
   Math, Physics, Chemistry and Code Graph has the position strip ("Lesson N of M · K more after
   this · D of M done" and a segmented bar linking every lesson; `components/LessonPosition.tsx`

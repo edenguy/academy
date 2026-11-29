@@ -78,12 +78,10 @@ export interface OutlineCheck {
   planFiles: string[];
   /** Outline edges that the map's graph does not draw, as `"a>b"` lesson numbers. */
   knownUndrawn: string[];
-  /** True while the course has no plan files yet: then none may exist outside the outline. */
-  plansPending?: boolean;
 }
 
 /** Registers the shared assertions for one course. */
-export function checkOutlineAgainstMap({ core, detail, mapText, planFiles, knownUndrawn, plansPending }: OutlineCheck): void {
+export function checkOutlineAgainstMap({ core, detail, mapText, planFiles, knownUndrawn }: OutlineCheck): void {
   const rows = mapRows(mapText);
   const optional = mapOptional(mapText);
   const byId = new Map(core.lessons.map((l) => [l.id, l]));
@@ -178,12 +176,9 @@ export function checkOutlineAgainstMap({ core, detail, mapText, planFiles, known
       for (const id of ids) expect(SIX_YAML).not.toContain(id);
     });
 
-    it('has a plan file for every lesson id, and no extra file', () => {
-      if (plansPending) {
-        for (const f of planFiles) expect(byId.has(f), `plan ${f} is not in the outline`).toBe(true);
-        return;
-      }
-      expect([...planFiles].sort()).toEqual(core.lessons.map((l) => l.id).sort());
+    it('has every plan file in the outline, and a plan file for every published id', () => {
+      for (const f of planFiles) expect(byId.has(f), `plan ${f} is not in the outline`).toBe(true);
+      for (const id of core.published) expect(planFiles, `no plan file for published ${id}`).toContain(id);
     });
 
     it('publishes real lessons: published = loader keys = title keys, and the titles agree', () => {

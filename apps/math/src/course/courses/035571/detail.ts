@@ -24,13 +24,19 @@ const topicTitle: Record<string, Localized> = {
 /**
  * The production build ships only the published lessons: one explicit lazy import each, so a
  * plan nobody approved is never in docs/. This list must equal CORE_035571.published (a test checks).
- * Each import is a literal so Vite can split it into its own chunk. Nothing is published yet.
+ * Each import is a literal so Vite can split it into its own chunk.
  */
-const publishedLoaders: Record<string, Loader> = {};
+const publishedLoaders: Record<string, Loader> = {
+  '571-01-sequences-intro': () => import('../../../../curriculum/035571/lessons/571-01-sequences-intro.md?plan').then((m) => m.default),
+  '571-02-geometric-definition': () => import('../../../../curriculum/035571/lessons/571-02-geometric-definition.md?plan').then((m) => m.default),
+  '571-03-geometric-behavior': () => import('../../../../curriculum/035571/lessons/571-03-geometric-behavior.md?plan').then((m) => m.default),
+  '571-04-geometric-sum': () => import('../../../../curriculum/035571/lessons/571-04-geometric-sum.md?plan').then((m) => m.default),
+  '571-05-infinite-geometric-sum': () => import('../../../../curriculum/035571/lessons/571-05-infinite-geometric-sum.md?plan').then((m) => m.default),
+  '571-06-series-operations': () => import('../../../../curriculum/035571/lessons/571-06-series-operations.md?plan').then((m) => m.default),
+};
 
 // The dev server opens every plan, for reading before publishing. `import.meta.env.DEV` is a
-// build-time constant, so the glob below is dropped from the production bundle. No plan files
-// exist yet, so the glob is empty.
+// build-time constant, so the glob below is dropped from the production bundle.
 const loaders: Record<string, Loader> = import.meta.env.DEV
   ? Object.fromEntries(
       Object.entries(

@@ -47,12 +47,14 @@ describe('hub stays in step with the published course lessons', () => {
     expect(Number(m![1])).toBe(expectedCounted.length);
   });
 
-  it('TITLES has the Hebrew outline title and the generic English label per published id', () => {
+  it('TITLES has the Hebrew outline title per published id; English is the generic label, or the same Hebrew for the Hebrew-only course 035571', () => {
     for (const l of published) {
       const m = new RegExp(`'${l.id}':\\s*\\{\\s*en:\\s*'([^']*)',\\s*he:\\s*'([^']*)'`).exec(hubJs);
       expect(m, `TITLES entry for ${l.id}`).not.toBeNull();
       expect(m![2]).toBe(l.course.publishedTitles[l.id]);
-      expect(m![1]).toBe(`Questionnaire ${l.course.code} · lesson ${l.number}`);
+      expect(m![1]).toBe(
+        l.course.code === '035571' ? l.course.publishedTitles[l.id] : `Questionnaire ${l.course.code} · lesson ${l.number}`,
+      );
     }
   });
 

@@ -8,7 +8,7 @@ import { checkOutlineAgainstMap, mapHours, mapOptional, mapRows } from '../../__
 // The outline is typed by hand; the course map is the source. This test is the guard: the shared
 // checks (courseMap.ts) plus every literal fact of this course.
 
-// No plan file exists yet; the glob is empty and the shared check runs with `plansPending`.
+// Six of the 67 plans exist so far; the shared check wants every plan in the outline and every published id to have one.
 const plans = import.meta.glob('../../../../curriculum/035571/lessons/*.md', { query: '?raw', import: 'default', eager: true });
 
 checkOutlineAgainstMap({
@@ -17,7 +17,6 @@ checkOutlineAgainstMap({
   mapText: courseMap,
   planFiles: Object.keys(plans).map((p) => p.split('/').pop()!.replace(/\.md$/, '')),
   knownUndrawn: [],
-  plansPending: true,
 });
 
 describe('outline against 00-course-map.md', () => {
@@ -81,9 +80,10 @@ describe('outline against 00-course-map.md', () => {
     for (const id of ids) expect(existing).not.toContain(id);
   });
 
-  it('publishes nothing yet, with no production loader', () => {
-    expect(COURSE.published).toEqual([]);
-    expect(Object.keys(detail.publishedLoaders)).toEqual([]);
+  it('publishes lessons 01 to 06, each with one production loader', () => {
+    const six = LESSONS.slice(0, 6).map((l) => l.id);
+    expect(COURSE.published).toEqual(six);
+    expect(Object.keys(detail.publishedLoaders)).toEqual(six);
     expect(COURSE.id).toBe('035571');
     for (const id of COURSE.published) expect(lessonById(id), id).toBeDefined();
   });
