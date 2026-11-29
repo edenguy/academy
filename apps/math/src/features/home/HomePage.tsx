@@ -6,7 +6,9 @@ import { TOPICS, TOPIC_ORDER } from '@/content/topics';
 import { pick } from '@bench/content/localize';
 import { useLocale } from '@/app/providers';
 import { useProgress, type AchievementId } from '@/progress/store';
-import { useCourseProgress, useNextLesson, useQuizAccuracy, useTopicProgress } from '@/progress/selectors';
+import { useContinue, useCourseProgress, useNextLesson, useQuizAccuracy, useTopicProgress } from '@/progress/selectors';
+import { CourseCard } from '@/course035572/CourseCard';
+import { COURSE } from '@/course035572/outline';
 import { Icon } from '@bench/ui/Icon';
 import { Card } from '@bench/ui/Card';
 import { LinkButton } from '@bench/ui/Button';
@@ -84,7 +86,7 @@ function ProgressSection() {
   const { locale } = useLocale();
   const course = useCourseProgress();
   const accuracy = useQuizAccuracy();
-  const next = useNextLesson();
+  const next = useContinue();
   const achievements = useProgress((s) => s.achievements);
   const unlocked = (Object.entries(achievements) as [AchievementId, number][]).sort((a, b) => b[1] - a[1]);
 
@@ -96,8 +98,19 @@ function ProgressSection() {
             <div className="text-[12.5px] font-semibold uppercase tracking-[0.1em] text-accent mb-1">
               {next.resumed ? t('dashboard.continueTitle') : t('dashboard.startTitle')}
             </div>
-            <div className="font-display font-bold text-ink text-[19px] leading-snug">{pick(next.lesson.title, locale)}</div>
-            <div className="text-sm text-ink-2 mt-0.5">{pick(TOPICS[next.lesson.topic].title, locale)}</div>
+            {next.kind === 'course' ? (
+              <>
+                <div className="font-display font-bold text-ink text-[19px] leading-snug">
+                  <bdi lang="he" dir="rtl">{next.lesson.title}</bdi>
+                </div>
+                <div className="text-sm text-ink-2 mt-0.5">{t('course.title')}</div>
+              </>
+            ) : (
+              <>
+                <div className="font-display font-bold text-ink text-[19px] leading-snug">{pick(next.lesson.title, locale)}</div>
+                <div className="text-sm text-ink-2 mt-0.5">{pick(TOPICS[next.lesson.topic].title, locale)}</div>
+              </>
+            )}
           </div>
           <div className="shrink-0" data-fab-avoid>
             <LinkButton to={`/lesson/${next.lesson.id}`} size="lg">
@@ -228,6 +241,15 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {COURSE.published.length > 0 && (
+        <section className="space-y-4">
+          <header className="plate">
+            <h2 className="text-[22px] md:text-[26px] font-bold text-ink">{t('home.tracksTitle')}</h2>
+          </header>
+          <CourseCard />
+        </section>
+      )}
 
       <section className="space-y-10 md:space-y-14">
         <header className="plate">
