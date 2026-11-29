@@ -34,12 +34,12 @@ bilingual.
 
 A second Hebrew-only prep track, for questionnaire 035571 (geometric sequences, probability,
 plane geometry and trigonometry, function investigation, integrals, induction): 67 lessons
-planned, all required, 35 published (01 to 35: geometric sequences, probability, plane geometry, trigonometry). Route `#/course/035571`;
+planned, all required, 45 published (01 to 45: geometric sequences, probability, plane geometry, trigonometry, function investigation (part 1)). Route `#/course/035571`;
 lesson ids are `571-NN-slug`. Unlike 035572 its course-specific UI strings (card, topic titles,
 achievements) are Hebrew only as well: the `en` fields carry the Hebrew text, and the hub's
 titles for it carry the Hebrew in both languages. Same pipeline and publishing rule as above,
 with sources in `curriculum/035571/` and code in `src/course/courses/035571/`. Currently
-published: 571-01 to 571-35; the rest show as "in writing".
+published: 571-01 to 571-45; the rest show as "in writing".
 
 ## Commands
 
@@ -121,7 +121,7 @@ prose — see `Rich.tsx`.
 
 ## Status
 
-Six lessons, two topics, plus the 035572 course (3 of 53 lessons published) and the 035571 course (35 of 67), on the Bench skin. Home is a dashboard: a scrubbable hero graph,
+Six lessons, two topics, plus the 035572 course (3 of 53 lessons published) and the 035571 course (45 of 67), on the Bench skin. Home is a dashboard: a scrubbable hero graph,
 a continue/start card, a course-progress ring, quiz accuracy (the empty line is "no
 questions answered yet", not 0%), earned achievements, then lesson cards grouped by topic
 with a completion state. Lessons are never locked.

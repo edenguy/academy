@@ -87,7 +87,7 @@ export const LESSONS: OutlineLesson[] = [
   { id: "571-39-polynomial-derivative-tangent", number: 39, topic: "functions", title: "נגזרת של פולינום ומשוואת משיק", optional: false, requires: ["571-38-derivative-meaning"] },
   { id: "571-40-polynomial-investigation", number: 40, topic: "functions", title: "חקירת פולינום", optional: false, requires: ["571-39-polynomial-derivative-tangent", "571-37-polynomial-factors"] },
   { id: "571-41-function-derivative-graphs", number: 41, topic: "functions", title: "גרף הפונקציה מול גרף הנגזרת", optional: false, requires: ["571-40-polynomial-investigation"] },
-  { id: "571-42-product-chain-rules", number: 42, topic: "functions", title: "נגזרת של מכפלה ושל פונקציה מורכבת", optional: false, requires: ["571-39-polynomial-derivative-tangent"] },
+  { id: "571-42-product-chain-rules", number: 42, topic: "functions", title: "נגזרת של מכפלה ושל פונקציה מורכבת", optional: false, requires: ["571-39-polynomial-derivative-tangent", "571-40-polynomial-investigation"] },
   { id: "571-43-second-derivative", number: 43, topic: "functions", title: "נגזרת שנייה, קעירות ונקודות פיתול", optional: false, requires: ["571-41-function-derivative-graphs", "571-42-product-chain-rules"] },
   { id: "571-44-rational-asymptotes", number: 44, topic: "functions", title: "פונקציה רציונלית: תחום, אסימפטוטות ואי-רציפות סליקה", optional: false, requires: ["571-36-graphs-transformations"] },
   { id: "571-45-rational-investigation", number: 45, topic: "functions", title: "נגזרת של מנה וחקירת פונקציה רציונלית", optional: false, requires: ["571-44-rational-asymptotes", "571-42-product-chain-rules", "571-43-second-derivative"] },

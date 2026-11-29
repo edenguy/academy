@@ -62,6 +62,16 @@ const publishedLoaders: Record<string, Loader> = {
   '571-33-trig-identities': () => import('../../../../curriculum/035571/lessons/571-33-trig-identities.md?plan').then((m) => m.default),
   '571-34-trig-in-circle': () => import('../../../../curriculum/035571/lessons/571-34-trig-in-circle.md?plan').then((m) => m.default),
   '571-35-trig-proofs': () => import('../../../../curriculum/035571/lessons/571-35-trig-proofs.md?plan').then((m) => m.default),
+  '571-36-graphs-transformations': () => import('../../../../curriculum/035571/lessons/571-36-graphs-transformations.md?plan').then((m) => m.default),
+  '571-37-polynomial-factors': () => import('../../../../curriculum/035571/lessons/571-37-polynomial-factors.md?plan').then((m) => m.default),
+  '571-38-derivative-meaning': () => import('../../../../curriculum/035571/lessons/571-38-derivative-meaning.md?plan').then((m) => m.default),
+  '571-39-polynomial-derivative-tangent': () => import('../../../../curriculum/035571/lessons/571-39-polynomial-derivative-tangent.md?plan').then((m) => m.default),
+  '571-40-polynomial-investigation': () => import('../../../../curriculum/035571/lessons/571-40-polynomial-investigation.md?plan').then((m) => m.default),
+  '571-41-function-derivative-graphs': () => import('../../../../curriculum/035571/lessons/571-41-function-derivative-graphs.md?plan').then((m) => m.default),
+  '571-42-product-chain-rules': () => import('../../../../curriculum/035571/lessons/571-42-product-chain-rules.md?plan').then((m) => m.default),
+  '571-43-second-derivative': () => import('../../../../curriculum/035571/lessons/571-43-second-derivative.md?plan').then((m) => m.default),
+  '571-44-rational-asymptotes': () => import('../../../../curriculum/035571/lessons/571-44-rational-asymptotes.md?plan').then((m) => m.default),
+  '571-45-rational-investigation': () => import('../../../../curriculum/035571/lessons/571-45-rational-investigation.md?plan').then((m) => m.default),
 };
 
 // The dev server opens every plan, for reading before publishing. `import.meta.env.DEV` is a

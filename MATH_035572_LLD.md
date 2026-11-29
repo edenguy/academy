@@ -1478,3 +1478,7 @@ differs from the text above:
 #### Step 7d (publish 571-28 to 571-35), as built
 
 - Same pattern for the eight trigonometry lessons; hub `total` 36 -> 44, tile `44 שיעורים · 7 נושאים`.
+
+#### Step 7e (publish 571-36 to 571-45), as built
+
+- Same pattern for the first ten function-investigation lessons; the review added `requires` 40 -> 42 (map row, graph and outline together); hub `total` 44 -> 54, tile `54 שיעורים · 8 נושאים`.

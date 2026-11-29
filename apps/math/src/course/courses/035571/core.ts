@@ -2,7 +2,7 @@
 // card, progress store, lesson route). Titles, dependencies, hours and page strings are in
 // detail.ts, loaded only by the course pages. outline.test.ts compares this file with the map.
 // This file must not import detail.ts or outline.ts (registry.test.ts checks the source).
-// Lessons 01 to 35 are published; the rest of the course is still in writing.
+// Lessons 01 to 45 are published; the rest of the course is still in writing.
 // Hebrew only (Guy, 29.11.2026): every `en` field carries the Hebrew text, never a translation.
 
 import type { CourseCore } from '../../types';
@@ -73,6 +73,16 @@ export const CORE_035571: CourseCore = {
     '571-33-trig-identities',
     '571-34-trig-in-circle',
     '571-35-trig-proofs',
+    '571-36-graphs-transformations',
+    '571-37-polynomial-factors',
+    '571-38-derivative-meaning',
+    '571-39-polynomial-derivative-tangent',
+    '571-40-polynomial-investigation',
+    '571-41-function-derivative-graphs',
+    '571-42-product-chain-rules',
+    '571-43-second-derivative',
+    '571-44-rational-asymptotes',
+    '571-45-rational-investigation',
   ],
   publishedTitles: {
     '571-01-sequences-intro': "מהי סדרה: נוסחה לפי מקום וכלל נסיגה",
@@ -110,6 +120,16 @@ export const CORE_035571: CourseCore = {
     '571-33-trig-identities': "זהויות של סכום זוויות ושל זווית כפולה",
     '571-34-trig-in-circle': "טריגונומטריה במעגל: מעגל חוסם ומעגל חסום",
     '571-35-trig-proofs': "ביטויים עם פרמטרים והוכחות בטריגונומטריה",
+    '571-36-graphs-transformations': "גרפים ופעולות על פונקציות",
+    '571-37-polynomial-factors': "פונקציות חזקה, זוגיות ופולינום כמכפלת גורמים",
+    '571-38-derivative-meaning': "הנגזרת: קצב שינוי ושיפוע המשיק",
+    '571-39-polynomial-derivative-tangent': "נגזרת של פולינום ומשוואת משיק",
+    '571-40-polynomial-investigation': "חקירת פולינום",
+    '571-41-function-derivative-graphs': "גרף הפונקציה מול גרף הנגזרת",
+    '571-42-product-chain-rules': "נגזרת של מכפלה ושל פונקציה מורכבת",
+    '571-43-second-derivative': "נגזרת שנייה, קעירות ונקודות פיתול",
+    '571-44-rational-asymptotes': "פונקציה רציונלית: תחום, אסימפטוטות ואי-רציפות סליקה",
+    '571-45-rational-investigation': "נגזרת של מנה וחקירת פונקציה רציונלית",
   },
   card: {
     title: H("מסלול הכנה לשאלון 035571"),
