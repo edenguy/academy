@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { applyLocaleToDocument } from '@/i18n';
-import type { Locale } from '@/content/localize';
+import type { Locale } from '@bench/content/localize';
 import { useProgress, type ThemePreference as Theme } from '@/progress/store';
 
 interface Ctx {

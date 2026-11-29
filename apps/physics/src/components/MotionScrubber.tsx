@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
 import { motion } from 'motion/react';
 import { SCENARIOS, type ScenarioId } from '@/physics/kinematics';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { ScrubberExplorerConfig } from '@/content/schema';
-import { Card } from './ui/Card';
-import { Icon } from './ui/Icon';
+import { Card } from '@bench/ui/Card';
+import { Icon } from '@bench/ui/Icon';
 
 const VB_W = 640;
 const VB_H = 320;

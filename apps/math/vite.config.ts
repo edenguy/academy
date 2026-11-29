@@ -12,8 +12,17 @@ export default defineConfig({
   base,
   plugins: [lessonPlan(), react(), tailwindcss()],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    // Files under packages/bench live outside this app, so a bare import in them
+    // ("react", "clsx") has no node_modules above it. dedupe resolves these from this app.
+    dedupe: ['react', 'react-dom', 'react-router-dom', 'react-i18next', 'i18next',
+             'zustand', 'idb-keyval', 'clsx', 'motion', 'zod'],
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@bench': fileURLToPath(new URL('../../packages/bench/src', import.meta.url)),
+    },
   },
+  // The dev server refuses files outside the app root unless they are allowed.
+  server: { fs: { allow: ['.', '../../packages/bench'] } },
   build: {
     target: 'es2022',
     sourcemap: false,

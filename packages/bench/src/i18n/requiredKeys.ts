@@ -1,0 +1,45 @@
+/**
+ * Every UI string key a shared component in packages/bench reads. Each app keeps its own
+ * locales/{en,he}.json; requiredKeys.test.ts checks that all of these exist in both, in
+ * whichever app is running the test. When a shared component starts reading a new key, add it
+ * here. (Per-achievement keys are per app and are not listed.)
+ */
+export const BENCH_REQUIRED_KEYS: string[] = [
+  'app.name',
+  'common.close',
+  'dashboard.achievementUnlocked',
+  'feedback.emailLabel',
+  'feedback.error',
+  'feedback.fileChoose',
+  'feedback.fileLabel',
+  'feedback.messageLabel',
+  'feedback.open',
+  'feedback.send',
+  'feedback.sending',
+  'feedback.subtitle',
+  'feedback.success',
+  'feedback.title',
+  'feedback.typeBug',
+  'feedback.typeFeature',
+  'feedback.typeIdea',
+  'feedback.typeQuestion',
+  'lesson.position.afterMany',
+  'lesson.position.afterOne',
+  'lesson.position.aria',
+  'lesson.position.done',
+  'lesson.position.last',
+  'lesson.position.of',
+  'lesson.position.segment',
+  'lesson.position.state.current',
+  'lesson.position.state.done',
+  'lesson.position.state.todo',
+  'quiz.check',
+  'quiz.correct',
+  'quiz.finished',
+  'quiz.incorrect',
+  'quiz.next',
+  'quiz.numericPlaceholder',
+  'quiz.progress',
+  'quiz.retake',
+  'quiz.tryAgain',
+];

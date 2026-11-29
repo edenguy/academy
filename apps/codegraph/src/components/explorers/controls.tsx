@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { clsx } from 'clsx';
-import { Icon, type IconName } from '@/components/ui/Icon';
+import { Icon, type IconName } from '@bench/ui/Icon';
 import { Ident } from '@/components/Ident';
 
 /** Small controls shared by the explorers: bench caption, readout tiles, segmented control, switch, slider. */

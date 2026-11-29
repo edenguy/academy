@@ -3,17 +3,19 @@ import { useTranslation } from 'react-i18next';
 import { isLongInlineTex } from './blocksUtil';
 
 // KaTeX is a dynamic import so it is its own chunk, fetched once and cached for all lessons.
-type Katex = typeof import('katex').default;
+type Katex = { renderToString: typeof import('katex').renderToString };
 let katex: Katex | null = null;
 let katexLoad: Promise<Katex> | null = null;
 const waiting = new Set<() => void>();
 
 export function loadKatex(): Promise<Katex> {
   katexLoad ??= import('katex').then((m) => {
-    katex = m.default;
+    // The ESM build has a default export; the @types fallback only names the functions.
+    const k: Katex = (m as { default?: Katex }).default ?? m;
+    katex = k;
     waiting.forEach((f) => f());
     waiting.clear();
-    return katex;
+    return k;
   });
   return katexLoad;
 }

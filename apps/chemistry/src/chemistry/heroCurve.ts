@@ -1,5 +1,5 @@
 import { netDipole } from './dipole';
-import type { HeroCurveConfig } from '@/components/HeroSignature';
+import type { HeroCurveConfig } from '@bench/components/HeroSignature';
 
 /**
  * Hero signature for Chemistry Academy. The curve is `netDipole` — the same vector sum

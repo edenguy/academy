@@ -1,5 +1,5 @@
 import type { Lesson } from '@/content/schema';
-import type { SignatureCurve, SignatureDraw } from '@/components/LessonSignature';
+import type { SignatureCurve, SignatureDraw } from '@bench/components/LessonSignature';
 import { cadenceTicks } from './signatureHelpers';
 import { dependents } from './graph';
 import { logBarPercent, indexBuilds } from './scale';

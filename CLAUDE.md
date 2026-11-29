@@ -111,11 +111,14 @@ academy/                         (this repo)
 ├── README.md                     setup, Pages config, "adding a subject" walkthrough
 ├── HUB_LLD.md                    hub design spec (incl. §11 "inviting landing", implemented)
 ├── SUBJECT_APP_SKIN_LLD.md       Math/Physics "Bench" skin spec (implemented)
+├── SHARED_BENCH_LLD.md           the shared Bench package: what is shared, how it is wired, the parity gate (implemented)
 ├── BACKGROUND_LLD.md             the Paper layer: floating napkins / bubbles (Revision 2 = current design; Revision 1 = what is built)
 ├── CODEGRAPH_LLD.md              Code Graph Academy spec (unlisted subject)
 ├── STATE_MACHINES.md             the explicit state machines (quiz, feedback, toast, Nitrox run) and the deferred ones
-├── SHARED_BENCH_LLD.md           spec for one shared Bench package for Math/Physics/Chemistry/Code Graph (branch guy/shared-bench, in progress)
 ├── scripts/                      hub-level tooling (render-og-cards.mjs, check-paper-sync.mjs, ...)
+├── packages/bench/src/           shared source for the four Bench-skin apps (no package.json; reached
+│                                 through the `@bench` alias): ui/, components/, app/, audio/, content/,
+│                                 i18n/, progress/, styles/base.css
 ├── apps/                         SOURCE — never served, never deployed directly
 │   ├── nitrox/                    see apps/nitrox/CLAUDE.md
 │   ├── math/                      Math Academy
@@ -131,14 +134,19 @@ academy/                         (this repo)
         ├── nitrox/ math/ physics/ chemistry/ codegraph/  built output of the matching app
 ```
 
-Each subject is a fully independent app — own `package.json`, own Vite+React+Tailwind v4+
-Zod+i18next build, own content, own `vite.config.ts` (`base: '/academy/subjects/<subject>/'`,
+Each subject is still an independent app — own `package.json` and lockfile, own Vite+React+
+Tailwind v4+Zod+i18next build, own content, own `vite.config.ts` (`base: '/academy/subjects/<subject>/'`,
 `outDir: '../../docs/subjects/<subject>'`). **A subject never imports another subject's code.**
-Math and Physics are deliberately near-duplicates of one scaffold; what's genuinely shared
-(a UI primitive, the progress store, the review-export scripts) gets pulled into a common
-package only once it's duplicated enough to prove it's really shared — not speculatively. When
-you change a scaffold piece that exists in both (skin tokens, progress store, `Quiz`,
-`ProgressRing`), apply it to both unless there's a reason not to, and say so in the PR.
+What the four Bench-skin apps (Math, Physics, Chemistry, Code Graph) share lives in
+`packages/bench/src`, reached through the `@bench` alias (see `SHARED_BENCH_LLD.md`): the UI
+primitives, `Quiz`, `LessonPosition`, `LessonSignature`, `HeroSignature`, `FeedbackWidget`,
+`AchievementToast`, the state machines, the ambient audio, the locale helpers and the
+required-key guard, the progress store factory with `sanitize.ts`/`compute.ts`, and
+`styles/base.css`. What stays per app: content, explorers, palette in `styles.css`, the UI
+strings in `locales/*.json`, achievements, `Shell.tsx` (Web3Forms key, toast look) and,
+for Code Graph, its own scaled `HeroSignature`. **A change in `packages/bench` changes all four live apps:**
+rebuild and commit all four `docs/subjects/<s>/` and run the parity script (see "Verification").
+Physics keeps its own progress store (it has an `unlock` flow); Nitrox shares nothing.
 
 **Retiring a subject's URL is not just deleting its folder.** If the subject registered a
 service worker (Nitrox does, via `vite-plugin-pwa`), a returning visitor's browser may still be
@@ -184,7 +192,7 @@ self-unregistering service worker pattern.
     started, so the row stays hidden while the learner is inside a lesson. Math,
     Physics, and Chemistry wait for `hydrated` before `visitLesson`
     (`apps/<subject>/src/features/lesson/LessonPage.tsx`). Math and Chemistry
-    `mergePersisted` (`src/progress/sanitize.ts`) keeps a `lastVisited`, completion,
+    `mergePersisted` (`packages/bench/src/progress/sanitize.ts`, used by the store factory) keeps a `lastVisited`, completion,
     attempt, or achievement already in memory. Physics does the same in
     `mergePersisted` (`apps/physics/src/progress/store.ts`) and still lets a saved
     record replace the legacy `academy-physics:completed` seed. Keep that pair when
@@ -200,13 +208,13 @@ self-unregistering service worker pattern.
 - **Pre-paint script:** each app's `index.html` sets `lang`/`dir`/theme synchronously before
   React mounts (no flash of wrong direction or theme); the store mirrors settings back to
   `localStorage` so this keeps working. Don't break it when touching providers.
-- **Skin:** the shared "Bench" skin (`src/styles.css`, `components/ui/*`) — layered surfaces
+- **Skin:** the shared "Bench" skin (base in `packages/bench/src/styles/base.css`, palette and app-only blocks in the app's `src/styles.css`, primitives in `packages/bench/src/ui/*`) — layered surfaces
   (`elev-0/1/2`), per-subject palette on one shared system, Rubik type. Spec and rationale:
   `SUBJECT_APP_SKIN_LLD.md`. Math = violet `#6250d6` → pink `#e87ba4`; Physics = indigo
   `#3457d1` → cyan `#17a3e8`; Chemistry = amber `#e0922a` → teal `#14998a` on the favicon,
   with `#8a4e08` as text (the bright amber fails as text on the paper). Code Graph = plum `#96218a` with lime `#8fbf26` (lime is never text in light mode). Use the `--axis` token for chart axes (they were invisible once).
-- **Feedback widget:** `components/FeedbackWidget.tsx` posts to Web3Forms with a per-subject
-  public access key constant (not a secret). It auto-hides over anything marked
+- **Feedback widget:** `packages/bench/src/components/FeedbackWidget.tsx` posts to Web3Forms with a
+  per-subject public access key constant in the app's `Shell.tsx` (not a secret). It auto-hides over anything marked
   `data-fab-avoid` — mark any new bottom-of-screen CTA with it.
 
 ## UX approach
@@ -251,6 +259,11 @@ means:
 **Verification checklist** (each is something that has bitten us):
 
 - `cd apps/<subject> && npm run check` — typecheck + tests + build, must be clean.
+- **After any change in `packages/bench` or a Bench-skin app's look:** run all four `npm run check`s,
+  then the parity script: `BENCH_PARITY_DIR=<dir> node apps/math/scripts/bench-parity.mjs capture
+  <name> --from-docs` and `compare baseline <name>` (160 screenshots, plus Math's `glass.json`). A
+  refactor must show 160 of 160 identical; a deliberate visual change shows exactly the shots it
+  should (see `SHARED_BENCH_LLD.md` section 6).
 - Browser pass (Playwright) at **390 and 1440 px × HE/EN × light/dark**: no console errors, no
   horizontal overflow (`scrollWidth === clientWidth`), no raw i18n keys, toggles work. Check the
   *interaction*, not just the render (drag the slider, answer a quiz, reload and confirm progress
@@ -333,12 +346,10 @@ R0–R11 of that file). The rules that are easy to break:
   everything, on every page. Every piece of text sits on a glass surface (a card, a bench, or
   a `.plate` for text that used to stand on the page) or on a solid one. Text straight on a
   napkin is unreadable; that was measured in Revision 1 and still holds.
-- **The glass alphas are measured, not chosen by eye.** They are the `--g-*` tokens in
-  `apps/math/src/styles.css`, last tuned in `BACKGROUND_LLD.md` R12.2 (which supersedes R4): as
-  built, light pane 0.40, bench 0.56, bar 0.62, well 0.90, chip 0.86, blur 14 px; dark pane
-  0.54, bench 0.64, blur 18 px; without blur (`-clear`) pane 0.84, bench 0.88. The code is the
-  source of truth; if these numbers and the code differ, the code wins and this line is stale.
-  They hold the weakest text colour at 4.5:1 over the densest napkin by a thin margin. Do not lower one, add
+- **The glass alphas are measured, not chosen by eye.** The values are the `--g-*` tokens at the
+  top of `apps/math/src/styles.css` (pane, bench, well and chip, each with a `-clear` fallback
+  for no blur); read them there, not from a number in prose. They hold the weakest text colour
+  at 4.5:1 over the densest napkin by a thin margin. Do not lower one, add
   an ink or darken a napkin token without re-running the contrast sampling
   (`BACKGROUND_LLD.md` R9 item 6).
 - **The engine decides what the device can afford** and tells CSS through `data-paper` on
@@ -381,20 +392,23 @@ R0–R11 of that file). The rules that are easy to break:
 ## How to add a new academy subject
 
 1. `cp -r apps/math apps/<subject>` (or `apps/physics`) as the scaffold. Fix the stale name in
-   `package.json` *and* `package-lock.json`.
+   `package.json` *and* `package-lock.json`. The `@bench` alias paths are relative and keep
+   working from the new folder; keep the `dedupe` list in `vite.config.ts` unchanged. Do not
+   copy shared files into the app.
 2. Rewrite content: new `src/content/lessons/*.yaml`, update `content/schema.ts` if you need
    different explorer shapes, update `src/i18n/locales/{en,he}.json` for the app's own copy.
-   Rename the progress store key (`academy-<subject>:v1`) and the pre-paint script's
+   Set `storageKey` and `themeKey` in `src/progress/store.ts` (`academy-<subject>:v1`,
+   `academy-<subject>:theme`), the locale key in `src/i18n/index.ts`, and the pre-paint script's
    localStorage keys; rewrite achievements for the subject. Never copy another subject's lesson
-   text or facts. The Math scaffold already records `visitLesson` only after `hydrated`
-   and keeps that progress in `mergePersisted`. If you rewrite the lesson page or the
+   text or facts. The Math scaffold already records `visitLesson` only after `hydrated`,
+   and the shared store keeps that progress in `mergePersisted`. If you rewrite the lesson page or the
    merge, keep that pair (see "Progress system" above) or the new subject stays hidden
    in Your courses.
 3. `vite.config.ts`: `base: '/academy/subjects/<subject>/'`, `outDir: '../../docs/subjects/<subject>'`.
 4. Give it its own logo mark and a subject palette (extend the Bench tokens; keep the system
    shared, the palette per subject).
 5. Feedback widget: create a Web3Forms key for it at web3forms.com (enter
-   `edenguy+academy-<subject>@gmail.com`; they email the key) and set the constant.
+   `edenguy+academy-<subject>@gmail.com`; they email the key) and set the constant in `src/app/Shell.tsx`.
 6. Add it in **three places** on the hub: a tile in the subjects grid (`docs/index.html`: Hebrew
    *and* English name — the app's `<title>` is the source — one-line promise, honest inline-SVG
    preview, real lesson count), a node `<g class="node">` + an `.axis-chip` in the hero handle,
@@ -480,6 +494,10 @@ layout bug. Don't commit temp scripts.
   need `direction: ltr`, and the fill gradient must be `90deg` — an RTL override once painted the
   fill backwards in Hebrew.
 - **Sticky `:hover` on touch** → gate every hover rule with `@media (hover: hover)`.
+- **Bare imports in `packages/bench` need `dedupe`** in each app's `vite.config.ts` (and the
+  vitest config) or two copies of React/zustand/motion load. Tailwind needs the `@source` line for
+  the package. A Tailwind class passed as a prop (the toast `look`) must be a literal string in the
+  app's source.
 - **Quiz state leaks across lessons** if `<Quiz>` isn't keyed by lesson id (the route reuses the
   component) — keep `key={lesson.id}`.
 - **Nitrox PWA** uses `registerType: 'prompt'` — returning visitors can be served old caches;
@@ -500,19 +518,6 @@ layout bug. Don't commit temp scripts.
   this · D of M done" and a segmented bar linking every lesson; `components/LessonPosition.tsx`
   over pure `content/position.ts`).
 - **Open items:**
-  - **Shared Bench package (in progress).** Spec: `SHARED_BENCH_LLD.md` on branch
-    `guy/shared-bench`: shared source in `packages/bench/src/` behind a `@bench` alias, moved in
-    nine stages (0 parity harness, 1 wiring + identical files, 2 base CSS, 3 icons, 4
-    LessonPosition + Quiz, 5 feedback + toast, 6 i18n, 7 progress, 8 docs), each stage green in
-    all four apps with zero differing pixels against the stage-0 screenshots. Hub and Nitrox
-    stay out. Waiting on Guy: fix `rounded-pill` (below), whether Physics's differently built
-    store converges later, keeping the parity script as tooling.
-  - **`rounded-pill` does nothing in Math, Physics and Chemistry** (about 70 uses): only Code
-    Graph defines `--radius-pill` in its `@theme`, so the others render those elements with
-    square ends (the position strip's bar included). Fixing it is a visible change; ask Guy.
-  - **Un-gated hover in Math, Physics and Chemistry:** `.elev-1.is-link:hover .signature-handle`
-    and `.ledge:hover` in `src/styles.css` sit outside `@media (hover: hover)` (Code Graph gates
-    them). Gate them (the shared base CSS stage does).
   - Physics feedback form is inert until a real Web3Forms key replaces
     `REPLACE_WITH_WEB3FORMS_KEY_FOR_academy-physics` in
     `apps/physics/src/components/FeedbackWidget.tsx` (Guy does the web3forms.com signup).
@@ -540,5 +545,10 @@ layout bug. Don't commit temp scripts.
   button, 50 of the 51 payloads: M35 waits for the `tan` / `tg` notation to be confirmed).
   Next: Physics, Chemistry and the hub on the same model; Nitrox bubbles still gated on Guy's
   go-ahead. 1a-v2 is live in Math and still has had no real-phone check (R9 item 14).
+- **Shared Bench package: built** (`packages/bench`, `SHARED_BENCH_LLD.md`). Open follow-ups from
+  that spec, each a visible change that needs Guy: **V1** one base for all four (`--radius-pill` and
+  the button/link colour layering; 72 elements meant to be pills render square in three apps),
+  **V2** one toast look, one set of icon paths and one `HeroSignature` (Code Graph's scaled
+  version), **P1** Physics on `createProgressStore`.
 - **Not started:** Nitrox is unchanged by the Bench/dashboard work (it is the reference, by
   design).

@@ -123,11 +123,10 @@ not a trophy).
 
 ## 2. Tokens
 
-`styles.css` in each app gets two clearly fenced blocks. Block A (**SKIN BASE**) is
-byte-identical in `apps/math`, `apps/physics`, and `apps/chemistry` — mark it with
-`/* === SKIN BASE — identical in apps/math, apps/physics, and apps/chemistry; keep in sync (diff them) === */`.
-Block B (**PALETTE**) is per subject. Don't extract a shared package in this pass (CLAUDE.md:
-only once the duplication is proven and stable; this is its first iteration).
+Update: the shared block (formerly "SKIN BASE") now lives once in
+`packages/bench/src/styles/base.css`, which each app's `styles.css` imports (see
+`SHARED_BENCH_LLD.md`). What stays in an app's `styles.css` is its palette (block B) and its
+app-only blocks. The "keep in sync (diff them)" rule is gone: there is one file.
 
 ### 2.1 Palette — Physics (`apps/physics/src/styles.css`)
 
@@ -789,9 +788,11 @@ Directional icons (`arrow`) mirror with `rtl:-scale-x-100` (already the pattern)
 | home | hero structure, card anatomy, reveal | Math's topic sections (§5.4); Physics has none |
 | explorers | wrapper (`bench`), readout tiles, segmented control, plot grid, handle + value tag, slider fill | the explorers' own math and state (untouched) |
 
-Rule for the implementer: after finishing one app, `diff` the SKIN BASE blocks and the shared
-component files between `apps/math/src`, `apps/physics/src`, and `apps/chemistry/src`; any
-difference must be explainable by the right-hand column above. Chemistry's `LessonSignature`
+As built, the left column is real files: `packages/bench/src/styles/base.css` and
+`packages/bench/src/{ui,components,app}` (Code Graph keeps its own `HeroSignature`). Rule for the
+implementer: a change to a shared file changes all four apps; run the parity script
+(`apps/math/scripts/bench-parity.mjs`). Any difference between apps must be explainable by the
+right-hand column above. Chemistry's `LessonSignature`
 mapping and `heroCurve.ts` are the per-subject column, not a fork of the renderer.
 
 ---

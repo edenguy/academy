@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { estimatedDisplacement, exactDisplacement, velocityAtConstantAccel, velocityRectangles } from '@/physics/kinematics';
-import { pick, type Locale } from '@/content/localize';
+import { pick, type Locale } from '@bench/content/localize';
 import type { AccelAreaExplorerConfig } from '@/content/schema';
-import { Card } from './ui/Card';
-import { Icon } from './ui/Icon';
+import { Card } from '@bench/ui/Card';
+import { Icon } from '@bench/ui/Icon';
 
 const VB_W = 640;
 const VB_H = 320;

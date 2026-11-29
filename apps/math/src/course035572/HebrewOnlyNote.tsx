@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/app/providers';
-import { Icon } from '@/components/ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 
 /** Shown on course pages in English mode only: the course itself is written in Hebrew. */
 export function HebrewOnlyNote() {

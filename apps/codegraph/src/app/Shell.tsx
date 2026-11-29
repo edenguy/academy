@@ -2,12 +2,24 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef } from 'react';
 import { clsx } from 'clsx';
-import { Icon } from '@/components/ui/Icon';
+import { Icon } from '@bench/ui/Icon';
 import { Logo } from '@/components/Logo';
-import { FeedbackWidget } from '@/components/FeedbackWidget';
-import { AchievementToast } from './AchievementToast';
-import { useAmbient } from '@/audio/useAmbient';
+import { FeedbackWidget } from '@bench/components/FeedbackWidget';
+import { AchievementToast } from '@bench/app/AchievementToast';
+import { useProgress } from '@/progress/store';
+import { useAmbient } from '@bench/audio/useAmbient';
 import { useLocale, useThemeToggle } from './providers';
+
+// Guy creates the key at web3forms.com (edenguy+academy-codegraph@gmail.com). Until that
+// string replaces the placeholder, submissions do not go anywhere.
+const WEB3FORMS_ACCESS_KEY = 'REPLACE_WITH_WEB3FORMS_KEY_FOR_academy-codegraph';
+
+/** This app's toast look (SHARED_BENCH_LLD.md 3.5). The surface classes are literal so Tailwind sees them. */
+const TOAST_LOOK = {
+  surface: 'elev-1 shadow-[0_12px_40px_-12px_var(--glow)]',
+  tone: 'accent',
+  caps: false,
+} as const;
 
 function QuickToggles() {
   const { t } = useTranslation();
@@ -48,6 +60,12 @@ function QuickToggles() {
       </button>
     </div>
   );
+}
+
+function Toast() {
+  const achievements = useProgress((s) => s.achievements);
+  const hydrated = useProgress((s) => s.hydrated);
+  return <AchievementToast achievements={achievements} hydrated={hydrated} look={TOAST_LOOK} />;
 }
 
 export function Shell() {
@@ -114,8 +132,8 @@ export function Shell() {
       >
         <Outlet />
       </main>
-      <FeedbackWidget />
-      <AchievementToast />
+      <FeedbackWidget accessKey={WEB3FORMS_ACCESS_KEY} />
+      <Toast />
     </div>
   );
 }
