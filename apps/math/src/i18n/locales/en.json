@@ -212,6 +212,7 @@
     "levelsLabel": "Practice levels",
     "done": "The lesson is marked as done.",
     "doneReview_one": "You marked 1 question to review.",
+    "doneReview_two": "You marked {{count}} questions to review.",
     "doneReview_other": "You marked {{count}} questions to review.",
     "notes": "Notes on the curriculum",
     "next": "Next lesson",

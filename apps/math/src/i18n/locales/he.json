@@ -212,6 +212,7 @@
     "levelsLabel": "רמות התרגול",
     "done": "השיעור סומן כהושלם.",
     "doneReview_one": "סימנתם שאלה אחת לחזרה.",
+    "doneReview_two": "סימנתם {{count}} שאלות לחזרה.",
     "doneReview_other": "סימנתם {{count}} שאלות לחזרה.",
     "notes": "הערות על התוכנית",
     "next": "השיעור הבא",
