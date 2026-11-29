@@ -2,7 +2,7 @@
 // card, progress store, lesson route). Titles, dependencies, hours and page strings are in
 // detail.ts, loaded only by the course pages. outline.test.ts compares this file with the map.
 // This file must not import detail.ts or outline.ts (registry.test.ts checks the source).
-// Lessons 01 to 13 are published; the rest of the course is still in writing.
+// Lessons 01 to 27 are published; the rest of the course is still in writing.
 // Hebrew only (Guy, 29.11.2026): every `en` field carries the Hebrew text, never a translation.
 
 import type { CourseCore } from '../../types';
@@ -51,6 +51,20 @@ export const CORE_035571: CourseCore = {
     '571-11-probability-tree',
     '571-12-binomial',
     '571-13-probability-combined',
+    '571-14-triangle-midsegment',
+    '571-15-loci-circumcircle',
+    '571-16-medians-altitudes',
+    '571-17-circle-angles',
+    '571-18-chords',
+    '571-19-cyclic-quadrilateral',
+    '571-20-tangent',
+    '571-21-tangent-chord-angle',
+    '571-22-thales',
+    '571-23-angle-bisector-theorem',
+    '571-24-similarity-theorems',
+    '571-25-similar-ratios',
+    '571-26-similarity-in-circle',
+    '571-27-geometry-combined',
   ],
   publishedTitles: {
     '571-01-sequences-intro': "מהי סדרה: נוסחה לפי מקום וכלל נסיגה",
@@ -66,6 +80,20 @@ export const CORE_035571: CourseCore = {
     '571-11-probability-tree': "עץ הסתברויות וניסוי רב-שלבי",
     '571-12-binomial': "ניסויים חוזרים: נוסחת ברנולי",
     '571-13-probability-combined': "שאלות משולבות בהסתברות",
+    '571-14-triangle-midsegment': "משולשים, מרובעים וקטע אמצעים",
+    '571-15-loci-circumcircle': "אנך אמצעי, חוצה זווית, מעגל חוסם ומעגל חסום",
+    '571-16-medians-altitudes': "תיכונים, גבהים ומשפט חפיפה רביעי",
+    '571-17-circle-angles': "זוויות במעגל: מרכזית והיקפית",
+    '571-18-chords': "מיתרים, אנך ממרכז המעגל למיתר וזווית על קוטר",
+    '571-19-cyclic-quadrilateral': "מרובע חסום במעגל",
+    '571-20-tangent': "משיק למעגל ושני משיקים מנקודה",
+    '571-21-tangent-chord-angle': "זווית בין משיק למיתר",
+    '571-22-thales': "פרופורציה ומשפט תאלס",
+    '571-23-angle-bisector-theorem': "משפט חוצה הזווית במשולש",
+    '571-24-similarity-theorems': "משפטי הדמיון",
+    '571-25-similar-ratios': "יחס הדמיון, יחס הגבהים ויחס השטחים",
+    '571-26-similarity-in-circle': "דמיון במעגל: מיתרים נחתכים, משיק וחותך",
+    '571-27-geometry-combined': "שאלות משולבות בגאומטריה של המעגל",
   },
   card: {
     title: H("מסלול הכנה לשאלון 035571"),

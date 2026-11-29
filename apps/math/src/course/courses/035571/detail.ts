@@ -40,6 +40,20 @@ const publishedLoaders: Record<string, Loader> = {
   '571-11-probability-tree': () => import('../../../../curriculum/035571/lessons/571-11-probability-tree.md?plan').then((m) => m.default),
   '571-12-binomial': () => import('../../../../curriculum/035571/lessons/571-12-binomial.md?plan').then((m) => m.default),
   '571-13-probability-combined': () => import('../../../../curriculum/035571/lessons/571-13-probability-combined.md?plan').then((m) => m.default),
+  '571-14-triangle-midsegment': () => import('../../../../curriculum/035571/lessons/571-14-triangle-midsegment.md?plan').then((m) => m.default),
+  '571-15-loci-circumcircle': () => import('../../../../curriculum/035571/lessons/571-15-loci-circumcircle.md?plan').then((m) => m.default),
+  '571-16-medians-altitudes': () => import('../../../../curriculum/035571/lessons/571-16-medians-altitudes.md?plan').then((m) => m.default),
+  '571-17-circle-angles': () => import('../../../../curriculum/035571/lessons/571-17-circle-angles.md?plan').then((m) => m.default),
+  '571-18-chords': () => import('../../../../curriculum/035571/lessons/571-18-chords.md?plan').then((m) => m.default),
+  '571-19-cyclic-quadrilateral': () => import('../../../../curriculum/035571/lessons/571-19-cyclic-quadrilateral.md?plan').then((m) => m.default),
+  '571-20-tangent': () => import('../../../../curriculum/035571/lessons/571-20-tangent.md?plan').then((m) => m.default),
+  '571-21-tangent-chord-angle': () => import('../../../../curriculum/035571/lessons/571-21-tangent-chord-angle.md?plan').then((m) => m.default),
+  '571-22-thales': () => import('../../../../curriculum/035571/lessons/571-22-thales.md?plan').then((m) => m.default),
+  '571-23-angle-bisector-theorem': () => import('../../../../curriculum/035571/lessons/571-23-angle-bisector-theorem.md?plan').then((m) => m.default),
+  '571-24-similarity-theorems': () => import('../../../../curriculum/035571/lessons/571-24-similarity-theorems.md?plan').then((m) => m.default),
+  '571-25-similar-ratios': () => import('../../../../curriculum/035571/lessons/571-25-similar-ratios.md?plan').then((m) => m.default),
+  '571-26-similarity-in-circle': () => import('../../../../curriculum/035571/lessons/571-26-similarity-in-circle.md?plan').then((m) => m.default),
+  '571-27-geometry-combined': () => import('../../../../curriculum/035571/lessons/571-27-geometry-combined.md?plan').then((m) => m.default),
 };
 
 // The dev server opens every plan, for reading before publishing. `import.meta.env.DEV` is a

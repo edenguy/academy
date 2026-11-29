@@ -1468,3 +1468,9 @@ differs from the text above:
 
 - Same pattern for the seven probability lessons: `published`, `publishedTitles` (the plans'
   titles) and `publishedLoaders` gain them; hub `total` 15 -> 22, tile `22 שיעורים · 5 נושאים`.
+
+#### Step 7c (publish 571-14 to 571-27), as built
+
+- Same pattern for the fourteen plane-geometry lessons; hub `total` 22 -> 36, tile
+  `36 שיעורים · 6 נושאים`. The reviews added `requires` 18 -> 19, 19 -> 20 and 23 -> 27 (map rows,
+  graph and outline together).
