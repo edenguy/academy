@@ -201,7 +201,7 @@ Placed after the progress section and before "הסילבוס", under a plate hea
 One `elev-2` card (not glass in glass: the heading is a plate, the card is a sibling).
 
 - Eyebrow chip: `5 יח"ל · כיתה י"ב · שאלון 035572`. Second chip: `בעברית בלבד`.
-- Title: `מסלול הכנה לשאלון 035572`. One line of body (§10 `course.cardBody`).
+- Title: `חלק ב: הכנה לבגרות במתמטיקה 5 יחידות - שאלון 572 (035572), התוכנית החדשה` (Guy's name; it was `מסלול הכנה לשאלון 035572`). One line of body (§10 `course.cardBody`).
 - Foot: a `ProgressRing` with `done / required` (required lessons only), the text
   "N מתוך 49 שיעורי חובה", and a pill: `התחלה` / `המשך` / `חזרה`.
 - While fewer than 49 required lessons are published, the foot adds
@@ -220,7 +220,7 @@ the six core lessons (§9.2).
 Top to bottom, in one `max-w-5xl` column like the rest of the app.
 
 1. **Back chip** (`.plate-chip`): "אקדמיית המתמטיקה" → `#/`.
-2. **Header plate**: eyebrow chips as on the card, `h1` "מסלול הכנה לשאלון 035572", the lede
+2. **Header plate**: eyebrow chips as on the card, `h1` "חלק ב: הכנה לבגרות במתמטיקה 5 יחידות - שאלון 572 (035572), התוכנית החדשה", the lede
    (§10 `course.lede`), the disclaimer line (`course.disclaimer`), and the exam-structure line
    only if Guy approves it (§15 question 6).
 3. **English note** (EN mode only; §8).
@@ -495,8 +495,8 @@ The site chrome follows the language toggle. The course content is Hebrew whatev
 says.
 
 - **Home, EN**: the course card's chrome is English (`course.*` keys in `en.json`): eyebrow
-  "5 units · Grade 12 · Questionnaire 035572", chip "Hebrew only", title "Prep track for
-  questionnaire 035572", body as in §10. No Hebrew text on the card.
+  "5 units · Grade 12 · Questionnaire 035572", chip "Hebrew only", title "Part B: 5-unit math
+  Bagrut prep - questionnaire 572 (035572), new curriculum", body as in §10. No Hebrew text on the card.
 - **Course page, EN**: header, order switch, progress and row states in English. Directly
   under the header plate, a note plate (`.plate`, an info icon, `role="note"`):
   "This course is written in Hebrew only. The lesson titles and the lessons are shown in
@@ -613,7 +613,7 @@ material"; "פיילוט" is the only status word.
 | `course.eyebrow` | 5 יח"ל · כיתה י"ב · שאלון 035572 | 5 units · Grade 12 · Questionnaire 035572 |
 | `course.hebrewOnlyChip` | בעברית בלבד | Hebrew only |
 | `course.pilotChip` | פיילוט | Pilot |
-| `course.title` | מסלול הכנה לשאלון 035572 | Prep track for questionnaire 035572 |
+| `course.title` | חלק ב: הכנה לבגרות במתמטיקה 5 יחידות - שאלון 572 (035572), התוכנית החדשה | Part B: 5-unit math Bagrut prep - questionnaire 572 (035572), new curriculum |
 | `course.cardBody` | וקטורים, גאומטריה אנליטית, חדו"א של פונקציות מעריכיות ולוגריתמיות ומספרים מרוכבים. שיעורים מלאים עם דוגמאות פתורות ותרגול בשלוש רמות. | Vectors, analytic geometry, calculus of exponential and logarithmic functions, and complex numbers. Full lessons with worked examples and practice at three levels. |
 | `course.lede` | 53 שיעורים בארבעה נושאים, לפי תוכנית הלימודים של 5 יח"ל לכיתה י"ב. בכל שיעור הסבר מלא, דוגמאות פתורות, תרגול מדורג עם פתרונות, ומבדק הבנה. | 53 lessons in four topics, following the 5-unit curriculum for grade 12. Each lesson has a full explanation, worked examples, graded practice with solutions, and a self-check. |
 | `course.disclaimer` | כלי לימוד עצמאי. אינו מסמך רשמי של משרד החינוך ואינו תחליף להוראה בכיתה. | An independent study tool. Not an official Ministry of Education document, and not a substitute for classroom teaching. |
@@ -895,6 +895,9 @@ Each has a default. The spec is written to the default, and Guy chose every defa
    directly under it. The existing home note says the academy is "לא קורס הכנה מוסמך"; "מסלול
    הכנה" without "מוסמך" does not contradict it, but if you prefer no "הכנה" at all, the
    alternative is "מסלול שאלון 035572".
+   *Later, Guy renamed both courses:* "חלק א: הכנה לבגרות במתמטיקה 5 יחידות - שאלון 571 (035571),
+   התוכנית החדשה" and "חלק ב: ... שאלון 572 (035572), התוכנית החדשה". The home note
+   "לא קורס הכנה מוסמך" still stands; neither name says "מוסמך" or "רשמי".
 2. **Does the hub's Math ring count course lessons?** Default: yes, the published required
    ones (6 of 9 today, growing to 6 of 55). Alternative: the hub keeps counting the six and
    ignores course ids until the course is complete; the ring then never moves for a learner

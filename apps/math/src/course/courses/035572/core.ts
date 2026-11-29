@@ -78,7 +78,7 @@ export const CORE_035572: CourseCore = {
     '03-linear-dependence': "תלות לינארית ויחידות ההצגה",
   },
   card: {
-    title: { he: "מסלול הכנה לשאלון 035572", en: "Prep track for questionnaire 035572" },
+    title: { he: "חלק ב: הכנה לבגרות במתמטיקה 5 יחידות - שאלון 572 (035572), התוכנית החדשה", en: "Part B: 5-unit math Bagrut prep - questionnaire 572 (035572), new curriculum" },
     eyebrow: { he: "5 יח\"ל · כיתה י\"ב · שאלון 035572", en: "5 units · Grade 12 · Questionnaire 035572" },
     body: {
       he: "וקטורים, גאומטריה אנליטית, חדו\"א של פונקציות מעריכיות ולוגריתמיות ומספרים מרוכבים. שיעורים מלאים עם דוגמאות פתורות ותרגול בשלוש רמות.",
