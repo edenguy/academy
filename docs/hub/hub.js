@@ -401,8 +401,13 @@
     var ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;   // lesson/chapter ids are kebab-case; anything else is rejected
     // `total` must equal the real lesson count (see §11.5 notes) — same numbers as the tiles' meta-first text.
     var SOURCES = {
-      math:    { key: 'academy-math:v1',    total: 6,  home: '/academy/subjects/math/',
-                 order: ['rate-of-change', 'derivative-rules', 'extremum-points', 'area-under-curve', 'riemann-sums', 'antiderivative'],
+      // Math: the six lessons plus the published course lessons (035572). `counted` = the six plus the
+      // published REQUIRED course ids; `total` = counted.length. apps/math hubSync.test.ts checks this.
+      math:    { key: 'academy-math:v1',    total: 9,  home: '/academy/subjects/math/',
+                 order: ['rate-of-change', 'derivative-rules', 'extremum-points', 'area-under-curve', 'riemann-sums', 'antiderivative',
+                         '01-vectors-intro', '02-linear-combination', '03-linear-dependence'],
+                 counted: ['rate-of-change', 'derivative-rules', 'extremum-points', 'area-under-curve', 'riemann-sums', 'antiderivative',
+                           '01-vectors-intro', '02-linear-combination', '03-linear-dependence'],
                  lessonUrl: function (id) { return '/academy/subjects/math/#/lesson/' + id; },
                  lastVisited: function (v) { return typeof v === 'string' && ID_RE.test(v) ? v : null; } },
       physics: { key: 'academy-physics:v1', total: 3,  home: '/academy/subjects/physics/',
@@ -422,6 +427,9 @@
       'area-under-curve': { en: 'How Much Area Is Under the Curve?', he: 'כמה שטח יש מתחת לעקומה?' },
       'riemann-sums': { en: 'Riemann Sums: More Rectangles, Better Guess', he: 'סכומי רימן: יותר מלבנים, ניחוש טוב יותר' },
       'antiderivative': { en: 'The Magic Shortcut: The Antiderivative', he: 'הקיצור הקסום: הפונקציה הקדומה' },
+      '01-vectors-intro': { en: 'Questionnaire 035572 · lesson 1', he: 'מהו וקטור: גודל, כיוון ופעולות' },
+      '02-linear-combination': { en: 'Questionnaire 035572 · lesson 2', he: 'צירוף לינארי: ישר ומישור' },
+      '03-linear-dependence': { en: 'Questionnaire 035572 · lesson 3', he: 'תלות לינארית ויחידות ההצגה' },
       'position-vs-time': { en: 'Motion on a Line: Position vs. Time', he: 'תנועה על ציר: מיקום בזמן' },
       'velocity-slope': { en: 'Velocity: The Slope of the Curve', he: 'מהירות: השיפוע של העקומה' },
       'acceleration-area': { en: 'Acceleration, and How It All Adds Up', he: 'תאוצה, ואיך הכל מצטבר' },
@@ -472,7 +480,11 @@
         if (lc && typeof lc === 'object' && !Array.isArray(lc)) {
           Object.keys(lc).forEach(function (id) { if (ID_RE.test(id) && typeof lc[id] === 'number' && isFinite(lc[id])) completed[id] = true; });
         }
-        var done = Math.min(src.total, Object.keys(completed).length);
+        // `counted` (optional): only these ids count, so ids outside it (course enrichment lessons)
+        // never move the ring. Without it every completed id counts, as before.
+        var ids = Object.keys(completed);
+        if (src.counted) ids = ids.filter(function (id) { return src.counted.indexOf(id) !== -1; });
+        var done = Math.min(src.total, ids.length);
         var lv = src.lastVisited(state.lastVisited);
         // The first press opens the course home (the syllabus), never a lesson. The home
         // lists every lesson and marks the ones in `completed`.
