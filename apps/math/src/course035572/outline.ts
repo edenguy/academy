@@ -100,7 +100,8 @@ export const COURSE: CourseOutline = {
   id: '035572',
   topics: TOPICS,
   lessons: LESSONS,
-  published: [],
+  // Approved by the owner after reading. Keep PUBLISHED_LOADERS in index.ts equal to this.
+  published: ['01-vectors-intro', '02-linear-combination', '03-linear-dependence'],
 };
 
 export const ORDERS = {

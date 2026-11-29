@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import courseMap from '../../../curriculum/035572/00-course-map.md?raw';
 import { COURSE, LESSONS, ORDERS, TOPICS, lessonById, lessonsOfTopic, type TopicId } from '../outline';
+import { PUBLISHED_LOADERS } from '../index';
 
 // The outline is typed by hand; the course map is the source. This test is the guard.
 
@@ -160,8 +161,10 @@ describe('outline against 00-course-map.md', () => {
     for (const id of ids) expect(existing).not.toContain(id);
   });
 
-  it('publishes nothing yet, and every published id would have a lesson', () => {
-    expect(COURSE.published).toEqual([]);
+  it('publishes 01 to 03, each a real lesson, with a production loader for each', () => {
+    expect(COURSE.published).toEqual(['01-vectors-intro', '02-linear-combination', '03-linear-dependence']);
+    for (const id of COURSE.published) expect(lessonById(id), id).toBeDefined();
+    expect(Object.keys(PUBLISHED_LOADERS).sort()).toEqual([...COURSE.published].sort());
     expect(COURSE.id).toBe('035572');
   });
 });
