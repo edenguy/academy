@@ -66,7 +66,14 @@
     "integrals-complete": { "title": "Integrals, done", "body": "You completed every lesson in Integrals." },
     "derivatives-complete": { "title": "Derivatives, done", "body": "You completed every lesson in Derivatives." },
     "ten-correct": { "title": "Sharp shooter", "body": "You answered 10 quiz questions correctly." },
-    "all-complete": { "title": "Math Academy, complete", "body": "You finished every lesson in both topics." }
+    "all-complete": { "title": "Math Academy, complete", "body": "You finished every lesson in both topics." },
+    "b572-first": { "title": "First step on the track", "body": "You finished your first lesson on the 035572 track." },
+    "b572-vectors": { "title": "Vectors, done", "body": "You finished every required vectors lesson." },
+    "b572-analytic": { "title": "Analytic geometry, done", "body": "You finished every required analytic geometry lesson." },
+    "b572-calculus": { "title": "Calculus, done", "body": "You finished every required calculus lesson." },
+    "b572-complex": { "title": "Complex numbers, done", "body": "You finished every required complex numbers lesson." },
+    "b572-enrichment": { "title": "Beyond the required", "body": "You finished an enrichment lesson." },
+    "b572-all": { "title": "Track complete", "body": "You finished all {{required}} required lessons on the track." }
   },
   "lesson": {
     "backHome": "All lessons",
@@ -195,8 +202,18 @@
     "tableScroll": "Table, scrolls sideways",
     "check": {
       "show": "Show the answer",
-      "hide": "Hide the answer"
+      "hide": "Hide the answer",
+      "count": "{{done}} of {{total}} marked",
+      "knew": "I knew it",
+      "review": "Not yet",
+      "reviewChip": "To review",
+      "intro": "Answer for yourself, then compare with the answer. Your marks are saved on this device only."
     },
+    "levelsLabel": "Practice levels",
+    "done": "The lesson is marked as done.",
+    "doneReview_one": "You marked 1 question to review.",
+    "doneReview_two": "You marked {{count}} questions to review.",
+    "doneReview_other": "You marked {{count}} questions to review.",
     "notes": "Notes on the curriculum",
     "next": "Next lesson",
     "prev": "Previous lesson",

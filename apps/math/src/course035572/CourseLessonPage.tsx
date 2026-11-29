@@ -10,6 +10,9 @@ import { useProgress } from '@/progress/store';
 import { Blocks, Inlines } from './Blocks';
 import { CoursePosition } from './CoursePosition';
 import { HebrewOnlyNote } from './HebrewOnlyNote';
+import { Practice } from './Practice';
+import { Reveal, SourceLine } from './Reveal';
+import { SelfCheck } from './SelfCheck';
 import { SectionNav, useActiveSection } from './SectionNav';
 import { TagChip, TagLegend } from './TagChip';
 import { TexActive } from './Tex';
@@ -17,7 +20,7 @@ import { minutesCount, sectionDomId, withoutNotesHeading, type SectionId } from 
 import { isCourseLessonId, loadCourseLesson } from './index';
 import { lessonById, lessonsOfTopic, type OutlineLesson } from './outline';
 import { computeTopicPosition, courseLessonRoute, courseNeighbors, readCourseOrder } from './progress';
-import type { CourseLesson, Example, PracticeItem, SelfCheckItem } from './schema';
+import type { CourseLesson, Example } from './schema';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const isOpen = (id: string) => courseLessonRoute(id, { dev: import.meta.env.DEV }) === 'course';
@@ -73,30 +76,6 @@ function Sheet({ id, title, children }: { id: SectionId; title: string; children
   );
 }
 
-/** A disclosure that mounts its body (and so typesets its formulas) only once opened. */
-function Reveal({ show, hide, children }: { show: string; hide: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const panel = useRef(`cl-rv-${Math.random().toString(36).slice(2, 9)}`).current;
-  return (
-    <div className="cl-reveal">
-      <button type="button" className="cl-btn cl-btn-block" aria-expanded={open} aria-controls={panel} onClick={() => setOpen((o) => !o)}>
-        {open ? hide : show}
-      </button>
-      {open && (
-        <div id={panel} className="cl-panel">
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function SourceLine({ source, citation }: { source?: PracticeItem['source']; citation?: string }) {
-  if (source) return <p className="cl-source"><Inlines c={source} /></p>;
-  if (citation) return <p className="cl-source">{citation}</p>;
-  return null;
-}
-
 function ExampleView({ ex }: { ex: Example }) {
   const { t } = useTranslation();
   return (
@@ -115,36 +94,6 @@ function ExampleView({ ex }: { ex: Example }) {
         </>
       )}
     </article>
-  );
-}
-
-function PracticeItemView({ item }: { item: PracticeItem }) {
-  const { t } = useTranslation();
-  return (
-    <li className="elev-0 cl-well">
-      <div className="cl-example-head">
-        <span className="cl-key num" dir="ltr">{item.key}</span>
-        <TagChip tag={item.tag} />
-      </div>
-      <SourceLine source={item.source} citation={item.citation} />
-      <div className="cl-prose lesson-prose"><Blocks blocks={item.problem} /></div>
-      <Reveal show={t('clesson.showSolution')} hide={t('clesson.hideSolution')}>
-        <div className="cl-prose lesson-prose"><Blocks blocks={item.solution} /></div>
-      </Reveal>
-    </li>
-  );
-}
-
-function SelfCheckView({ item }: { item: SelfCheckItem }) {
-  const { t } = useTranslation();
-  return (
-    <li className="elev-0 cl-well">
-      <div className="cl-example-head"><span className="cl-key num" dir="ltr">{item.n}</span></div>
-      <div className="cl-prose lesson-prose"><Blocks blocks={item.question} /></div>
-      <Reveal show={t('clesson.check.show')} hide={t('clesson.check.hide')}>
-        <div className="cl-prose lesson-prose"><Blocks blocks={item.answer} /></div>
-      </Reveal>
-    </li>
   );
 }
 
@@ -176,19 +125,10 @@ function LessonSections({ lesson }: { lesson: CourseLesson }) {
         ))}
       </Sheet>
       <Sheet id="practice" title={t('clesson.h.practice')}>
-        {lesson.practiceLead && <div className="cl-prose lesson-prose"><Blocks blocks={lesson.practiceLead} /></div>}
-        <TagLegend />
-        {lesson.practice.map((lv) => (
-          <div key={lv.level} className="cl-level">
-            <h3 dir="auto">{t(`clesson.level.${lv.level}`)}</h3>
-            {lv.lead && <div className="cl-prose lesson-prose"><Blocks blocks={lv.lead} /></div>}
-            <ul className="cl-wells">
-              {lv.items.map((item) => (
-                <PracticeItemView key={item.key} item={item} />
-              ))}
-            </ul>
-          </div>
-        ))}
+        <Practice
+          levels={lesson.practice}
+          lead={lesson.practiceLead && <div className="cl-prose lesson-prose"><Blocks blocks={lesson.practiceLead} /></div>}
+        />
       </Sheet>
       <Sheet id="mistakes" title={t('clesson.sec.mistakes')}>
         <ol className="cl-wells">
@@ -201,12 +141,7 @@ function LessonSections({ lesson }: { lesson: CourseLesson }) {
         </ol>
       </Sheet>
       <Sheet id="check" title={t('clesson.sec.check')}>
-        {lesson.selfCheckLead && <div className="cl-prose lesson-prose"><Blocks blocks={lesson.selfCheckLead} /></div>}
-        <ol className="cl-wells">
-          {lesson.selfCheck.map((q) => (
-            <SelfCheckView key={q.n} item={q} />
-          ))}
-        </ol>
+        <SelfCheck lessonId={lesson.id} items={lesson.selfCheck} lead={lesson.selfCheckLead} />
       </Sheet>
       <Sheet id="sources" title={t('clesson.sec.sources')}>
         <div className="cl-prose lesson-prose"><Blocks blocks={lesson.sources} /></div>
@@ -294,9 +229,18 @@ export default function CourseLessonPage({ id }: { id: string }) {
   const outline = lessonById(id);
   const { state, retry } = useCourseLesson(id);
   const hydrated = useProgress((s) => s.hydrated);
+  const visitLesson = useProgress((s) => s.visitLesson);
   const completed = useProgress((s) => s.lessonsCompleted);
   const active = useActiveSection(state.status === 'ready');
   const order = readCourseOrder();
+
+  // Record the visit only after hydration. A visit before that is overwritten when the saved
+  // snapshot is merged in, and the hub then treats the course as never started (CLAUDE.md,
+  // "Your courses"). A test reads this effect, so keep its `hydrated` guard.
+  const known = !!outline;
+  useEffect(() => {
+    if (hydrated && known) visitLesson(id);
+  }, [hydrated, known, id, visitLesson]);
 
   // Warm the next lesson's chunk when the browser is idle (not under Save-Data).
   const nextId = outline ? courseNeighbors(id, order, isOpen).next?.id : undefined;
