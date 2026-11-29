@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import hubJs from '../../../../../docs/hub/hub.js?raw';
 import hubHtml from '../../../../../docs/index.html?raw';
-import { COURSE, LESSONS, lessonById } from '../outline';
+import { COURSE, lessonById } from '../outline';
 import { COURSE_LESSONS as SIX } from '@/content';
 
 // The hub (docs/hub/hub.js, docs/index.html) is hand-edited text with no build step. This test

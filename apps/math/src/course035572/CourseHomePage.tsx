@@ -1,5 +1,5 @@
 import './course.css';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@bench/ui/Icon';
@@ -8,7 +8,7 @@ import { ProgressRing } from '@bench/ui/ProgressRing';
 import { useLocale } from '@/app/providers';
 import { useProgress } from '@/progress/store';
 import { HebrewOnlyNote } from './HebrewOnlyNote';
-import { COURSE, LESSONS, ORDERS, TOPICS, type OrderId, type OutlineLesson } from './outline';
+import { COURSE, LESSONS, ORDERS, TOPICS, type OrderId, type OutlineLesson, type TopicId } from './outline';
 import { computeTrackNext, computeTrackProgress, readCourseOrder, writeCourseOrder } from './progress';
 
 const isOpen = (id: string) => COURSE.published.includes(id);
@@ -18,6 +18,22 @@ const he = (s: string) => (
   </bdi>
 );
 
+// Wide layout: every topic group is open and has no toggle (the same 900 px as course.css's two columns).
+const WIDE = '(min-width: 900px)';
+function useWide(): boolean {
+  const get = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(WIDE).matches;
+  const [wide, setWide] = useState(get);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(WIDE);
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
+
 /** `#/course/035572`: every topic and lesson of the course. Published lessons are plain links
  * (never locked); the rest are rows marked "being written". Spec 3.2. */
 export default function CourseHomePage() {
@@ -26,6 +42,10 @@ export default function CourseHomePage() {
   const completed = useProgress((s) => s.lessonsCompleted);
   const last = useProgress((s) => s.lastVisited);
   const [order, setOrder] = useState<OrderId>(readCourseOrder);
+  const wide = useWide();
+  // Narrow screens: a group is a disclosure. Until the learner taps one, exactly one is open
+  // (the group of the next lesson, else the first in the chosen order); after that, their choices rule.
+  const [opened, setOpened] = useState<TopicId[] | null>(null);
   const p = useMemo(() => computeTrackProgress(COURSE, completed), [completed]);
   const next = useMemo(() => computeTrackNext(COURSE, COURSE.published, completed, last, order), [completed, last, order]);
 
@@ -36,6 +56,13 @@ export default function CourseHomePage() {
   const cta = next ? (next.resumed ? 'continue' : started ? 'continue' : 'start') : 'review';
   const target = next?.lesson ?? LESSONS.find((l) => isOpen(l.id));
   const publishedTopics = new Set(COURSE.published.map((id) => LESSONS.find((l) => l.id === id)?.topic)).size;
+  const defaultOpen: TopicId = next?.lesson.topic ?? ORDERS[order][0];
+  const isGroupOpen = (id: TopicId) => wide || (opened ? opened.includes(id) : id === defaultOpen);
+  const toggle = (id: TopicId) =>
+    setOpened((cur) => {
+      const base = cur ?? [defaultOpen];
+      return base.includes(id) ? base.filter((x) => x !== id) : [...base, id];
+    });
   const pick = (o: OrderId) => {
     setOrder(o);
     writeCourseOrder(o);
@@ -136,21 +163,43 @@ export default function CourseHomePage() {
         const required = lessons.filter((l) => !l.optional);
         const extra = lessons.filter((l) => l.optional);
         const tp = p.byTopic[id];
+        const open = isGroupOpen(id);
+        const meta = (
+          <span className="text-[13px] text-ink-2 num">
+            {t('course.topicHours', { hours: topic.hours })} · {t('course.topicProgress', { done: tp.done, total: tp.total })}
+          </span>
+        );
         return (
           <section key={id} className="plate read cl-topic" aria-labelledby={`cl-topic-${id}`}>
-            <div className="cl-topic-head">
-              <h2 id={`cl-topic-${id}`}>{t(`course.topic.${id}`)}</h2>
-              <span className="text-[13px] text-ink-2 num">
-                {t('course.topicHours', { hours: topic.hours })} · {t('course.topicProgress', { done: tp.done, total: tp.total })}
-              </span>
-            </div>
-            <ol className="cl-rows cl-rows-2" style={{ ['--cl-rows' as string]: Math.ceil(required.length / 2) }}>{required.map(row)}</ol>
-            {extra.length > 0 && (
-              <>
-                <p className="cl-caption">{t('course.optionalCaption')}</p>
-                <ol className="cl-rows">{extra.map(row)}</ol>
-              </>
+            {wide ? (
+              <div className="cl-topic-head">
+                <h2 id={`cl-topic-${id}`}>{t(`course.topic.${id}`)}</h2>
+                {meta}
+              </div>
+            ) : (
+              <h2 id={`cl-topic-${id}`} className="cl-topic-h">
+                <button
+                  type="button"
+                  className="cl-topic-toggle"
+                  aria-expanded={open}
+                  aria-controls={`cl-body-${id}`}
+                  onClick={() => toggle(id)}
+                >
+                  <span className="cl-topic-name">{t(`course.topic.${id}`)}</span>
+                  {meta}
+                  <Icon name="arrow" size={18} className="cl-topic-chev shrink-0" />
+                </button>
+              </h2>
             )}
+            <div id={`cl-body-${id}`} hidden={!open} className={wide ? '' : 'cl-topic-body'}>
+              <ol className="cl-rows cl-rows-2" style={{ ['--cl-rows' as string]: Math.ceil(required.length / 2) }}>{required.map(row)}</ol>
+              {extra.length > 0 && (
+                <>
+                  <p className="cl-caption">{t('course.optionalCaption')}</p>
+                  <ol className="cl-rows">{extra.map(row)}</ol>
+                </>
+              )}
+            </div>
           </section>
         );
       })}
