@@ -11,6 +11,8 @@ import {
   type Fraction,
   type NextLesson as BenchNextLesson,
 } from '@bench/progress/compute';
+import { COURSE, type OutlineLesson } from '@/course035572/outline';
+import { computeTrackNext } from '@/course035572/progress';
 import { useProgress } from './store';
 
 export type { Accuracy, Fraction };
@@ -55,4 +57,34 @@ export function useNextLesson(): NextLesson | null {
   const completed = useProgress((s) => s.lessonsCompleted);
   const last = useProgress((s) => s.lastVisited);
   return useMemo(() => computeNextLesson(completed, last), [completed, last]);
+}
+
+export type ContinueTarget =
+  | { kind: 'course'; lesson: OutlineLesson; resumed: true }
+  | { kind: 'core'; lesson: Lesson; resumed: boolean };
+
+/**
+ * What the home page's continue/start card points at. If `lastVisited` is a published course
+ * lesson that is not completed, continue there. Anything else (a core lesson, null, a completed
+ * course lesson, an unpublished or unknown id) behaves exactly as `computeNextLesson` over the
+ * six core lessons. The home rings stay scoped to the six.
+ */
+export function computeContinue(
+  lessonsCompleted: Record<string, number>,
+  lastVisited: string | null,
+  published: readonly string[] = COURSE.published,
+  lessons: Lesson[] = LESSONS,
+): ContinueTarget | null {
+  if (lastVisited && !lessons.some((l) => l.id === lastVisited)) {
+    const course = computeTrackNext(COURSE, published, lessonsCompleted, lastVisited, 'curriculum');
+    if (course?.resumed) return { kind: 'course', lesson: course.lesson, resumed: true };
+  }
+  const core = computeNextLesson(lessonsCompleted, lastVisited, lessons);
+  return core ? { kind: 'core', ...core } : null;
+}
+
+export function useContinue(): ContinueTarget | null {
+  const completed = useProgress((s) => s.lessonsCompleted);
+  const last = useProgress((s) => s.lastVisited);
+  return useMemo(() => computeContinue(completed, last), [completed, last]);
 }

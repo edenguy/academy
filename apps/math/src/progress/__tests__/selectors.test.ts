@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from '@/content';
-import { computeAccuracy, computeCourseProgress, computeNextLesson, computeTopicProgress } from '../selectors';
+import { computeAccuracy, computeContinue, computeCourseProgress, computeNextLesson, computeTopicProgress } from '../selectors';
 
 // Exercised against the real lesson content (6 lessons: 3 integrals, 3 derivatives — see
 // src/content/lessons/*.yaml) so a change to the content's shape or ordering would fail a
@@ -72,5 +72,26 @@ describe('computeNextLesson', () => {
   it('returns null once every lesson is completed', () => {
     const all = Object.fromEntries(LESSONS.map((l) => [l.id, 1]));
     expect(computeNextLesson(all, null, LESSONS)).toBeNull();
+  });
+});
+
+describe('computeContinue', () => {
+  const pub = ['01-vectors-intro', '02-linear-combination'];
+  it('resumes a published course lesson that was last visited', () => {
+    expect(computeContinue({}, '01-vectors-intro', pub)).toMatchObject({ kind: 'course', resumed: true, lesson: { id: '01-vectors-intro' } });
+  });
+  it('follows a YAML lesson id into the core flow', () => {
+    const c = computeContinue({}, 'riemann-sums', pub);
+    expect(c?.kind).toBe('core');
+    expect(c).toMatchObject({ resumed: true, lesson: { id: 'riemann-sums' } });
+  });
+  it('starts the core flow on null', () => {
+    expect(computeContinue({}, null, pub)).toMatchObject({ kind: 'core', resumed: false, lesson: { id: computeNextLesson({}, null, LESSONS)!.lesson.id } });
+  });
+  it('falls to core when the last course lesson is completed', () => {
+    expect(computeContinue({ '01-vectors-intro': 1 }, '01-vectors-intro', pub)?.kind).toBe('core');
+  });
+  it('falls to core for an unpublished course id', () => {
+    expect(computeContinue({}, '04-vector-ratios-proofs', pub)?.kind).toBe('core');
   });
 });
